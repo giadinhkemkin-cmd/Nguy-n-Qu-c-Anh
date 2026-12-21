@@ -1,4 +1,4 @@
-import { EMPTY_LETTER, isAwardPublic, isMessagePublic, sealAward } from '../lib/content';
+import { EMPTY_LETTER, getResult, isMessagePublic, parseResultStoryId, publicResult, withResult } from '../lib/content';
 import type { Award, Content, Message } from '../types';
 import { setPagesHidden } from './edit';
 
@@ -9,8 +9,9 @@ import { setPagesHidden } from './edit';
  * only the chosen pages on the copy that is already published on this device:
  *   - every page: its visible / hidden state;
  *   - a message page (message-<playerId>): also that player's letter;
- *   - an award page (award-<awardId>): also that award (results only if it is
- *     revealed), exactly as toPublished() would publish it.
+ *   - an award page (award-<awardId>-<seasonId> for a main award's season,
+ *     award-<awardId> for a special award): also that result set (only if
+ *     revealed) and the award's texts, exactly as toPublished() would.
  * Other pages (home, about, nominee, stats, TOTY) show data shared with other
  * pages, so for them only the visibility changes.
  *
@@ -30,8 +31,8 @@ const stable = (v: unknown): string =>
 const publicLetter = (draft: Content, pid: string): Message =>
   isMessagePublic(draft, pid) ? { ...EMPTY_LETTER, ...draft.messages[pid] } : { ...EMPTY_LETTER };
 
-/** The award as the public would get it from this draft. */
-const publicAward = (draft: Content, a: Award): Award => (isAwardPublic(draft, a) ? structuredClone(a) : sealAward(a));
+/** The award's own texts, which every page of the award shows. */
+const awardTexts = (a: Award) => ({ name: a.name, subtitle: a.subtitle, description: a.description });
 
 export interface PageChange {
   /** Visible/hidden differs between the draft and the published copy */
@@ -47,10 +48,13 @@ export function pageChange(draft: Content, published: Content, id: string): Page
     const pid = id.slice(MESSAGE.length);
     content = stable(publicLetter(draft, pid)) !== stable({ ...EMPTY_LETTER, ...published.messages[pid] });
   } else if (id.startsWith(AWARD)) {
-    const aid = id.slice(AWARD.length);
-    const da = draft.awards.find((a) => a.id === aid);
-    const pa = published.awards.find((a) => a.id === aid);
-    content = !!da && stable(publicAward(draft, da)) !== stable(pa);
+    const hit = parseResultStoryId(draft, id);
+    const pa = hit && published.awards.find((a) => a.id === hit.award.id);
+    content =
+      !!hit &&
+      (!pa ||
+        stable(publicResult(draft, hit.award, hit.key)) !== stable(getResult(pa, hit.key)) ||
+        stable(awardTexts(hit.award)) !== stable(awardTexts(pa)));
   }
   return { visibility, content };
 }
@@ -77,9 +81,11 @@ export function publishedWithPages(draft: Content, published: Content, ids: stri
       const pid = id.slice(MESSAGE.length);
       next.messages[pid] = publicLetter(draft, pid);
     } else if (id.startsWith(AWARD)) {
-      const aid = id.slice(AWARD.length);
-      const da = draft.awards.find((a) => a.id === aid);
-      if (da) next.awards = next.awards.map((a) => (a.id === aid ? publicAward(draft, da) : a));
+      const hit = parseResultStoryId(draft, id);
+      if (hit)
+        next.awards = next.awards.map((a) =>
+          a.id === hit.award.id ? withResult({ ...a, ...awardTexts(hit.award) }, hit.key, publicResult(draft, hit.award, hit.key)) : a,
+        );
     }
   }
   return next;

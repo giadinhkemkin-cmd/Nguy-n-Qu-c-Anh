@@ -7,6 +7,7 @@ import { statsStories } from '../sections/stats';
 import { totyStories } from '../sections/toty';
 import { awardStories } from '../sections/awards';
 import { messageStories } from '../sections/messages';
+import { closingStories } from '../sections/closing';
 
 /** All stories in presentation order. Hidden pages are filtered by the viewer. */
 export function buildStories(content: Content): StoryDef[] {
@@ -18,6 +19,7 @@ export function buildStories(content: Content): StoryDef[] {
     ...totyStories(content),
     ...awardStories(content),
     ...messageStories(content),
+    ...closingStories(content),
   ];
 }
 

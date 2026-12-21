@@ -1,4 +1,4 @@
-import type { Award, Content, Player, Season, StatDef, TotySlot, TrophyKind, AwardGroup } from '../types';
+import type { Award, AwardResult, ClosingContent, Content, Player, Season, SeasonId, StatDef, TotySlot, TrophyKind, AwardGroup } from '../types';
 
 /* ----------------------------------------------------------------------------
  * Default content. Everything here is editable in the admin dashboard.
@@ -46,17 +46,28 @@ export const defaultStatDefs = (): StatDef[] => [
 ];
 
 const emptyPlacement = () => ({ playerId: null, note: '' });
+export const SEASON_IDS: SeasonId[] = ['s1', 's2', 's3', 's4'];
+export const emptyResult = (): AwardResult => ({ first: emptyPlacement(), second: emptyPlacement(), third: emptyPlacement(), revealed: false });
+export const emptySeasonResults = (): Record<SeasonId, AwardResult> =>
+  Object.fromEntries(SEASON_IDS.map((s) => [s, emptyResult()])) as Record<SeasonId, AwardResult>;
 
 function award(id: string, name: string, subtitle: string, group: AwardGroup, trophy: TrophyKind, description: string): Award {
-  return { id, name, subtitle, group, trophy, description, first: emptyPlacement(), second: emptyPlacement(), third: emptyPlacement(), revealed: false };
+  return { id, name, subtitle, group, trophy, description, first: emptyPlacement(), second: emptyPlacement(), third: emptyPlacement(), revealed: false, seasons: emptySeasonResults() };
 }
+
+export const defaultClosing = (): ClosingContent => ({
+  headline: 'Full Time',
+  message:
+    'Four seasons, seven players, one golden night. Thank you for every goal, every transfer, every heartbreak and every comeback. The trophies are lifted, the stadium lights dim, and the stories carry on.',
+  signoff: 'See you next season',
+});
 
 export const defaultAwards = (): Award[] => [
   // ---- Main awards
   award('ballon-dor', "Men's Ballon d'Or", 'The Golden Heart', 'main', 'ballon',
-    'The highest honour of the night. For the player whose four seasons of romance were the most complete: goals, loyalty, drama and growth.'),
+    'The highest honour of the night, crowned every season. For the player whose season of romance was the most complete: goals, loyalty, drama and growth.'),
   award('golden-boot', 'Golden Boot', 'Top Scorer', 'main', 'boot',
-    'For the most goals scored across all four seasons. Pure finishing, no excuses.'),
+    'For the most goals scored in the season. Pure finishing, no excuses.'),
   award('cruyff', 'Johan Cruyff Trophy', 'Best Coach', 'main', 'coach',
     "For the tactician behind everyone else's love life: the advice-giver whose game plans actually worked."),
   award('socrates', 'Sócrates Award', 'Humanitarian Award', 'main', 'humanitarian',
@@ -154,6 +165,7 @@ export const defaultContent = (): Content => {
     toty: { gk: null, defL: null, defR: null, cm: null, lw: null, rw: null, cf: null },
     totyTitle: 'The Ultimate Seven',
     messages: Object.fromEntries(players.map((p) => [p.id, { headline: '', body: '', signature: '' }])),
+    closing: defaultClosing(),
     pages: {},
     updatedAt: new Date(0).toISOString(),
     publishedAt: '',

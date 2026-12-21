@@ -49,6 +49,7 @@ export const SECTIONS: SectionDef[] = [
   { id: 'toty', num: '05', label: 'Team of the Year', title: 'The Ultimate Seven' },
   { id: 'awards', num: '06', label: 'Awards', title: 'The Golden Night' },
   { id: 'messages', num: '07', label: 'Messages', title: 'A Message from the Players' },
+  { id: 'closing', num: '08', label: 'Full Time', title: 'Until Next Season' },
 ];
 
 export const sectionById = (id: SectionId) => SECTIONS.find((s) => s.id === id)!;

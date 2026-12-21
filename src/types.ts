@@ -10,7 +10,7 @@
 export type PlayerId = string;
 export type AwardId = string;
 export type SeasonId = 's1' | 's2' | 's3' | 's4';
-export type SectionId = 'home' | 'about' | 'nominees' | 'stats' | 'toty' | 'awards' | 'messages';
+export type SectionId = 'home' | 'about' | 'nominees' | 'stats' | 'toty' | 'awards' | 'messages' | 'closing';
 
 export interface Player {
   id: PlayerId;
@@ -118,6 +118,27 @@ export interface Placement {
   note: string;
 }
 
+/** One set of results: a podium for a main award's season, or the single
+ *  four-season winner of a special award (special awards use `first` only). */
+export interface AwardResult {
+  first: Placement;
+  second: Placement;
+  third: Placement;
+  /** Results are only shown publicly once the admin reveals them */
+  revealed: boolean;
+}
+
+/** Which results a page shows: one season of a main award, or 'all' (the
+ *  combined four seasons) for a special award. */
+export type ResultKey = SeasonId | 'all';
+
+/**
+ * An award category.
+ *  - group 'main'    (4 awards): crowned once PER SEASON, each with a 1st/2nd/3rd
+ *                    podium → results live in `seasons[s1..s4]`, one page each.
+ *  - group 'special': ONE winner for all four seasons combined → results live in
+ *                    the top-level `first` / `revealed` (second/third unused).
+ */
 export interface Award {
   id: AwardId;
   name: string;
@@ -127,11 +148,14 @@ export interface Award {
   /** What the award celebrates (category description, not a result) */
   description: string;
   trophy: TrophyKind;
+  /** Special awards: the four-season winner (second/third are not used) */
   first: Placement;
   second: Placement;
   third: Placement;
-  /** Results are only shown publicly once the admin reveals this award */
+  /** Special awards: results only shown publicly once revealed */
   revealed: boolean;
+  /** Main awards: one podium per season */
+  seasons: Record<SeasonId, AwardResult>;
 }
 
 export type TotySlot = 'gk' | 'defL' | 'defR' | 'cm' | 'lw' | 'rw' | 'cf';
@@ -140,6 +164,13 @@ export interface Message {
   headline: string;
   body: string;
   signature: string;
+}
+
+/** The closing section ("Full Time"): editable sign-off copy. */
+export interface ClosingContent {
+  headline: string;
+  message: string;
+  signoff: string;
 }
 
 export interface PageSetting {
@@ -158,6 +189,7 @@ export interface Content {
   toty: Record<TotySlot, PlayerId | null>;
   totyTitle: string;
   messages: Record<PlayerId, Message>;
+  closing: ClosingContent;
   /** keyed by story id (see src/stories/registry.tsx) */
   pages: Record<string, PageSetting>;
   updatedAt: string; // ISO

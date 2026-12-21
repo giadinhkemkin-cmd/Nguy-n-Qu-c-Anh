@@ -1,5 +1,5 @@
-import type { Award, Content, Placement, Player } from '../types';
-import { defaultContent } from '../data/defaults';
+import type { Award, AwardResult, Content, Placement, Player, ResultKey, SeasonId } from '../types';
+import { SEASON_IDS, defaultContent, emptyResult } from '../data/defaults';
 
 /* Content helpers: normalising stored/imported data, publishing, lookups. */
 
@@ -28,7 +28,13 @@ export function normalizeContent(input: unknown): Content {
   const awards: Award[] = d.awards.map((da) => {
     const s = storedAwards.find((a) => a?.id === da.id);
     if (!s) return da;
-    return { ...da, ...s, id: da.id, group: da.group, trophy: da.trophy, first: placement(s.first), second: placement(s.second), third: placement(s.third), revealed: !!s.revealed };
+    const seasons = Object.fromEntries(
+      SEASON_IDS.map((sid) => {
+        const r = isObj(s.seasons) ? (s.seasons as Record<string, unknown>)[sid] : undefined;
+        return [sid, isObj(r) ? { first: placement(r.first), second: placement(r.second), third: placement(r.third), revealed: !!r.revealed } : emptyResult()];
+      }),
+    ) as Award['seasons'];
+    return { ...da, ...s, id: da.id, group: da.group, trophy: da.trophy, first: placement(s.first), second: placement(s.second), third: placement(s.third), revealed: !!s.revealed, seasons };
   });
 
   const statDefs = Array.isArray(c.statDefs) && c.statDefs.length ? c.statDefs : d.statDefs;
@@ -51,6 +57,7 @@ export function normalizeContent(input: unknown): Content {
     messages: Object.fromEntries(
       players.map((p) => [p.id, { ...d.messages[p.id] ?? { headline: '', body: '', signature: '' }, ...(isObj(c.messages) && isObj(c.messages[p.id]) ? c.messages[p.id] : {}) }]),
     ),
+    closing: { ...d.closing, ...(isObj(c.closing) ? c.closing : {}) },
     pages: isObj(c.pages) ? (c.pages as Content['pages']) : {},
     updatedAt: typeof c.updatedAt === 'string' ? c.updatedAt : d.updatedAt,
     publishedAt: typeof c.publishedAt === 'string' ? c.publishedAt : '',
@@ -60,13 +67,48 @@ export function normalizeContent(input: unknown): Content {
 const EMPTY_PLACEMENT: Placement = { playerId: null, note: '' };
 const EMPTY_MESSAGE = { headline: '', body: '', signature: '' };
 
-/** Award results the public may see: none until revealed, none for a hidden award page. */
-export const isAwardPublic = (c: Content, a: Award) => a.revealed && !c.pages[`award-${a.id}`]?.hidden;
+/* ---- Award results ---------------------------------------------------------
+ * A main award has four result sets (one podium per season, one page each:
+ * award-<id>-<seasonId>); a special award has one (the four-season winner,
+ * page award-<id>). Every helper below goes through these, so the rules for
+ * what is public live in one place. */
+
+export const isMainAward = (a: Award) => a.group === 'main';
+/** The result keys an award has, in page order. */
+export const resultKeys = (a: Award): ResultKey[] => (isMainAward(a) ? [...SEASON_IDS] : ['all']);
+/** The result set behind one key. */
+export const getResult = (a: Award, key: ResultKey): AwardResult =>
+  key === 'all' ? { first: a.first, second: a.second, third: a.third, revealed: a.revealed } : a.seasons[key];
+/** The award with one result set replaced (immutable). */
+export const withResult = (a: Award, key: ResultKey, r: AwardResult): Award =>
+  key === 'all' ? { ...a, first: r.first, second: r.second, third: r.third, revealed: r.revealed } : { ...a, seasons: { ...a.seasons, [key]: r } };
+/** Story id of the page that announces one result set. */
+export const resultStoryId = (a: Award, key: ResultKey) => (key === 'all' ? `award-${a.id}` : `award-${a.id}-${key}`);
+/** Parse an award page id back into its award and result key. */
+export function parseResultStoryId(c: Content, storyId: string): { award: Award; key: ResultKey } | undefined {
+  if (!storyId.startsWith('award-')) return undefined;
+  for (const a of c.awards) for (const key of resultKeys(a)) if (resultStoryId(a, key) === storyId) return { award: a, key };
+  return undefined;
+}
+/** Places announced for an award: a podium for main awards, the winner only for special ones. */
+export const placesOf = (a: Award): 1 | 3 => (isMainAward(a) ? 3 : 1);
+
+/** Results the public may see: none until revealed, none for a hidden page. */
+export const isResultPublic = (c: Content, a: Award, key: ResultKey) => getResult(a, key).revealed && !c.pages[resultStoryId(a, key)]?.hidden;
 /** A letter the public may read: not when its page (message-<playerId>) is hidden. */
 export const isMessagePublic = (c: Content, playerId: string) => !c.pages[`message-${playerId}`]?.hidden;
 
-/** An award as the public sees it before its reveal: no placements. */
-export const sealAward = (a: Award): Award => ({ ...a, revealed: false, first: { ...EMPTY_PLACEMENT }, second: { ...EMPTY_PLACEMENT }, third: { ...EMPTY_PLACEMENT } });
+const sealedResult = (): AwardResult => ({ first: { ...EMPTY_PLACEMENT }, second: { ...EMPTY_PLACEMENT }, third: { ...EMPTY_PLACEMENT }, revealed: false });
+/** One result set as the public gets it: sealed (no names) unless public. */
+export const publicResult = (c: Content, a: Award, key: ResultKey): AwardResult => {
+  if (!isResultPublic(c, a, key)) return sealedResult();
+  const r = structuredClone(getResult(a, key));
+  if (!isMainAward(a)) r.second = { ...EMPTY_PLACEMENT }, r.third = { ...EMPTY_PLACEMENT }; // winner only
+  return r;
+};
+/** The award as the public gets it from this draft: every non-public result sealed. */
+export const publicAward = (c: Content, a: Award): Award =>
+  resultKeys(a).reduce((acc, key) => withResult(acc, key, publicResult(c, a, key)), structuredClone(a));
 export const EMPTY_LETTER = EMPTY_MESSAGE;
 
 /** The public copy. Content that must not leak through the published data file
@@ -77,9 +119,7 @@ export const EMPTY_LETTER = EMPTY_MESSAGE;
  *  keep their hidden flag: that data also appears on other, visible pages. */
 export function toPublished(draft: Content): Content {
   const copy: Content = structuredClone(draft);
-  copy.awards = copy.awards.map((a) =>
-    isAwardPublic(draft, a) ? a : sealAward(a),
-  );
+  copy.awards = draft.awards.map((a) => publicAward(draft, a));
   for (const id of Object.keys(copy.messages)) if (!isMessagePublic(draft, id)) copy.messages[id] = { ...EMPTY_MESSAGE };
   copy.publishedAt = new Date().toISOString();
   return copy;
@@ -102,5 +142,8 @@ export const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'page';
 
-/** Award has at least one placement entered */
-export const awardHasResults = (a: Award) => !!(a.first.playerId || a.second.playerId || a.third.playerId);
+/** A result set has at least one placement entered */
+export const resultHasPlacements = (r: AwardResult) => !!(r.first.playerId || r.second.playerId || r.third.playerId);
+/** Award has at least one placement entered in any of its result sets */
+export const awardHasResults = (a: Award) => resultKeys(a).some((k) => resultHasPlacements(getResult(a, k)));
+export type { ResultKey, SeasonId };
