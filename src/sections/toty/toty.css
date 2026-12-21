@@ -1,0 +1,191 @@
+/* ============================================================================
+ * PAGE 5 — TEAM OF THE YEAR (prefix: toty-)
+ * ========================================================================== */
+
+.toty-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.toty-stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
+
+/* ---------- title block (y 250 → ~520) ---------- */
+.toty-head {
+  position: absolute; left: 90px; right: 90px; top: 250px; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.toty-kicker {
+  display: flex; align-items: center; gap: 22px;
+  font-family: var(--f-cond); font-weight: 500; font-size: 22px; letter-spacing: .36em; text-transform: uppercase;
+  color: var(--gold-2); text-shadow: 0 2px 12px rgba(0, 0, 0, .9);
+}
+.toty-kicker i { display: block; width: 70px; height: 2px; background: var(--gold-line); }
+.toty-title {
+  margin-top: 18px; font-size: 112px; line-height: 1; letter-spacing: -.012em; white-space: nowrap;
+  filter: drop-shadow(0 6px 22px rgba(0, 0, 0, .85));
+  padding: 0 6px 10px;
+}
+.toty-sub { margin-top: 6px; display: flex; align-items: center; gap: 26px; width: 100%; justify-content: center; }
+.toty-sub__rule { flex: 1 1 0; min-width: 44px; max-width: 150px; height: 2px; background: var(--gold-line); position: relative; }
+.toty-sub__rule::after {
+  content: ''; position: absolute; top: 50%; width: 10px; height: 10px; background: var(--gold-2);
+  transform: translateY(-50%) rotate(45deg); box-shadow: 0 0 12px rgba(246, 220, 138, .7);
+}
+.toty-sub__rule:first-child::after { right: -4px; }
+.toty-sub__rule:last-child::after { left: -4px; }
+.toty-sub__t {
+  font-family: var(--f-display); font-style: italic; font-weight: 400; color: var(--cream);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .9); max-width: 720px; flex: 0 1 auto;
+  line-height: 1.12; text-align: center; text-wrap: balance; overflow-wrap: anywhere;
+  padding: 0 4px 4px; /* italic overhang */
+}
+.toty-sub--l .toty-sub__t { font-size: 54px; }
+.toty-sub--m .toty-sub__t { font-size: 46px; }
+.toty-sub--s .toty-sub__t { font-size: 40px; }
+.toty-sub--xs .toty-sub__t { font-size: 34px; }
+.toty-sub__t.ph { color: var(--cream); opacity: .9; }
+
+/* ---------- field layer ---------- */
+.toty-field { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+
+/* ---------- golden player marker ---------- */
+.toty-mk { position: absolute; width: 300px; transform-origin: 50% 100%; }
+.toty-mk__in { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+.toty-mk__ring {
+  position: relative; width: 140px; height: 140px; border-radius: 50%;
+  padding: 6px;
+  background: var(--gold-grad);
+  box-shadow:
+    0 0 0 2px rgba(20, 10, 14, .9),
+    0 0 0 4px rgba(246, 220, 138, .35),
+    0 0 46px rgba(246, 220, 138, .45),
+    0 18px 40px rgba(0, 0, 0, .7);
+}
+.toty-mk__ring::before {
+  content: ''; position: absolute; inset: -16px; border-radius: 50%;
+  border: 1.5px solid rgba(246, 220, 138, .38);
+}
+.toty-mk__photo { width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(20, 10, 14, .8); }
+/* no photo yet: crisp centred initials only (the silhouette would collide with them) */
+.toty-mk .toty-mk__photo .sil { display: none; }
+.toty-mk .toty-mk__photo {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(246, 220, 138, .16), rgba(246, 220, 138, 0) 60%),
+    radial-gradient(circle at 50% 40%, #3b2430, #140b12 75%);
+}
+.toty-mk .toty-mk__photo .initials {
+  top: 50%; left: 0; right: 0; padding-left: .08em;
+  font-family: var(--f-caps); font-style: normal; font-weight: 700; letter-spacing: .08em; line-height: 1;
+  background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  color: var(--gold-2);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .6));
+}
+
+.toty-mk__num {
+  position: absolute; right: -14px; top: -6px; z-index: 2;
+  min-width: 58px; height: 58px; padding: 0 8px; border-radius: 29px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #fff4c6 0%, #e6c260 40%, #a77d24 100%);
+  border: 3px solid #160b10;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .6), 0 0 20px rgba(246, 220, 138, .5);
+  font-family: var(--f-cond); font-weight: 700; font-size: 30px; line-height: 1; color: #1a0c08; letter-spacing: 0;
+}
+.toty-mk__num.is-empty { color: rgba(26, 12, 8, .45); font-weight: 500; }
+
+.toty-mk__code {
+  position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); z-index: 2;
+  padding: 3px 16px 4px; border-radius: 999px;
+  background: linear-gradient(180deg, #1d1016, #0c070a);
+  border: 1.5px solid var(--gold-3);
+  font-family: var(--f-cond); font-weight: 600; font-size: calc(22px / var(--s, 1)); letter-spacing: .16em; line-height: 1.2; color: var(--gold-1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .6);
+  white-space: nowrap;
+}
+
+.toty-mk__plate {
+  position: relative; margin-top: 26px; width: 286px; padding: 11px 12px 12px;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(26, 14, 20, .94), rgba(10, 6, 9, .96)) padding-box,
+    linear-gradient(180deg, rgba(246, 220, 138, .8), rgba(167, 125, 36, .25)) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .65);
+  text-align: center;
+}
+.toty-mk[data-slot='cm'] .toty-mk__plate { width: 316px; } /* "CENTRAL MIDFIELDER" on one line */
+.toty-mk__plate::before {
+  content: ''; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; background: var(--gold-line);
+}
+.toty-mk__id { display: grid; }
+.toty-mk__idv { grid-area: 1 / 1; align-self: center; min-width: 0; }
+.toty-mk__ghost { visibility: hidden; }
+.toty-mk__name {
+  font-family: var(--f-cond); font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--cream); line-height: 1.08; text-wrap: balance;
+  overflow-wrap: anywhere; /* no clamp/overflow:hidden: it would cut Vietnamese diacritics — size tiers keep it to ≤3 lines */
+}
+.toty-mk__name--tba {
+  font-family: var(--f-display); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0;
+  font-size: 28px; color: var(--muted);
+}
+.toty-mk__nick {
+  margin-top: 3px; font-family: var(--f-display); font-style: italic; line-height: 1.2; color: var(--gold-2);
+  text-wrap: balance; overflow-wrap: anywhere;
+}
+.toty-mk__nick--l { font-size: calc(25px / var(--s, 1)); }
+.toty-mk__nick--m { font-size: calc(23px / var(--s, 1)); }
+.toty-mk__nick--s { font-size: calc(21px / var(--s, 1)); }
+.toty-mk__nick--xs { font-size: calc(20px / var(--s, 1)); }
+.toty-mk__pos {
+  margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line-soft);
+  font-family: var(--f-caps); font-weight: 700; font-size: calc(20px / var(--s, 1)); letter-spacing: .1em; padding-left: .1em;
+  line-height: 1.2; text-transform: uppercase; white-space: nowrap;
+  color: var(--gold-2);
+}
+
+/* ground glow where the player "stands" */
+.toty-mk__spot {
+  position: absolute; left: 50%; bottom: -34px; width: 360px; height: 80px; transform: translateX(-50%); z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 236, 170, .6), rgba(224, 183, 90, .26) 55%, rgba(224, 183, 90, 0));
+}
+
+/* empty slot */
+.toty-mk--tba .toty-mk__ring {
+  background: radial-gradient(circle at 50% 40%, rgba(60, 36, 28, .85), rgba(14, 9, 12, .92) 70%);
+  border: 3px dashed rgba(246, 220, 138, .72);
+  padding: 0;
+  box-shadow: 0 0 0 2px rgba(20, 10, 14, .6), 0 0 36px rgba(246, 220, 138, .22), 0 18px 40px rgba(0, 0, 0, .6);
+}
+.toty-mk--tba .toty-mk__ring::before { border-style: dashed; border-color: rgba(246, 220, 138, .22); }
+.toty-mk__tba {
+  position: absolute; inset: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.toty-mk__tba { overflow: hidden; align-items: flex-end; }
+.toty-mk__tba svg { width: 76%; height: auto; opacity: .95; }
+.toty-mk--tba .toty-mk__plate {
+  background:
+    linear-gradient(180deg, rgba(20, 12, 16, .9), rgba(10, 6, 9, .92)) padding-box,
+    linear-gradient(180deg, rgba(246, 220, 138, .45), rgba(167, 125, 36, .12)) border-box;
+}
+.toty-mk--tba .toty-mk__spot { opacity: .55; }
+
+/* ---------- corner chips (broadcast-style) ---------- */
+.toty-chip {
+  position: absolute; top: 1500px; width: 230px; padding: 16px 20px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(20, 11, 16, .86), rgba(8, 5, 8, .9));
+  border: 1.5px solid var(--line);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .55);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.toty-chip--l { left: 96px; }
+.toty-chip--r { right: 96px; text-align: right; align-items: flex-end; }
+.toty-chip small {
+  font-family: var(--f-caps); font-weight: 700; font-size: 19px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+}
+.toty-chip b {
+  font-family: var(--f-cond); font-weight: 700; font-size: 58px; line-height: 1; letter-spacing: .02em;
+  background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--gold-2);
+}
+.toty-chip b em { font-style: normal; font-size: 34px; opacity: .75; }
+.toty-chip span {
+  font-family: var(--f-display); font-style: italic; font-size: 21px; color: var(--cream-2); line-height: 1.2;
+}

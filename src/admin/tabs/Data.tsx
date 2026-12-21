@@ -1,0 +1,135 @@
+import { useRef, useState } from 'react';
+import { useStore } from '../../store/store';
+import { defaultContent } from '../../data/defaults';
+import { toPublished, awardHasResults } from '../../lib/content';
+import { sanitizeContent } from '../../lib/sanitize';
+import { Card, Chip, PageHead, downloadText, fmtDateTime, useToast } from '../ui';
+import { formatBytes } from '../image';
+
+const stamp = () => {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+};
+
+export function DataTab() {
+  const { draft, replaceDraft } = useStore();
+  const toast = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [importErr, setImportErr] = useState('');
+  const [importing, setImporting] = useState(false);
+  const sealed = draft.awards.filter((a) => !a.revealed && awardHasResults(a)).length;
+  const backupSize = new Blob([JSON.stringify(draft)]).size;
+
+  const exportBackup = () => {
+    downloadText(JSON.stringify(draft, null, 2), `ballon-dlove-backup-${stamp()}.json`);
+    toast('Backup downloaded');
+  };
+
+  const exportHosting = () => {
+    downloadText(JSON.stringify(toPublished(draft), null, 2), 'content.json');
+    toast('content.json downloaded');
+  };
+
+  const onImport = async (file: File | undefined) => {
+    if (fileRef.current) fileRef.current.value = '';
+    if (!file) return;
+    setImportErr('');
+    setImporting(true);
+    try {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(await file.text());
+      } catch {
+        throw new Error(`“${file.name}” is not a valid JSON file.`);
+      }
+      const o = parsed as Record<string, unknown> | null;
+      if (!o || typeof o !== 'object' || Array.isArray(o) || !('players' in o || 'event' in o || 'awards' in o)) {
+        throw new Error(`“${file.name}” does not look like a BALLON D’LOVE backup (no players, event or awards found).`);
+      }
+      // Coerce every field to the expected type so a hand-edited file cannot crash the dashboard.
+      const next = sanitizeContent(parsed);
+      const when = fmtDateTime(typeof o.updatedAt === 'string' ? o.updatedAt : '');
+      if (!confirm(`Replace the current draft with “${file.name}”${when ? ` (last edited ${when})` : ''}?\n\nYour current draft will be overwritten. The public view does not change until you publish.`)) return;
+      replaceDraft(next);
+      toast('Backup imported into the draft');
+    } catch (e) {
+      setImportErr((e as Error).message);
+      toast('Import failed', 'err');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const reset = () => {
+    if (!confirm('Reset EVERYTHING to the defaults?\n\nAll players, photos, stats, results and messages in the draft will be erased.')) return;
+    if (!confirm('Are you absolutely sure? This cannot be undone. Export a backup first if you might need it.')) return;
+    replaceDraft(defaultContent());
+    toast('Draft reset to defaults', 'info');
+  };
+
+  return (
+    <div className="adm-page">
+      <PageHead kicker="Data" title="Backup & hosting">
+        Your draft lives in this browser only. Export backups regularly, move your work to another device with import, and download the hosting file to
+        publish for everyone.
+      </PageHead>
+
+      <div className="adm-grid adm-grid--2 adm-grid--top">
+        <Card title="Export backup" sub="The complete draft, including photos, sealed results and hidden pages. Keep it private.">
+          <p className="adm-muted">About {formatBytes(backupSize)}. File name includes today&rsquo;s date.</p>
+          <button type="button" className="btn" onClick={exportBackup}>
+            Download backup (.json)
+          </button>
+        </Card>
+
+        <Card title="Import backup" sub="Load a backup file into the draft. Missing fields are filled with defaults.">
+          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} data-testid="import-input" />
+          <button type="button" className="btn" disabled={importing} onClick={() => fileRef.current?.click()}>
+            {importing ? 'Reading…' : 'Choose backup file…'}
+          </button>
+          {importErr && (
+            <p className="adm-warn" role="alert">
+              {importErr}
+            </p>
+          )}
+        </Card>
+
+        <Card tone="gold" title="Download content.json for hosting" sub="Publish for everyone, on every device." className="adm-grid__wide">
+          <ol className="adm-steps">
+            <li>
+              Download <code>content.json</code> below. It is the public copy of your draft: unrevealed award results are stripped automatically
+              {sealed ? ` (${sealed} sealed award${sealed > 1 ? 's' : ''} will be left empty)` : ''}, and hidden pages stay hidden.
+            </li>
+            <li>
+              Put it in the site&rsquo;s <code>public/</code> folder (in a built site: next to <code>index.html</code>), replacing any older copy.
+            </li>
+            <li>Redeploy the site. Every visitor now sees this version.</li>
+          </ol>
+          <button type="button" className="btn btn--gold" onClick={exportHosting}>
+            Download content.json for hosting
+          </button>
+        </Card>
+
+        <Card tone="wine" title="Reset everything" sub="Start over from the default placeholders." className="adm-grid__wide">
+          <div className="adm-row adm-row--between">
+            <p className="adm-muted">
+              Erases every player, photo, stat, result and message in the draft (two confirmations). The public view only changes if you publish afterwards.
+            </p>
+            <button type="button" className="btn adm-btn-danger" onClick={reset}>
+              Reset to defaults
+            </button>
+          </div>
+        </Card>
+      </div>
+
+      <div className="adm-note">
+        <Chip tone="muted">No login</Chip>
+        <p>
+          There is no account or password: the dashboard edits the copy stored in this browser. Clearing site data or using a private window means
+          starting from the published content again, so keep a backup.
+        </p>
+      </div>
+    </div>
+  );
+}

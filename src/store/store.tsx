@@ -1,7 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { Content } from '../types';
 import { defaultContent } from '../data/defaults';
-import { normalizeContent, toPublished } from '../lib/content';
+import { toPublished } from '../lib/content';
+import { sanitizeContent as normalizeContent } from '../lib/sanitize';
 import { idbGet, idbSet } from '../lib/idb';
 
 /* ============================================================================
@@ -96,16 +97,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return pub;
   }, [draft]);
 
-  const dirty = useMemo(() => {
-    const strip = (c: Content) => JSON.stringify({ ...toPublishedNoStamp(c), publishedAt: '', updatedAt: '' });
-    return strip(draft) !== strip(published);
-  }, [draft, published]);
+  // Cheap comparison of what the public would see (no deep copies; photos reduced to a fingerprint).
+  const publishedKey = useMemo(() => publicKey(published), [published]);
+  const deferredDraft = useDeferredValue(draft);
+  const dirty = useMemo(() => publicKey(deferredDraft) !== publishedKey, [deferredDraft, publishedKey]);
 
   const value = useMemo<StoreValue>(
     () => ({ ready, draft, published, updateDraft, replaceDraft, publish, dirty, saveState }),
     [ready, draft, published, updateDraft, replaceDraft, publish, dirty, saveState],
   );
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
+}
+
+const EMPTY_PLACEMENT = { playerId: null, note: '' };
+/** Stable string of the publicly visible content, without timestamps. */
+function publicKey(c: Content): string {
+  return JSON.stringify(c, function (key, v) {
+    if (key === 'updatedAt' || key === 'publishedAt') return undefined;
+    if (key === 'photo' && typeof v === 'string' && v.length > 256) return `${v.length}:${v.slice(-64)}`;
+    if (key === 'awards' && Array.isArray(v))
+      return v.map((a) => (a.revealed ? a : { ...a, first: EMPTY_PLACEMENT, second: EMPTY_PLACEMENT, third: EMPTY_PLACEMENT }));
+    return v;
+  });
 }
 
 function toPublishedNoStamp(c: Content): Content {

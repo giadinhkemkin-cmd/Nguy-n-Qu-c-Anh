@@ -64,7 +64,7 @@ export function StoryShell({ ctx, section, background = 'spotlight', beams, deco
       {safe ? <div className="safe">{children}</div> : children}
       {!bare && (
         <footer className="s-foot">
-          <span>{footLeft ?? ctx.content.event.location ?? 'Chicago, IL'}</span>
+          <span>{footLeft ?? (ctx.content.event.location?.trim() || 'Chicago, IL')}</span>
           <span className="rule" />
           <span className="pg">{footRight ?? `${pad(ctx.index)} / ${pad(ctx.total)}`}</span>
         </footer>

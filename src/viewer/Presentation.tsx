@@ -34,22 +34,26 @@ export function Presentation({ audience, storyId }: { audience: Audience; storyI
   const idx = Math.max(0, stories.findIndex((s) => s.id === storyId));
   const story = stories[idx];
   const steps = ceremony ? story?.revealSteps ?? 0 : 0;
-  const [step, setStep] = useState(0);
+  // Reveal step is keyed by story id so the first render of a new story can
+  // never show the previous story's step (no flash of a winner).
+  const [stepState, setStepState] = useState<{ id: string; step: number }>({ id: '', step: 0 });
   const [hud, setHud] = useState(true);
   const enteredBackwards = useRef(false);
   const base = ceremony ? '/ceremony' : '/present';
   const exitTo = ceremony ? '/admin/awards' : `/view/${story?.id ?? ''}`;
 
-  // Reset reveal when the story changes (going back lands on the final state)
+  const step = stepState.id === story?.id ? stepState.step : enteredBackwards.current ? steps : 0;
   useEffect(() => {
-    setStep(enteredBackwards.current ? steps : 0);
-    enteredBackwards.current = false;
-  }, [story?.id, steps]);
+    if (story && stepState.id !== story.id) {
+      setStepState({ id: story.id, step: enteredBackwards.current ? steps : 0 });
+      enteredBackwards.current = false;
+    }
+  }, [story?.id, steps, stepState.id]);
 
   const next = useCallback(() => {
-    if (step < steps) return setStep((s) => s + 1);
+    if (step < steps) return setStepState({ id: story.id, step: step + 1 });
     if (idx < stories.length - 1) go(`${base}/${stories[idx + 1].id}`);
-  }, [step, steps, idx, stories, base]);
+  }, [step, steps, idx, stories, base, story?.id]);
 
   const prev = useCallback(() => {
     if (idx > 0) {
