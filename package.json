@@ -1,0 +1,42 @@
+{
+  "name": "ballon-dlove-2026",
+  "version": "1.0.0",
+  "description": "BALLON D'LOVE 2026 — 9:16 awards presentation website",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/giadinhkemkin-cmd/Nguy-n-Qu-c-Anh.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/giadinhkemkin-cmd/Nguy-n-Qu-c-Anh/issues"
+  },
+  "homepage": "https://github.com/giadinhkemkin-cmd/Nguy-n-Qu-c-Anh#readme",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/dancing-script": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "html-to-image": "^2.0.0",
+    "jszip": "^3.10.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "type": "module"
+}
