@@ -406,8 +406,8 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
         </footer>
       </div>
       {menu && (
-        <div className="sheet" onClick={() => setMenu(false)}>
-          <nav className="sheet__panel" onClick={(e) => e.stopPropagation()} aria-label="Sections">
+        <div className="sheet" onClick={(e) => e.target === e.currentTarget && setMenu(false)}>
+          <nav className="sheet__panel" aria-label="Sections">
             <div className="sheet__head">
               Sections <button onClick={() => setMenu(false)} aria-label="Close">×</button>
             </div>

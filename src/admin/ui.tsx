@@ -446,12 +446,15 @@ export const relTime = (iso: string) => {
 };
 
 /** Save text content as a file (platform downloads inside a sandboxed frame).
- *  Shows a dialog when this view cannot save files. */
-export async function downloadText(text: string, filename: string, type = 'application/json'): Promise<boolean> {
+ *  Resolves 'saved', 'attempted' (started inside a frame that may block it
+ *  silently: say so instead of confirming) or null (declined / failed; a dialog
+ *  already explained a failure). */
+export async function downloadText(text: string, filename: string, type = 'application/json'): Promise<'saved' | 'attempted' | null> {
   try {
-    return (await saveFile(new Blob([text], { type }), filename)) === 'saved';
+    const r = await saveFile(new Blob([text], { type }), filename);
+    return r === 'declined' ? null : r;
   } catch (e) {
     await alertDialog((e as Error).message || 'The file could not be saved.');
-    return false;
+    return null;
   }
 }

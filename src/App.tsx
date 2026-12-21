@@ -2,7 +2,7 @@ import { Component, type ReactNode } from 'react';
 import { StoreProvider } from './store/store';
 import { DialogHost } from './components/Dialogs';
 import { ExporterProvider } from './viewer/Exporter';
-import { useRoute } from './viewer/route';
+import { onRouteChange, useRoute } from './viewer/route';
 import { Viewer } from './viewer/Viewer';
 import { Presentation } from './viewer/Presentation';
 import { Admin } from './admin/Admin';
@@ -35,11 +35,13 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
   componentDidCatch(error: Error) {
     console.error('[app] crashed', error);
   }
+  private unsub?: () => void;
+  /* Through the router, so it also works with in-memory routing inside a frame. */
   componentDidMount() {
-    window.addEventListener('hashchange', this.reset);
+    this.unsub = onRouteChange(this.reset);
   }
   componentWillUnmount() {
-    window.removeEventListener('hashchange', this.reset);
+    this.unsub?.();
   }
   reset = () => this.state.error && this.setState({ error: null });
   render() {
@@ -59,7 +61,7 @@ export default function App() {
       <StoreProvider>
         <ExporterProvider>
           <Routes />
-        <DialogHost />
+          <DialogHost />
         </ExporterProvider>
       </StoreProvider>
     </AppErrorBoundary>

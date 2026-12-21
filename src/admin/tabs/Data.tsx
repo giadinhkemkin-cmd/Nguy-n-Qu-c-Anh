@@ -6,6 +6,8 @@ import { toPublished, awardHasResults } from '../../lib/content';
 import { sanitizeContent } from '../../lib/sanitize';
 import { Card, Chip, PageHead, downloadText, fmtDateTime, useToast } from '../ui';
 import { formatBytes } from '../image';
+import { useCanSave } from '../../viewer/Exporter';
+import { ATTEMPTED_HINT } from '../../lib/platform';
 
 const stamp = () => {
   const d = new Date();
@@ -22,18 +24,30 @@ export function DataTab() {
   const sealed = draft.awards.filter((a) => !a.revealed && awardHasResults(a)).length;
   const backupSize = new Blob([JSON.stringify(draft)]).size;
 
-  const exportBackup = async () => {
-    if (await downloadText(JSON.stringify(draft, null, 2), `ballon-dlove-backup-${stamp()}.json`)) toast('Backup downloaded');
+  const canSave = useCanSave();
+  const [saving, setSaving] = useState(false);
+  /** Save a file and confirm it; inside a frame without platform downloads the browser may block it silently. */
+  const exportFile = async (text: string, filename: string, done: string) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const r = await downloadText(text, filename);
+      if (r === 'saved') toast(done);
+      else if (r === 'attempted') toast(ATTEMPTED_HINT, 'info');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const exportHosting = async () => {
-    if (await downloadText(JSON.stringify(toPublished(draft), null, 2), 'content.json')) toast('content.json downloaded');
-  };
+  const exportOff = saving || canSave === 'no';
+  const noSaveNote = canSave === 'no' && <p className="adm-warn">Saving files isn&rsquo;t available in this view. Open the site directly to download.</p>;
+
+  const exportBackup = () => exportFile(JSON.stringify(draft, null, 2), `ballon-dlove-backup-${stamp()}.json`, 'Backup downloaded');
+
+  const exportHosting = () => exportFile(JSON.stringify(toPublished(draft), null, 2), 'content.json', 'content.json downloaded');
 
   // What the public view on this device shows now (already stripped of sealed results when it was published).
-  const exportPublished = async () => {
-    if (await downloadText(JSON.stringify(published, null, 2), 'content.json')) toast('content.json downloaded (published copy)');
-  };
+  const exportPublished = () => exportFile(JSON.stringify(published, null, 2), 'content.json', 'content.json downloaded (published copy)');
 
   const onImport = async (file: File | undefined) => {
     if (fileRef.current) fileRef.current.value = '';
@@ -82,9 +96,10 @@ export function DataTab() {
       <div className="adm-grid adm-grid--2 adm-grid--top">
         <Card title="Export backup" sub="The complete draft, including photos, sealed results and hidden pages. Keep it private.">
           <p className="adm-muted">About {formatBytes(backupSize)}. File name includes today&rsquo;s date.</p>
-          <button type="button" className="btn" onClick={exportBackup}>
+          <button type="button" className="btn" disabled={exportOff} onClick={exportBackup}>
             Download backup (.json)
           </button>
+          {noSaveNote}
         </Card>
 
         <Card title="Import backup" sub="Load a backup file into the draft. Missing fields are filled with defaults.">
@@ -111,15 +126,16 @@ export function DataTab() {
             <li>Redeploy the site. Every visitor now sees this version.</li>
           </ol>
           <div className="adm-row">
-            <button type="button" className="btn btn--gold" onClick={exportHosting}>
+            <button type="button" className="btn btn--gold" disabled={exportOff} onClick={exportHosting}>
               Download content.json for hosting
             </button>
             {dirty && published.publishedAt && (
-              <button type="button" className="btn" onClick={exportPublished} title="Leaves out draft edits you have not published on this device">
+              <button type="button" className="btn" disabled={exportOff} onClick={exportPublished} title="Leaves out draft edits you have not published on this device">
                 Download only what is published on this device
               </button>
             )}
           </div>
+          {noSaveNote}
           {dirty && published.publishedAt && (
             <p className="adm-muted">
               Your draft has unpublished edits. The gold button hosts the whole draft; the other one hosts exactly what this device&rsquo;s public view

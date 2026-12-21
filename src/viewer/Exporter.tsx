@@ -1,8 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import JSZip from 'jszip';
 import type { StoryCtx, StoryDef } from '../stories/types';
 import { captureStory, extFor, saveBlob, shareFile, shareOrSave, shareableFile, type ImageFormat } from '../lib/export';
-import { SaveError, onSaveAvailability, saveAvailability, type SaveAvailability } from '../lib/platform';
+import { ATTEMPTED_HINT, SaveError, onSaveAvailability, saveAvailability, type SaveAvailability } from '../lib/platform';
 import { alertDialog } from '../components/Dialogs';
 
 /** Explain a failed save; a SaveError carries a message meant for the viewer. */
@@ -13,9 +13,7 @@ const reportError = (e: unknown, fallback: string) => {
 
 /** Whether this view can save files: 'yes', 'no' (hide download buttons) or 'checking'. */
 export function useCanSave(): SaveAvailability {
-  const [a, setA] = useState(saveAvailability);
-  useEffect(() => onSaveAvailability(setA), []);
-  return a;
+  return useSyncExternalStore(onSaveAvailability, saveAvailability);
 }
 
 /* ============================================================================
@@ -50,6 +48,14 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
   const [progress, setProgress] = useState<Progress>(null);
   /** Image rendered, but the tap's activation expired before share(): ask for a second tap. */
   const [ready, setReady] = useState<{ blob: Blob; filename: string } | null>(null);
+  /** A download was started inside a frame that may block it silently. */
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const t = window.setTimeout(() => setNotice(null), 7000);
+    return () => window.clearTimeout(t);
+  }, [notice]);
+  const noteResult = useCallback((r: string) => r === 'attempted' && setNotice(ATTEMPTED_HINT), []);
   const stageRef = useRef<HTMLDivElement>(null);
   const pending = useRef<((el: HTMLElement) => void) | null>(null);
 
@@ -82,11 +88,17 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
     async (item, format) => {
       setBusy(true);
       setReady(null);
+      setNotice(null);
       setProgress({ done: 0, total: 1, label: item.story.title });
       try {
         const blob = await capture(item, format);
         const filename = `${item.name}.${extFor(format)}`;
-        if ((await shareOrSave(blob, filename)) === 'needs-tap') setReady({ blob, filename });
+        // The image exists now; a platform save prompt may stay open for a while.
+        // Stay busy (a second save would be refused) but drop the "Creating image" toast.
+        setProgress(null);
+        const r = await shareOrSave(blob, filename);
+        if (r === 'needs-tap') setReady({ blob, filename });
+        else noteResult(r);
       } catch (e) {
         reportError(e, 'Sorry, the image could not be created. Please try again.');
       } finally {
@@ -95,13 +107,14 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
         setProgress(null);
       }
     },
-    [capture],
+    [capture, noteResult],
   );
 
   const downloadZip = useCallback<ExportApi['downloadZip']>(
     async (items, format, zipName) => {
       setBusy(true);
       setReady(null);
+      setNotice(null);
       try {
         const zip = new JSZip();
         for (let i = 0; i < items.length; i++) {
@@ -113,7 +126,7 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
         setProgress({ done: items.length, total: items.length, label: 'Compressing…' });
         const out = await zip.generateAsync({ type: 'blob', streamFiles: true });
         setProgress(null);
-        await saveBlob(out, `${zipName}.zip`);
+        noteResult(await saveBlob(out, `${zipName}.zip`));
       } catch (e) {
         reportError(e, 'Sorry, the ZIP could not be created. Please try again.');
       } finally {
@@ -122,7 +135,7 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
         setProgress(null);
       }
     },
-    [capture],
+    [capture, noteResult],
   );
 
   const value = useMemo(() => ({ busy, downloadOne, downloadZip }), [busy, downloadOne, downloadZip]);
@@ -137,7 +150,7 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
     }
     const r = ready;
     setReady(null);
-    await saveBlob(r.blob, r.filename).catch((e) => reportError(e, 'The image could not be saved.'));
+    await saveBlob(r.blob, r.filename).then(noteResult, (e) => reportError(e, 'The image could not be saved.'));
   };
 
   return (
@@ -178,13 +191,19 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
               onClick={() => {
                 const r = ready;
                 setReady(null);
-                saveBlob(r.blob, r.filename).catch((e) => reportError(e, 'The image could not be saved.'));
+                saveBlob(r.blob, r.filename).then(noteResult, (e) => reportError(e, 'The image could not be saved.'));
               }}
             >
               Download file
             </button>
             <button className="export-toast__close" onClick={() => setReady(null)} aria-label="Close">×</button>
           </div>
+        </div>
+      )}
+      {notice && !progress && !ready && (
+        <div className="export-toast export-toast--note" role="status">
+          <div className="export-toast__label">{notice}</div>
+          <button className="export-toast__close" onClick={() => setNotice(null)} aria-label="Close">×</button>
         </div>
       )}
     </Ctx.Provider>

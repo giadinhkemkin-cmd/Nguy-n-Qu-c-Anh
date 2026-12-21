@@ -68,18 +68,17 @@ export function onRouteChange(fn: () => void) {
 }
 
 if (memoryMode) {
-  // Route "#/..." link clicks through memory navigation.
-  document.addEventListener(
-    'click',
-    (e) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.('a[href^="#/"]') as HTMLAnchorElement | null;
-      if (!a || a.target === '_blank') return;
-      e.preventDefault();
-      go(a.getAttribute('href')!);
-    },
-    true,
-  );
+  // Route "#/..." link clicks through memory navigation. Bubble phase: React's
+  // handlers (on the root, below document) run first, so a component can still
+  // preventDefault a link, as it can with hash routing. (So do not stopPropagation
+  // clicks on such links or their containers: the click would skip this.)
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element | null)?.closest?.('a[href^="#/"]') as HTMLAnchorElement | null;
+    if (!a || a.target === '_blank') return;
+    e.preventDefault();
+    go(a.getAttribute('href')!);
+  });
 }
 
 export function useRoute(): Route {

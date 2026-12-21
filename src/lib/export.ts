@@ -84,7 +84,7 @@ export async function captureStory(node: HTMLElement, format: ImageFormat): Prom
 
 /** Save a file: platform downloads in a sandboxed frame, <a download> elsewhere.
  *  Throws SaveError when this view cannot save files. */
-export function saveBlob(blob: Blob, filename: string): Promise<'saved' | 'declined'> {
+export function saveBlob(blob: Blob, filename: string): Promise<'saved' | 'declined' | 'attempted'> {
   return saveFile(blob, filename);
 }
 
@@ -119,7 +119,7 @@ export async function shareFile(file: File): Promise<boolean> {
  * share() would be refused, so this returns 'needs-tap' and the caller asks for
  * a second tap (which calls shareFile with fresh activation).
  */
-export async function shareOrSave(blob: Blob, filename: string): Promise<'done' | 'needs-tap'> {
+export async function shareOrSave(blob: Blob, filename: string): Promise<'done' | 'needs-tap' | 'attempted'> {
   const file = shareableFile(blob, filename);
   if (file) {
     const act = (navigator as ShareNav).userActivation;
@@ -130,8 +130,7 @@ export async function shareOrSave(blob: Blob, filename: string): Promise<'done' 
       /* share failed for another reason: fall back to a normal download */
     }
   }
-  await saveBlob(blob, filename);
-  return 'done';
+  return (await saveBlob(blob, filename)) === 'attempted' ? 'attempted' : 'done';
 }
 
 export const extFor = (f: ImageFormat) => (f === 'png' ? 'png' : 'jpg');

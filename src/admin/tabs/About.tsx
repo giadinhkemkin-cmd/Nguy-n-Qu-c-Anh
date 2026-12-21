@@ -22,6 +22,13 @@ export function AboutTab() {
   const [preview, setPreview] = useState<PreviewId>('about-intro');
   const setGlossary = (g: GlossaryEntry[]) => edit.about({ glossary: g });
   const g = a.glossary;
+  /** Remove a term from the CURRENT glossary (it may have changed while a confirm dialog was open). */
+  const removeTerm = (entry: GlossaryEntry, i: number) =>
+    edit.raw((d) => {
+      const cur = d.about.glossary;
+      const at = cur.includes(entry) ? cur.indexOf(entry) : i;
+      return { ...d, about: { ...d.about, glossary: cur.filter((_, j) => j !== at) } };
+    });
 
   return (
     <div className="adm-page">
@@ -80,8 +87,8 @@ export function AboutTab() {
                     count={g.length}
                     onMove={(dir) => setGlossary(move(g, i, dir))}
                     onRemove={async () => {
-                      if (!e.term && !e.meaning) return setGlossary(g.filter((_, j) => j !== i));
-                      if (await confirmDialog(`Remove “${e.term || 'this term'}” from the glossary?`, { okLabel: 'Remove', danger: true })) setGlossary(g.filter((_, j) => j !== i));
+                      if (!e.term && !e.meaning) return removeTerm(e, i);
+                      if (await confirmDialog(`Remove “${e.term || 'this term'}” from the glossary?`, { okLabel: 'Remove', danger: true })) removeTerm(e, i);
                     }}
                   />
                 </div>
