@@ -100,10 +100,12 @@ function AdminInner({ tab }: { tab?: string }) {
 function SaveState() {
   const { saveState } = useStore();
   const label = saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Could not save in this browser' : 'All changes saved';
+  const short = saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : 'Saved';
   return (
-    <span className={`adm-save adm-save--${saveState}`} role="status" aria-live="polite">
+    <span className={`adm-save adm-save--${saveState}`} role="status" aria-live="polite" title={label}>
       <i aria-hidden />
-      {label}
+      <span className="adm-save__long">{label}</span>
+      <span className="adm-save__short">{short}</span>
     </span>
   );
 }

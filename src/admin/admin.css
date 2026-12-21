@@ -48,6 +48,7 @@ html.adm-root #root { height: auto; min-height: 100%; }
 .adm-save i { width: 8px; height: 8px; border-radius: 50%; background: var(--adm-green); box-shadow: 0 0 10px rgba(143, 209, 158, .6); }
 .adm-save--saving i { background: var(--gold-2); box-shadow: 0 0 10px rgba(246, 220, 138, .7); animation: adm-pulse 1s infinite; }
 .adm-save--error { color: #ff9aa8; }
+.adm-save__short { display: none; }
 .adm-save--error i { background: #ff5a72; box-shadow: none; }
 @keyframes adm-pulse { 50% { opacity: .3; } }
 .adm-dirty {
@@ -57,6 +58,7 @@ html.adm-root #root { height: auto; min-height: 100%; }
 }
 .adm-dirty::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ruby); box-shadow: 0 0 8px var(--ruby); }
 .adm-publish { min-width: 104px; }
+.adm-publish__scope-xs { display: none; }
 .adm-publish:disabled { opacity: 1; cursor: default; background: transparent; color: var(--gold-2); border: 1px solid var(--line); box-shadow: none; }
 .adm-publish.is-done:disabled::before { content: '✓'; font-size: 1.1em; letter-spacing: 0; }
 
@@ -287,6 +289,8 @@ html.adm-root #root { height: auto; min-height: 100%; }
 .adm-card--wine .adm-status__big { color: #ffdfe4; }
 .adm-status p { font-size: 13.5px; }
 .adm-status__cta { margin-top: auto; padding-top: 12px; }
+.adm-status p.adm-status__foot { margin: 4px 0 0; font-size: 12px; }
+.adm-status__foot a { color: var(--gold-2); }
 .adm-count {
   display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: 16px; text-decoration: none;
   background: var(--adm-card); border: 1px solid var(--adm-border); transition: border-color .2s, transform .2s;
@@ -463,6 +467,14 @@ html.adm-root #root { height: auto; min-height: 100%; }
 .adm-pagerow.is-hidden .adm-pagerow__thumb { opacity: .3; filter: grayscale(.8); }
 .adm-pagerow.is-hidden .adm-pagerow__text b { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(247, 238, 220, .3); }
 .adm-pagerow .adm-toggle__text { min-width: 58px; }
+.adm-row + p.adm-muted { margin-top: 10px; }
+.adm-pagerow__ctl { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.adm-pagerow__live { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; margin-top: 2px; font-family: var(--f-cond); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.adm-pagerow__live i { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.adm-pagerow__live i.is-on { background: var(--adm-green); box-shadow: 0 0 8px rgba(143, 209, 158, .6); }
+.adm-pagerow__live i.is-off { background: transparent; box-shadow: inset 0 0 0 1.5px var(--faint); }
+.adm-pagerow__live em { flex-basis: 100%; padding-left: 13px; font-style: normal; color: var(--gold-2); }
+.adm-pagerow.is-pending { border-color: rgba(224, 183, 90, .55); box-shadow: inset 3px 0 0 var(--gold-2); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1260px) {
@@ -486,17 +498,31 @@ html.adm-root #root { height: auto; min-height: 100%; }
   .adm-top__row { padding: 10px 16px 8px; gap: 10px; }
   .adm-tabs { padding: 0 10px 8px; }
   .adm-main { padding: 22px 16px 48px; }
+}
+/* Top bar: the save state shortens, then the buttons move to their own row,
+   so "Publish on this device" never overlaps the status. */
+@media (max-width: 1100px) {
+  .adm-save__long { display: none; }
+  .adm-save__short { display: inline; }
+}
+@media (max-width: 990px) {
   .adm-dirty { display: none; }
+}
+@media (max-width: 820px) {
+  .adm-top__row { flex-wrap: wrap; row-gap: 8px; }
+  .adm-brand { flex: 1 1 auto; min-width: 0; }
+  .adm-top__status { order: 1; flex: none; justify-content: flex-end; }
+  .adm-top__actions { order: 3; flex-basis: 100%; justify-content: flex-end; gap: 6px; }
+}
+@media (max-width: 420px) {
+  .adm-top .adm-publish__scope { display: none; }
+  .adm-top .adm-publish__scope-xs { display: inline; }
 }
 @media (max-width: 640px) {
   .adm { font-size: 14.5px; }
-  .adm-top__row { flex-wrap: wrap; row-gap: 8px; }
-  .adm-brand { flex-basis: 100%; }
   .adm-brand > span { font-size: 13px; }
   .adm-brand small { font-size: 10px; letter-spacing: .26em; }
-  .adm-top__status { order: 2; flex: 1; justify-content: flex-start; }
   .adm-save { font-size: 12px; }
-  .adm-top__actions { order: 3; margin-left: auto; gap: 6px; }
   .adm-pills { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
   .adm-pills::-webkit-scrollbar { display: none; }
   .adm-pill { flex: none; }

@@ -80,7 +80,15 @@
 .nm-l-line { flex: 1; height: 1px; background: var(--gold-line); opacity: .7; }
 
 /* ================================================================ PROFILE */
-.nm-halo { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* Halo rings: clipped to the inner frame line (.frame inset 34 + 10 + 2px border = 46px,
+   radius 18px) and masked out above the header band (header text ends ~y 160) so the
+   arcs start below it. The svg keeps story coordinates by offsetting it back by 46px. */
+.nm-halo-clip {
+  position: absolute; inset: 46px; z-index: -1; pointer-events: none; overflow: hidden; border-radius: 18px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 134px, #000 234px);
+  mask-image: linear-gradient(180deg, transparent 0, transparent 134px, #000 234px);
+}
+.nm-halo { position: absolute; top: -46px; left: -46px; }
 
 .nm-p-hero { position: relative; display: flex; height: 570px; flex: none; }
 

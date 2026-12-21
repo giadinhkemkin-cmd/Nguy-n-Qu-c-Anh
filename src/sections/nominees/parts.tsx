@@ -122,30 +122,36 @@ export function PitchLines() {
   );
 }
 
-/** Concentric golden halo rings behind the profile portrait (decorative, full-bleed). */
+/**
+ * Concentric golden halo rings behind the profile portrait (decorative).
+ * Clipped to the inside of the gold double frame and faded out at the top so
+ * the rings never cross the frame or the header text (see .nm-halo-clip).
+ */
 export function HaloRings() {
   const uid = React.useId().replace(/:/g, '');
   return (
-    <svg className="nm-halo" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden>
-      <defs>
-        <linearGradient id={`nmh${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f6dc8a" stopOpacity=".55" />
-          <stop offset=".6" stopColor="#f6dc8a" stopOpacity=".12" />
-          <stop offset="1" stopColor="#f6dc8a" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id={`nmw${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#d3223f" stopOpacity=".38" />
-          <stop offset=".55" stopColor="#6d0b1d" stopOpacity=".18" />
-          <stop offset="1" stopColor="#6d0b1d" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="690" cy="560" r="470" fill={`url(#nmw${uid})`} />
-      <g fill="none" stroke={`url(#nmh${uid})`}>
-        <circle cx="690" cy="560" r="372" strokeWidth="1.5" />
-        <circle cx="690" cy="560" r="430" strokeWidth="1" strokeDasharray="2 10" />
-        <circle cx="690" cy="560" r="500" strokeWidth="1" opacity=".6" />
-      </g>
-    </svg>
+    <div className="nm-halo-clip" aria-hidden>
+      <svg className="nm-halo" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden>
+        <defs>
+          <linearGradient id={`nmh${uid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f6dc8a" stopOpacity=".55" />
+            <stop offset=".6" stopColor="#f6dc8a" stopOpacity=".12" />
+            <stop offset="1" stopColor="#f6dc8a" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id={`nmw${uid}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#d3223f" stopOpacity=".38" />
+            <stop offset=".55" stopColor="#6d0b1d" stopOpacity=".18" />
+            <stop offset="1" stopColor="#6d0b1d" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="690" cy="560" r="470" fill={`url(#nmw${uid})`} />
+        <g fill="none" stroke={`url(#nmh${uid})`}>
+          <circle cx="690" cy="560" r="372" strokeWidth="1.5" />
+          <circle cx="690" cy="560" r="430" strokeWidth="1" strokeDasharray="2 10" />
+          <circle cx="690" cy="560" r="500" strokeWidth="1" opacity=".6" />
+        </g>
+      </svg>
+    </div>
   );
 }
 

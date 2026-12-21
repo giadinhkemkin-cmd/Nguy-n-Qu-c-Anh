@@ -1,3 +1,4 @@
+import { Component, type ReactNode } from 'react';
 import { StoreProvider } from './store/store';
 import { ExporterProvider } from './viewer/Exporter';
 import { useRoute } from './viewer/route';
@@ -24,12 +25,41 @@ function Routes() {
   }
 }
 
+/** Last-resort boundary: a crash anywhere shows a way back instead of a blank page. */
+class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error) {
+    console.error('[app] crashed', error);
+  }
+  componentDidMount() {
+    window.addEventListener('hashchange', this.reset);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('hashchange', this.reset);
+  }
+  reset = () => this.state.error && this.setState({ error: null });
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="loading" role="alert">
+        <span>Sorry, this page could not be displayed.</span>
+        <a className="btn btn--gold" href="#/view">Back to the home page</a>
+      </div>
+    );
+  }
+}
+
 export default function App() {
   return (
-    <StoreProvider>
-      <ExporterProvider>
-        <Routes />
-      </ExporterProvider>
-    </StoreProvider>
+    <AppErrorBoundary>
+      <StoreProvider>
+        <ExporterProvider>
+          <Routes />
+        </ExporterProvider>
+      </StoreProvider>
+    </AppErrorBoundary>
   );
 }

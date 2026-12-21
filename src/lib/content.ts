@@ -57,13 +57,30 @@ export function normalizeContent(input: unknown): Content {
   };
 }
 
-/** The public copy: award results that have not been revealed are removed so
- *  they cannot leak through the published data file. */
+const EMPTY_PLACEMENT: Placement = { playerId: null, note: '' };
+const EMPTY_MESSAGE = { headline: '', body: '', signature: '' };
+
+/** Award results the public may see: none until revealed, none for a hidden award page. */
+export const isAwardPublic = (c: Content, a: Award) => a.revealed && !c.pages[`award-${a.id}`]?.hidden;
+/** A letter the public may read: not when its page (message-<playerId>) is hidden. */
+export const isMessagePublic = (c: Content, playerId: string) => !c.pages[`message-${playerId}`]?.hidden;
+
+/** An award as the public sees it before its reveal: no placements. */
+export const sealAward = (a: Award): Award => ({ ...a, revealed: false, first: { ...EMPTY_PLACEMENT }, second: { ...EMPTY_PLACEMENT }, third: { ...EMPTY_PLACEMENT } });
+export const EMPTY_LETTER = EMPTY_MESSAGE;
+
+/** The public copy. Content that must not leak through the published data file
+ *  (./content.json is readable by anyone) is removed:
+ *   - award results that have not been revealed, or whose page is hidden;
+ *   - the letter behind a hidden message page.
+ *  Hidden pages that show shared data (a player, the About text, stats) only
+ *  keep their hidden flag: that data also appears on other, visible pages. */
 export function toPublished(draft: Content): Content {
   const copy: Content = structuredClone(draft);
   copy.awards = copy.awards.map((a) =>
-    a.revealed ? a : { ...a, first: { playerId: null, note: '' }, second: { playerId: null, note: '' }, third: { playerId: null, note: '' } },
+    isAwardPublic(draft, a) ? a : sealAward(a),
   );
+  for (const id of Object.keys(copy.messages)) if (!isMessagePublic(draft, id)) copy.messages[id] = { ...EMPTY_MESSAGE };
   copy.publishedAt = new Date().toISOString();
   return copy;
 }

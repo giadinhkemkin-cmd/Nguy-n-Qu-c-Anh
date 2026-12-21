@@ -109,14 +109,28 @@ function StatusChip({ revealed }: { revealed: boolean }) {
 
 /* ---------------------------------------------------------------- overview */
 
+/**
+ * True when the overview is shown in live ceremony mode (ctx.ceremony, set by
+ * the presentation), or when an explicit revealStep is given
+ * (e.g. #/render/awards-overview/admin/still/0).
+ */
+function isCeremony(ctx: StoryCtx): boolean {
+  return ctx.ceremony === true || ctx.revealStep !== undefined;
+}
+
 function Overview({ ctx }: { ctx: StoryCtx }) {
   const c = ctx.content;
   const main = c.awards.filter((a) => a.group === 'main');
   const special = c.awards.filter((a) => a.group === 'special');
-  const revealedCount = c.awards.filter((a) => a.revealed).length;
+  /* In ceremony mode the programme is shown before the envelopes are opened on
+   * stage: every award reads as sealed, whatever its draft "Revealed" flag, so
+   * the overview never spoils a winner ahead of that award's 3rd → 2nd → 1st. */
+  const ceremony = isCeremony(ctx);
+  const isOpen = (aw: Award) => !ceremony && aw.revealed;
+  const revealedCount = c.awards.filter(isOpen).length;
   const a = !ctx.still;
   const allRevealed = c.awards.length > 0 && revealedCount === c.awards.length;
-  const winnerName = (aw: Award) => (aw.revealed ? playerOf(c, aw.first.playerId)?.name : undefined);
+  const winnerName = (aw: Award) => (isOpen(aw) ? playerOf(c, aw.first.playerId)?.name : undefined);
   return (
     <StoryShell ctx={ctx} section="awards" background="carpet" beams className="aw-story aw-ov" decor={<div className="aw-ov__glow" />}>
       <div className={`aw-ov__head ${a ? 'anim-in' : ''}`} style={d(0)}>
@@ -145,12 +159,14 @@ function Overview({ ctx }: { ctx: StoryCtx }) {
               <div className="aw-ov__mtrophy">
                 <Trophy kind={aw.trophy} size={124} />
               </div>
-              <div className="aw-ov__mname" style={{ fontSize: tier(aw.name, [[18, 28], [24, 26], [30, 23]], 21) }}>
+              <div className="aw-ov__mname" style={{ fontSize: tier(aw.name, [[22, 26], [30, 23], [38, 20]], 18) }}>
                 <span>{aw.name}</span>
               </div>
-              <div className="aw-ov__msub">{aw.subtitle}</div>
-              {w ? <div className="aw-ov__mwin">{w}</div> : null}
-              <StatusChip revealed={aw.revealed} />
+              <div className="aw-ov__msub">
+                <span>{aw.subtitle}</span>
+              </div>
+              <div className="aw-ov__mwin">{w ?? ''}</div>
+              <StatusChip revealed={isOpen(aw)} />
             </div>
           );
         })}
@@ -165,15 +181,15 @@ function Overview({ ctx }: { ctx: StoryCtx }) {
         {special.map((aw, i) => {
           const w = winnerName(aw);
           return (
-            <div key={aw.id} className={`aw-ov__scell ${aw.revealed ? 'is-open' : ''} ${a ? 'anim-fade' : ''}`} style={d(760 + i * 45)}>
+            <div key={aw.id} className={`aw-ov__scell ${isOpen(aw) ? 'is-open' : ''} ${a ? 'anim-fade' : ''}`} style={d(760 + i * 45)}>
               <Trophy kind={aw.trophy} size={50} halo={false} />
               <div className="aw-ov__stext">
-                <div className="aw-ov__sname" style={{ fontSize: tier(aw.name, [[14, 26], [18, 24]], 22) }}>
-                  {aw.name}
+                <div className="aw-ov__sname">
+                  <span>{aw.name}</span>
                 </div>
                 <div className="aw-ov__sstat">
-                  {aw.revealed ? <i className="aw-chip__star" /> : <i className="aw-chip__wax" />}
-                  <span>{w ?? (aw.revealed ? 'Revealed' : 'Sealed')}</span>
+                  {isOpen(aw) ? <i className="aw-chip__star" /> : <i className="aw-chip__wax" />}
+                  <span>{w ?? (isOpen(aw) ? 'Revealed' : 'Sealed')}</span>
                 </div>
               </div>
             </div>

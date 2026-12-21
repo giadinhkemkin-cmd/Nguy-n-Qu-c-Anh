@@ -128,7 +128,7 @@ export const defaultContent = (): Content => {
       concept:
         "BALLON D'LOVE is a football-style awards ceremony for the romantic careers of seven players. Every date is a match, every relationship a contract, and every heartbreak an injury.",
       history:
-        'It started as an argument in the group chat about who really had the best season. Four seasons later, from September 2022 to December 2026, the arguments became statistics, the statistics became nominations, and the nominations became a ceremony.',
+        'Four seasons, from September 2022 to December 2026, hold too many stories to leave to memory. This night gathers them into statistics, nominations and trophies, so that every season gets the ceremony it deserves.',
       mission:
         'To celebrate every memorable relationship, heartbreak, transfer, act of loyalty, unexpected story and moment of personal growth, with the honesty of a stat sheet and the glamour of a gala night.',
       meaning:

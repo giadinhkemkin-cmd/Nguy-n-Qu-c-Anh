@@ -19,6 +19,14 @@ import { Chevron, DownloadIcon, Gear } from '../components/icons';
  *    under each one.
  * ========================================================================== */
 
+const decodeURIComponentSafe = (v: string) => {
+  try {
+    return decodeURIComponent(v);
+  } catch {
+    return v;
+  }
+};
+
 const useIsMobile = () => {
   const q = '(max-width: 899px)';
   const [m, setM] = useState(() => window.matchMedia(q).matches);
@@ -236,14 +244,48 @@ function Filmstrip({ stories, current, base, data }: { stories: StoryDef[]; curr
 
 /* ------------------------------------------------------------------ mobile */
 
+/** Image format for the mobile feed. JPG by default: a full ZIP of PNGs is
+ *  ~110 MB, far too heavy for a phone; JPG at 95% is ~16 MB and looks the same. */
+const FMT_KEY = 'bdl-feed-format';
+function useFeedFormat() {
+  const [fmt, setFmt] = useState<ImageFormat>(() => {
+    try {
+      return localStorage.getItem(FMT_KEY) === 'png' ? 'png' : 'jpeg';
+    } catch {
+      return 'jpeg';
+    }
+  });
+  const set = useCallback((f: ImageFormat) => {
+    setFmt(f);
+    try {
+      localStorage.setItem(FMT_KEY, f);
+    } catch {
+      /* private mode: keep it for this visit */
+    }
+  }, []);
+  return [fmt, set] as const;
+}
+
+function FormatToggle({ fmt, setFmt, className }: { fmt: ImageFormat; setFmt: (f: ImageFormat) => void; className?: string }) {
+  return (
+    <div className={`fmt-toggle ${className ?? ''}`} role="radiogroup" aria-label="Image format">
+      {(['jpeg', 'png'] as const).map((f) => (
+        <button key={f} role="radio" aria-checked={fmt === f} className={fmt === f ? 'is-on' : ''} onClick={() => setFmt(f)}>
+          {f === 'png' ? 'PNG' : 'JPG'}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function MobileFeed({ audience, storyId, base, data }: { audience: Audience; storyId?: string; base: string; data: Data }) {
   const { stories, ctxFor } = data;
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState<string>(storyId ?? stories[0].id);
   const [width, setWidth] = useState(() => Math.min(window.innerWidth, 560));
+  const [fmt, setFmt] = useFeedFormat();
   const ex = useExporter();
   const feed = useRef<HTMLDivElement>(null);
-  const lastScrolled = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     const on = () => setWidth(Math.min(window.innerWidth, 560));
@@ -251,12 +293,23 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
     return () => window.removeEventListener('resize', on);
   }, []);
 
-  // Jump to the story named in the URL (section menu, deep links)
+  const scrollToStory = useCallback((id: string | undefined) => {
+    if (id) document.getElementById(`feed-${id}`)?.scrollIntoView({ block: 'start' });
+  }, []);
+
+  // Jump to the story named in the URL: on load (deep links) and on every
+  // navigation. While scrolling, the URL is rewritten with replaceState (no
+  // hashchange), so the route's storyId can be stale: listen to hashchange
+  // itself, and links also scroll on click (same hash = no hashchange).
+  useEffect(() => scrollToStory(storyId), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!storyId || storyId === lastScrolled.current) return;
-    lastScrolled.current = storyId;
-    document.getElementById(`feed-${storyId}`)?.scrollIntoView({ block: 'start' });
-  }, [storyId]);
+    const on = () => {
+      const m = /^#\/(?:view|preview)\/([^/]+)/.exec(location.hash);
+      if (m) scrollToStory(decodeURIComponentSafe(m[1]));
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, [scrollToStory]);
 
   // Track which story is on screen
   useEffect(() => {
@@ -266,7 +319,6 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
         if (vis) {
           const id = (vis.target as HTMLElement).dataset.id!;
           setActive(id);
-          lastScrolled.current = id;
           replace(`${base}/${id}`);
         }
       },
@@ -282,7 +334,7 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
   return (
     <div className={`feed ${audience === 'admin' ? 'viewer--preview' : ''}`}>
       <header className="feed__bar">
-        <a className="topbar__brand" href={`#${base}/${stories[0].id}`}>
+        <a className="topbar__brand" href={`#${base}/${stories[0].id}`} onClick={() => scrollToStory(stories[0].id)}>
           <BrandMark size={28} />
           <span>
             BALLON D'LOVE <em>2026</em>
@@ -312,9 +364,10 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
               <article className="feed__item" id={`feed-${s.id}`} data-id={s.id}>
                 <ScaledStory story={s} ctx={ctxFor(s)} fit={width} lazy />
                 <div className="feed__actions">
-                  <span>{s.title}</span>
-                  <button className="btn btn--gold btn--sm" disabled={ex.busy} onClick={() => ex.downloadOne(data.exportItem(s), 'png')}>
-                    <DownloadIcon /> Save image
+                  <span className="feed__title">{s.title}</span>
+                  <FormatToggle fmt={fmt} setFmt={setFmt} />
+                  <button className="btn btn--gold btn--sm" disabled={ex.busy} onClick={() => ex.downloadOne(data.exportItem(s), fmt)}>
+                    <DownloadIcon /> Download as Image
                   </button>
                 </div>
               </article>
@@ -324,8 +377,9 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
         <footer className="feed__end">
           <BrandMark size={40} />
           <p>The Golden Heart, The Broken Contracts, The Untold Stories</p>
-          <button className="btn btn--ghost" disabled={ex.busy} onClick={() => ex.downloadZip(stories.map(data.exportItem), 'png', 'ballon-dlove-2026-all-pages')}>
-            Download all pages (ZIP)
+          <FormatToggle fmt={fmt} setFmt={setFmt} className="fmt-toggle--lg" />
+          <button className="btn btn--ghost" disabled={ex.busy} onClick={() => ex.downloadZip(stories.map(data.exportItem), fmt, 'ballon-dlove-2026-all-pages')}>
+            <DownloadIcon /> Download all {stories.length} pages ({fmt === 'png' ? 'PNG' : 'JPG'} · ZIP)
           </button>
           {audience === 'public' && <a href="#/admin" className="feed__admin">Admin</a>}
         </footer>
@@ -344,7 +398,10 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
                   key={s.id}
                   href={`#${base}/${first.id}`}
                   className={s.id === activeSection.id ? 'is-active' : ''}
-                  onClick={() => setMenu(false)}
+                  onClick={() => {
+                    setMenu(false);
+                    scrollToStory(first.id);
+                  }}
                 >
                   <small>{s.num}</small>
                   <b>{s.label}</b>
@@ -352,6 +409,9 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
                 </a>
               );
             })}
+            <div className="sheet__fmt">
+              Image format <FormatToggle fmt={fmt} setFmt={setFmt} className="fmt-toggle--lg" />
+            </div>
             <button
               className="btn btn--gold btn--block"
               onClick={() => {

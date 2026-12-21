@@ -8,11 +8,14 @@ import type { Content } from '../types';
 
 export type Audience = 'public' | 'admin';
 
-/** Content + ordered stories for an audience, with per-story context helpers. */
-export function useStories(audience: Audience) {
+/** Content + ordered stories for an audience, with per-story context helpers.
+ *  The admin audience (preview) includes hidden pages, flagged; pass
+ *  includeHidden=false to leave them out (ceremony mode on the big screen). */
+export function useStories(audience: Audience, opts?: { includeHidden?: boolean }) {
   const { draft, published } = useStore();
   const content: Content = audience === 'admin' ? draft : published;
-  const stories = useMemo(() => visibleStories(content, audience === 'admin'), [content, audience]);
+  const includeHidden = audience === 'admin' && (opts?.includeHidden ?? true);
+  const stories = useMemo(() => visibleStories(content, includeHidden), [content, includeHidden]);
 
   const position = useMemo(() => {
     const m = new Map<string, { index: number; total: number; global: number }>();

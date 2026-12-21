@@ -29,6 +29,14 @@ function year(content: Content) {
   return m ? m[1] : '2026';
 }
 
+/** Season of the event date (Chicago, northern hemisphere), or '' when no valid date is set. */
+function season(content: Content) {
+  const m = /^\d{4}-(\d{2})-/.exec(content.event.date || '');
+  const mo = m ? Number(m[1]) : 0;
+  if (mo < 1 || mo > 12) return '';
+  return mo === 12 || mo <= 2 ? 'Winter' : mo <= 5 ? 'Spring' : mo <= 8 ? 'Summer' : 'Autumn';
+}
+
 /* ---------------------------------------------------------------------------
  * Ornaments
  * ------------------------------------------------------------------------- */
@@ -142,8 +150,9 @@ function IntroStory({ ctx }: { ctx: StoryCtx }) {
   const players = content.players;
   const numbered = players.map((p, i) => ({ p, n: i + 1 }));
   const cols = splitColumns(numbered);
-  const count = WORDS[players.length] ?? String(players.length);
   const written = players.filter((p) => !isEmpty(content.messages[p.id]?.body)).length;
+  const writtenWord = WORDS[written] ?? String(written);
+  const seasonWord = season(content);
 
   return (
     <StoryShell
@@ -172,7 +181,10 @@ function IntroStory({ ctx }: { ctx: StoryCtx }) {
       <div className="msg-cover__mast anim-fade" style={d(0)}>
         <span>Special Issue</span>
         <i />
-        <span>Nº 07 · Winter {year(content)}</span>
+        <span>
+          Nº 07 · {seasonWord ? `${seasonWord} ` : ''}
+          {year(content)}
+        </span>
       </div>
 
       <div className="msg-cover__title">
@@ -192,7 +204,7 @@ function IntroStory({ ctx }: { ctx: StoryCtx }) {
             {col.map(({ p, n }) => (
               <CoverTile key={p.id} player={p} n={n} delay={380 + n * 90} />
             ))}
-            {col.length === 0 && <div className="msg-tile ph-box">Portraits soon</div>}
+            {col.length === 0 && <div className="msg-tile ph-box">Portraits to be announced</div>}
           </div>
         ))}
         <div className="msg-cover__badge anim-fade" style={d(900)}>
@@ -208,22 +220,33 @@ function IntroStory({ ctx }: { ctx: StoryCtx }) {
 
       <div className="msg-cover__sub anim-in" style={d(1100)}>
         <div className="msg-cover__subline">
-          <em>{count} letters</em> to the fans
+          {written > 0 ? (
+            <>
+              <em>
+                {writtenWord} {written === 1 ? 'letter' : 'letters'}
+              </em>{' '}
+              to the fans
+            </>
+          ) : (
+            <>
+              <em>Messages</em> to the fans
+            </>
+          )}
         </div>
         <div className="msg-cover__tags">
-          <span>Personal</span>
+          <span>Portrait</span>
           <b />
-          <span>Unfiltered</span>
+          <span>Name</span>
           <b />
-          <span>Signed</span>
+          <span>Message</span>
         </div>
         <div className="msg-cover__count">
           {written > 0 ? (
             <>
-              {written} of {players.length} letters delivered
+              {written} of {players.length} messages published
             </>
           ) : (
-            <>Letters arriving soon</>
+            <>Messages to be announced</>
           )}
         </div>
       </div>
@@ -668,14 +691,14 @@ function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: num
               <div className="msg-empty__lines" />
               <div className="msg-empty__card">
                 <WaxSeal size={128} />
-                <div className="msg-empty__k">The ink is still drying</div>
+                <div className="msg-empty__k">Personal message</div>
                 <div className="msg-empty__t">
-                  A personal message
+                  Message
                   <br />
-                  is on its way
+                  to be announced
                 </div>
                 <div className="msg-empty__s">
-                  {headline ? headline : `Signed, sealed and soon delivered by ${(player.name || 'the player').replace(/ /g, '\u00a0')}.`}
+                  {headline ? headline : `A message from ${(player.name || 'the player').replace(/ /g, '\u00a0')} will appear here once it is added.`}
                 </div>
               </div>
             </div>

@@ -8,14 +8,33 @@ export const STORY_H = 1920;
 
 const isSafari = () => /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 
-let fontCSSCache: Promise<string> | null = null;
-/** Font CSS is identical for every story: compute once, reuse for every capture. */
+/** Font families (computed font-family stacks) used anywhere inside `node`. */
+function usedFontFamilies(node: HTMLElement): string {
+  const set = new Set<string>();
+  const add = (el: Element) => set.add(getComputedStyle(el).fontFamily);
+  add(node);
+  node.querySelectorAll('*').forEach(add);
+  return [...set].sort().join('|');
+}
+
+/* html-to-image only embeds the @font-face rules of the families used inside
+ * the node it is given, so the embed CSS of one story is NOT valid for another
+ * (e.g. only the message letters use the script font). Cache it per set of
+ * families: most stories share one set, so it is still computed only a few
+ * times per session. */
+const fontCSSCache = new Map<string, Promise<string>>();
 function fontCSS(node: HTMLElement) {
-  return (fontCSSCache ??= getFontEmbedCSS(node).catch((e) => {
-    console.warn('[export] font embed failed', e);
-    fontCSSCache = null;
-    return '';
-  }));
+  const key = usedFontFamilies(node);
+  let css = fontCSSCache.get(key);
+  if (!css) {
+    css = getFontEmbedCSS(node).catch((e) => {
+      console.warn('[export] font embed failed', e);
+      fontCSSCache.delete(key);
+      return '';
+    });
+    fontCSSCache.set(key, css);
+  }
+  return css;
 }
 
 async function waitForAssets(node: HTMLElement) {
@@ -73,20 +92,49 @@ export function saveBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-/** On phones, the share sheet is the way to "Save Image" to the photo library. */
-export async function shareOrSave(blob: Blob, filename: string) {
-  const file = new File([blob], filename, { type: blob.type });
+type ShareNav = Navigator & { canShare?: (d: ShareData) => boolean; userActivation?: { isActive: boolean } };
+
+/** A file the phone's share sheet can take (that is how "Save Image" to Photos works), or null. */
+export function shareableFile(blob: Blob, filename: string): File | null {
+  const nav = navigator as ShareNav;
   const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-  if (coarse && nav.canShare?.({ files: [file] })) {
+  const file = new File([blob], filename, { type: blob.type });
+  return coarse && typeof nav.share === 'function' && nav.canShare?.({ files: [file] }) ? file : null;
+}
+
+/** Open the share sheet. Must run inside a tap (user activation), otherwise the
+ *  browser refuses with NotAllowedError. Returns false when it was refused. */
+export async function shareFile(file: File): Promise<boolean> {
+  try {
+    await navigator.share({ files: [file], title: file.name });
+    return true;
+  } catch (e) {
+    const name = (e as Error)?.name;
+    if (name === 'AbortError') return true; // the user closed the sheet
+    if (name === 'NotAllowedError') return false;
+    throw e;
+  }
+}
+
+/**
+ * On phones, the share sheet is the way to "Save Image" to the photo library.
+ * Rendering a story can take longer than the tap's user activation lasts; then
+ * share() would be refused, so this returns 'needs-tap' and the caller asks for
+ * a second tap (which calls shareFile with fresh activation).
+ */
+export async function shareOrSave(blob: Blob, filename: string): Promise<'done' | 'needs-tap'> {
+  const file = shareableFile(blob, filename);
+  if (file) {
+    const act = (navigator as ShareNav).userActivation;
+    if (act && !act.isActive) return 'needs-tap';
     try {
-      await nav.share({ files: [file], title: filename });
-      return;
-    } catch (e) {
-      if ((e as Error)?.name === 'AbortError') return;
+      return (await shareFile(file)) ? 'done' : 'needs-tap';
+    } catch {
+      /* share failed for another reason: fall back to a normal download */
     }
   }
   saveBlob(blob, filename);
+  return 'done';
 }
 
 export const extFor = (f: ImageFormat) => (f === 'png' ? 'png' : 'jpg');

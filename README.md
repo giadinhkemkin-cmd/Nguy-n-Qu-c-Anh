@@ -25,8 +25,8 @@ Nothing is made up. Every statistic, winner, team selection, player fact and mes
 ## Using the site
 
 * **Desktop:** pages appear centred like a digital magazine. Use the section menu, the ‹ › buttons or the arrow keys. **Download as Image** (PNG / JPG) sits beside every page. **Download ZIP** exports the current section or all pages.
-* **Mobile:** a vertical, full-width feed of every page, each with its own **Save image** button. On phones this opens the share sheet, so you can tap *Save Image* to put it straight into Photos.
-* **Present:** full-screen presentation mode. Use → / Space / click to go forward, ← to go back, H to hide the controls and Esc to exit.
+* **Mobile:** a vertical, full-width feed of every page, each with its own **Download as Image** button and a **JPG / PNG** choice (JPG by default: much smaller, the same 1080 × 1920). On phones this opens the share sheet, so you can tap *Save Image* to put it straight into Photos. If the phone took too long to render the image, a **Save to Photos / Share** button appears: one more tap opens the share sheet. The end of the feed has **Download all pages (ZIP)** in the chosen format.
+* **Present:** full-screen presentation mode. Use → / Space / click to go forward, ← to go back, H to hide the controls and Esc to exit. **Download as Image** (or D) saves the page on screen.
 * Exports are always the exact 1080 × 1920 final frame, whatever the screen size, rendered with animations finished.
 
 ## Admin dashboard: `#/admin`
@@ -44,15 +44,16 @@ Open `…/#/admin` (or the ⚙ button). From there you can:
 
 ### Ceremony mode
 
-From the admin, open **Ceremony mode** (`#/ceremony/awards-overview`). It plays the pages full-screen using your draft, so it includes results that have not been revealed publicly yet. On every award page each click reveals **3rd place → 2nd place → the winner**.
+From the admin, open **Ceremony mode** (`#/ceremony/awards-overview`). It plays the pages full-screen using your draft, so it includes results that have not been revealed publicly yet. Hidden pages are skipped, as in every presentation. On every award page each click reveals **3rd place → 2nd place → the winner**, and **Download as Image** saves the announcement exactly as far as it has been revealed.
 
 ### How saving and publishing work
 
-There is no server and no login. The dashboard keeps your work in this browser (IndexedDB, autosaved).
+There is no server and no login. The dashboard keeps your work in this browser (IndexedDB, autosaved from your first edit, and saved immediately when the tab is closed or hidden). Visiting the public site does not store a draft, so a newer `content.json` always reaches a device that has never edited.
 
 1. **Publish** updates what the public viewer shows *in this browser*.
 2. To publish for **everyone**, go to **Admin → Data → Download content.json for hosting**. Put the file in `public/content.json` and redeploy (see below). Visitors load it automatically.
-3. Award results that are **not revealed** are stripped from `content.json`, so they cannot leak before the ceremony.
+3. Award results that are **not revealed** are stripped from `content.json`, so they cannot leak before the ceremony. The same goes for the letter behind a **hidden** message page and the results behind a hidden award page. Other hidden pages (for example a player profile) only disappear from the site: the shared data they show, such as player details, stays in `content.json` because visible pages use it too.
+   Because the published copy is stripped, a device that has never edited starts its draft from it: keep using **Export backup** to move work between devices.
 4. Use **Export backup** regularly. It saves everything, photos included, as one JSON file that **Import backup** restores on any device.
 
 > Anyone who opens `#/admin` can only edit their *own* browser's copy. They cannot change the published site.
@@ -93,7 +94,7 @@ With `npm run dev` running:
 node scripts/shoot.mjs http://localhost:5173/ shots public all
 ```
 
-This renders every page at its real size. Sources: `public` (published content), `admin` (draft), and `fixture` / `fixture-public` (dev-only **test data** that fills every field to check layouts; never shown on the real site).
+This renders every page at its real size. Sources: `public` (published content), `admin` (draft), and `fixture` / `fixture-public` (dev-only **test data** that fills every field to check layouts; never shown on the real site). `public` and `fixture-public` respect hidden pages: a hidden page renders as an empty frame (`data-missing`).
 
 ## Deploying
 

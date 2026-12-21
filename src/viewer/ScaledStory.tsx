@@ -11,13 +11,15 @@ interface Props {
   /** 'contain' = fit inside parent; number = render at this CSS width */
   fit?: 'contain' | number;
   className?: string;
-  /** Only mount the story when near the viewport (feeds / thumbnails) */
+  /** Only mount the story while it is near the viewport (feeds / thumbnails):
+   *  it mounts on approach and unmounts again once it is far away, so a long
+   *  feed keeps only a handful of animated stories alive. */
   lazy?: boolean;
   /** Fixed-size wrappers can pass a ref to the outer box */
   style?: React.CSSProperties;
 }
 
-export function ScaledStory({ story, ctx, fit = 'contain', className, lazy, style }: Props) {
+function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, style }: Props) {
   const outer = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ w: number; h: number } | null>(typeof fit === 'number' ? { w: fit, h: (fit * STORY_H) / STORY_W } : null);
   const [visible, setVisible] = useState(!lazy);
@@ -44,19 +46,13 @@ export function ScaledStory({ story, ctx, fit = 'contain', className, lazy, styl
   }, [fit]);
 
   useEffect(() => {
-    if (!lazy || visible || !outer.current) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: '600px 0px' },
-    );
+    if (!lazy || !outer.current) return;
+    const io = new IntersectionObserver((entries) => setVisible(entries[entries.length - 1].isIntersecting), {
+      rootMargin: '1200px 400px',
+    });
     io.observe(outer.current);
     return () => io.disconnect();
-  }, [lazy, visible]);
+  }, [lazy]);
 
   const scale = box ? box.w / STORY_W : 0;
   return (
@@ -73,3 +69,23 @@ export function ScaledStory({ story, ctx, fit = 'contain', className, lazy, styl
     </div>
   );
 }
+
+const sameShallow = (a: object | undefined, b: object | undefined) => {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const ka = Object.keys(a);
+  return ka.length === Object.keys(b).length && ka.every((k) => (a as any)[k] === (b as any)[k]);
+};
+
+/* Callers build a fresh ctx object on every render; re-render the (heavy)
+ * story only when something it reads actually changed. */
+export const ScaledStory = React.memo(
+  ScaledStoryImpl,
+  (p, n) =>
+    p.story === n.story &&
+    p.fit === n.fit &&
+    p.lazy === n.lazy &&
+    p.className === n.className &&
+    sameShallow(p.style, n.style) &&
+    sameShallow(p.ctx, n.ctx),
+);

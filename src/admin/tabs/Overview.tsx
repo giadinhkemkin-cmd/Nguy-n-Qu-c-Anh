@@ -32,7 +32,8 @@ export function OverviewTab() {
   return (
     <div className="adm-page">
       <PageHead kicker="Overview" title="The Control Room">
-        Everything on the site is edited here and autosaved in this browser. Nothing reaches the public view until you press <b>Publish</b>.
+        Everything on the site is edited here and autosaved in this browser. Nothing reaches the public view until you press <b>Publish on this
+        device</b>, and visitors on other devices only see it once you host the new <code>content.json</code>.
       </PageHead>
 
       <div className="adm-grid adm-grid--status">
@@ -49,6 +50,9 @@ export function OverviewTab() {
           <div className="adm-status__cta">
             <PublishButton big />
           </div>
+          <p className="adm-muted adm-status__foot">
+            Only this browser. For everyone: <a href="#/admin/data">Data → content.json</a>, then redeploy.
+          </p>
         </Card>
         <Card className="adm-status">
           <div className="adm-status__label">Last published</div>
@@ -118,7 +122,8 @@ export function OverviewTab() {
         <Card title="How publishing works" sub="Two steps: this device, then everyone.">
           <ol className="adm-steps">
             <li>
-              <b>Publish</b> updates the public view <i>on this device</i> (this browser). Use it to check the real site before the night.
+              <b>Publish on this device</b> copies the whole draft to the public view <i>in this browser</i>. Use it to check the real site before the
+              night. To publish or hide a single page without publishing your other edits, use <a href="#/admin/pages">Pages</a>.
             </li>
             <li>
               <b>To publish for everyone</b>, open <a href="#/admin/data">Data</a> → <b>Download content.json for hosting</b>. Put that file in the

@@ -1,17 +1,20 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../store/store';
 import { ScaledStory } from './ScaledStory';
 import { useStories, type Audience } from './useStories';
+import { useExporter } from './Exporter';
 import { go } from './route';
-import { Chevron } from '../components/icons';
+import { Chevron, DownloadIcon } from '../components/icons';
+import { buildStories } from '../stories/registry';
 
 /* ============================================================================
  * Full-screen presentation.
  *  - /present/:id   public presentation of published pages
  *  - /ceremony/:id  admin ceremony mode: draft content, and award pages reveal
  *                   3rd → 2nd → winner one click at a time.
+ * Hidden pages are never shown on the big screen (ceremony included).
  * Controls: → / Space / click right half = next, ← / click left half = back,
- *           Esc = exit, H = hide HUD.
+ *           Esc = exit, H = hide HUD, D = download the current frame.
  * ========================================================================== */
 
 export function enterFullscreen() {
@@ -29,9 +32,18 @@ export function exitFullscreen() {
 
 export function Presentation({ audience, storyId }: { audience: Audience; storyId?: string }) {
   const { ready } = useStore();
-  const { stories, ctxFor } = useStories(audience);
+  const { stories, ctxFor, content, exportItem } = useStories(audience, { includeHidden: false });
+  const ex = useExporter();
   const ceremony = audience === 'admin';
-  const idx = Math.max(0, stories.findIndex((s) => s.id === storyId));
+  const idx = useMemo(() => {
+    const i = stories.findIndex((s) => s.id === storyId);
+    if (i >= 0 || !storyId) return Math.max(0, i);
+    // Started on a hidden page (e.g. from the admin preview): begin at the next visible one.
+    const all = buildStories(content);
+    const at = all.findIndex((s) => s.id === storyId);
+    const nextVisible = all.slice(at + 1).find((s) => stories.some((v) => v.id === s.id));
+    return Math.max(0, nextVisible ? stories.findIndex((s) => s.id === nextVisible.id) : 0);
+  }, [stories, storyId, content]);
   const story = stories[idx];
   const steps = ceremony ? story?.revealSteps ?? 0 : 0;
   // Reveal step is keyed by story id so the first render of a new story can
@@ -67,6 +79,13 @@ export function Presentation({ audience, storyId }: { audience: Audience; storyI
     go(exitTo);
   }, [exitTo]);
 
+  /** Save exactly what is on screen (the current reveal step in ceremony mode). */
+  const download = useCallback(() => {
+    if (!story || ex.busy) return;
+    const item = exportItem(story);
+    ex.downloadOne({ ...item, ctx: { ...item.ctx, revealStep: steps ? step : undefined, ceremony } }, 'png');
+  }, [story, ex, exportItem, steps, step, ceremony]);
+
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) {
@@ -77,10 +96,11 @@ export function Presentation({ audience, storyId }: { audience: Audience; storyI
         prev();
       } else if (e.key === 'Escape') exit();
       else if (e.key.toLowerCase() === 'h') setHud((h) => !h);
+      else if (e.key.toLowerCase() === 'd') download();
     };
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
-  }, [next, prev, exit]);
+  }, [next, prev, exit, download]);
 
   // touch swipe
   const touch = useRef<number | null>(null);
@@ -107,7 +127,7 @@ export function Presentation({ audience, storyId }: { audience: Audience; storyI
     >
       <div className="present__frame">
         <div key={story.id} className="present__story">
-          <ScaledStory story={story} ctx={ctxFor(story, { revealStep: steps ? step : undefined })} />
+          <ScaledStory story={story} ctx={ctxFor(story, { revealStep: steps ? step : undefined, ceremony })} />
         </div>
       </div>
       {hud && (
@@ -121,7 +141,10 @@ export function Presentation({ audience, storyId }: { audience: Audience; storyI
               </em>
             )}
           </span>
-          <span className="present__keys">← → navigate · Space next · H hide · Esc exit</span>
+          <span className="present__keys">← → navigate · Space next · D download · H hide · Esc exit</span>
+          <button onClick={download} className="present__btn" disabled={ex.busy} title="Download as Image (PNG, 1080 × 1920)" aria-label="Download as Image">
+            <DownloadIcon /> <span className="present__dl-label">Download as Image</span>
+          </button>
           <button onClick={prev} className="present__btn" aria-label="Previous"><Chevron dir="left" /></button>
           <button onClick={next} className="present__btn" aria-label="Next"><Chevron dir="right" /></button>
         </div>

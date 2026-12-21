@@ -16,6 +16,8 @@ export interface StoryCtx {
    * undefined = show the final state. 0 = nothing revealed yet, then 1..revealSteps.
    */
   revealStep?: number;
+  /** true while the admin's live ceremony presentation is running */
+  ceremony?: boolean;
   /** 1-based index of this story inside its section and the section's story count */
   index: number;
   total: number;

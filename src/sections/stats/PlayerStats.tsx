@@ -17,7 +17,7 @@ import {
   statValue,
   type Num,
 } from './compute';
-import { AwaitSeal, Star, seasonYears, tier } from './parts';
+import { AwaitSeal, Star, oswaldW, seasonYears, tier } from './parts';
 import type { StatDef } from '../../types';
 
 const HERO = ['goals', 'official', 'longestInjury', 'transfers'];
@@ -34,10 +34,12 @@ export function PlayerStatsStory({ ctx, player }: { ctx: StoryCtx; player: Playe
 
   // table row height tiers (default 9 rows, admin may add custom stats)
   const nRows = Math.max(defs.length, 1);
+  // many custom stats: a compact (bars-only) chart frees 120px for the table
+  const chartH = nRows > 13 ? 180 : 300;
   // few stats → taller, larger rows (fills the card); many → compact tiers
-  const rowH = Math.max(28, Math.min(70, Math.floor(472 / nRows)));
+  const rowH = Math.max(28, Math.min(70, Math.floor((472 + 300 - chartH) / nRows)));
   const valSize = rowH >= 62 ? 36 : rowH >= 54 ? 32 : rowH >= 48 ? 30 : rowH >= 42 ? 27 : rowH >= 36 ? 24 : 20;
-  const labSize = rowH >= 62 ? 29 : rowH >= 54 ? 27 : rowH >= 48 ? 25 : rowH >= 42 ? 23 : rowH >= 36 ? 21 : 18;
+  const labSize = rowH >= 62 ? 29 : rowH >= 54 ? 27 : rowH >= 48 ? 25 : rowH >= 42 ? 23 : 21;
   const tableGrid = { gridTemplateColumns: '1fr repeat(4, 100px) 148px' };
 
   return (
@@ -64,12 +66,19 @@ export function PlayerStatsStory({ ctx, player }: { ctx: StoryCtx; player: Playe
               <small>No.</small>
               <Ph value={p.number} fallback="—" />
             </span>
-            <span className="st-ph__tag st-ph__tag--pos" style={{ fontSize: tier(p.position.length, [[14, 20], [20, 18]], 17) }}>
+            <span className="st-ph__tag st-ph__tag--pos">
               <Ph value={p.position} fallback="Position TBA" />
             </span>
-            <span className="st-ph__tag st-ph__tag--gold">
-              {played.length}/{c.seasons.length} <small>seasons</small>
-            </span>
+            {/* gold only once seasons are entered — "0/4" is not an achievement */}
+            {played.length ? (
+              <span className="st-ph__tag st-ph__tag--gold">
+                {played.length}/{c.seasons.length} <small>seasons</small>
+              </span>
+            ) : (
+              <span className="st-ph__tag">
+                <span className="ph">—/{c.seasons.length}</span> <small>seasons</small>
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -108,7 +117,7 @@ export function PlayerStatsStory({ ctx, player }: { ctx: StoryCtx; player: Playe
       </div>
 
       {/* ---------- career progress chart ---------- */}
-      {chartDef && <ProgressChart ctx={ctx} player={p} def={chartDef} />}
+      {chartDef && <ProgressChart ctx={ctx} player={p} def={chartDef} H={chartH} />}
 
       {/* ---------- per-season table ---------- */}
       <div className="st-tb anim-fade" style={d(700)}>
@@ -126,9 +135,9 @@ export function PlayerStatsStory({ ctx, player }: { ctx: StoryCtx; player: Playe
         {defs.map((def, ri) => {
           const career = careerValue(c, p.id, def);
           const cap = [def.unit, def.aggregate === 'max' ? 'max' : ''].filter(Boolean).join(' · ');
-          // fit label + caption in the label column (336px): Inter ≈ .48em/char (measured), caption ≈ 9px/char
-          const capW = cap ? cap.length * 9 + 10 : 0;
-          const ls = Math.max(16, Math.min(labSize, Math.floor((334 - capW) / (Math.max(def.label.length, 1) * 0.48))));
+          // fit label + caption in the label column (336px): Inter ≈ .48em/char (measured), caption = 20px Oswald
+          const capW = cap ? oswaldW(cap, 20, 0.08) + 10 : 0;
+          const ls = Math.max(20, Math.min(labSize, Math.floor((334 - capW) / (Math.max(def.label.length, 1) * 0.48))));
           return (
             <div className={`st-tb__row ${ri % 2 ? 'is-alt' : ''}`} key={def.id} style={{ ...tableGrid, height: rowH }}>
               <span className="st-tb__lab">
@@ -154,8 +163,8 @@ export function PlayerStatsStory({ ctx, player }: { ctx: StoryCtx; player: Playe
           <span>
             <i className="st-tb__dot" /> League best that season
           </span>
-          <span>— not yet entered</span>
-          <span>Career = all seasons combined</span>
+          <span>— Not yet entered</span>
+          <span>Career = all seasons</span>
         </div>
       </div>
     </StoryShell>
@@ -169,13 +178,13 @@ function heroLabel(def: StatDef): string {
   if (full.length <= 24 && words.every((w) => w.length <= 13) && words.length <= 3) return full;
   return (def.short || full).trim();
 }
-const heroLabelSize = (t: string) => tier(Math.max(...t.split(/\s+/).map((w) => w.length)), [[11, 21], [13, 20]], 19);
+const heroLabelSize = (t: string) => tier(Math.max(...t.split(/\s+/).map((w) => w.length)), [[11, 21]], 20);
 
 /* Career-progress graphic, hand-drawn SVG in two lanes: the upper lane is the
  * running career total (line + area), the lower lane the per-season bars. Bars
  * share the league's best season and the line the league's best career, so
  * every player card is on the same honest scale. */
-function ProgressChart({ ctx, player, def }: { ctx: StoryCtx; player: Player; def: StatDef }) {
+function ProgressChart({ ctx, player, def, H }: { ctx: StoryCtx; player: Player; def: StatDef; H: number }) {
   const c = ctx.content;
   const statId = def.id;
   const label = def.label;
@@ -184,9 +193,10 @@ function ProgressChart({ ctx, player, def }: { ctx: StoryCtx; player: Player; de
   const fold = (acc: number, v: number) => (isMax ? Math.max(acc, v) : acc + v);
   const uid = React.useId().replace(/:/g, '');
   const W = 900;
-  const H = 300;
+  // compact (H < 300): bars only — no room for the running-total lane
+  const compact = H < 300;
   const base = H - 46; // bar baseline
-  const barMax = 92;
+  const barMax = compact ? base - 52 : 92;
   const divY = base - barMax - 52;
   const lTop = 44;
   const lBot = divY - 18;
@@ -217,7 +227,12 @@ function ProgressChart({ ctx, player, def }: { ctx: StoryCtx; player: Player; de
       <div className="st-ch__head">
         <span className="st-ch__k">Career Progress · {label}</span>
         <span className="st-ch__leg">
-          <i className="st-ch__ll" /> {isMax ? 'best so far' : 'running total'} <i className="st-ch__lb" /> per season
+          {!compact && (
+            <>
+              <i className="st-ch__ll" /> {isMax ? 'best so far' : 'running total'}
+            </>
+          )}
+          <i className="st-ch__lb" /> per season
         </span>
       </div>
       <div className="st-ch__plot" style={{ height: H }}>
@@ -235,16 +250,16 @@ function ProgressChart({ ctx, player, def }: { ctx: StoryCtx; player: Player; de
           </defs>
           {/* column guides */}
           {c.seasons.map((s, i) => (
-            <line key={s.id} x1={xc(i)} x2={xc(i)} y1={lTop - 20} y2={base} stroke="rgba(224,183,90,.12)" strokeWidth={1.5} strokeDasharray="3 7" />
+            <line key={s.id} x1={xc(i)} x2={xc(i)} y1={compact ? 10 : lTop - 20} y2={base} stroke="rgba(224,183,90,.12)" strokeWidth={1.5} strokeDasharray="3 7" />
           ))}
           {/* lane guides */}
-          <line x1={0} x2={W} y1={lBot} y2={lBot} stroke="rgba(235,166,173,.22)" strokeWidth={1.5} />
-          <line x1={0} x2={W} y1={divY} y2={divY} stroke="rgba(224,183,90,.1)" strokeWidth={1} strokeDasharray="4 8" />
+          {!compact && <line x1={0} x2={W} y1={lBot} y2={lBot} stroke="rgba(235,166,173,.22)" strokeWidth={1.5} />}
+          {!compact && <line x1={0} x2={W} y1={divY} y2={divY} stroke="rgba(224,183,90,.1)" strokeWidth={1} strokeDasharray="4 8" />}
           <line x1={0} x2={W} y1={base} y2={base} stroke="rgba(224,183,90,.6)" strokeWidth={2} />
           {/* running total */}
-          {area && <path d={area} fill={`url(#area${uid})`} />}
-          {pts.length > 1 && <path d={line} fill="none" stroke="#eba6ad" strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" />}
-          {pts.map((pt, i) => {
+          {!compact && area && <path d={area} fill={`url(#area${uid})`} />}
+          {!compact && pts.length > 1 && <path d={line} fill="none" stroke="#eba6ad" strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" />}
+          {!compact && pts.map((pt, i) => {
             const lastPt = i === pts.length - 1;
             return (
               <g key={i}>
@@ -262,9 +277,12 @@ function ProgressChart({ ctx, player, def }: { ctx: StoryCtx; player: Player; de
               return (
                 <g key={i}>
                   <rect x={x} y={base - 46} width={bw} height={46} rx={8} fill="rgba(247,238,220,.03)" stroke="rgba(224,183,90,.32)" strokeWidth={2} strokeDasharray="6 6" />
-                  <text x={xc(i)} y={base - 60} textAnchor="middle" className="st-ch__nv">
-                    —
-                  </text>
+                  {/* per-bar "—" only next to real bars; an all-empty chart carries the Awaiting seal instead */}
+                  {has && (
+                    <text x={xc(i)} y={base - 60} textAnchor="middle" className="st-ch__nv">
+                      —
+                    </text>
+                  )}
                 </g>
               );
             }

@@ -31,13 +31,24 @@ export async function idbGet<T>(key: string): Promise<T | undefined> {
   }
 }
 
+/** Resolve on commit; reject on error AND on abort. A full disk / exceeded
+ *  quota aborts the transaction without firing `error` on it, so listening to
+ *  `abort` is what lets callers show "could not save" instead of hanging. */
+function settle(tx: IDBTransaction, resolve: () => void, reject: (e: unknown) => void) {
+  tx.oncomplete = () => resolve();
+  tx.onerror = () => reject(tx.error ?? new DOMException('Transaction failed', 'UnknownError'));
+  tx.onabort = () => reject(tx.error ?? new DOMException('Transaction aborted', 'AbortError'));
+}
+
+/** True when an IndexedDB failure was caused by the browser's storage quota. */
+export const isQuotaError = (e: unknown) => (e as DOMException | null)?.name === 'QuotaExceededError';
+
 export async function idbSet(key: string, value: unknown): Promise<void> {
   const d = await db();
   await new Promise<void>((resolve, reject) => {
     const tx = d.transaction(STORE, 'readwrite');
     tx.objectStore(STORE).put(value, key);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    settle(tx, resolve, reject);
   });
 }
 
@@ -46,7 +57,6 @@ export async function idbDel(key: string): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const tx = d.transaction(STORE, 'readwrite');
     tx.objectStore(STORE).delete(key);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    settle(tx, resolve, reject);
   });
 }

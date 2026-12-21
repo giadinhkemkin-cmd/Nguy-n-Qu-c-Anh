@@ -13,7 +13,7 @@ const stamp = () => {
 };
 
 export function DataTab() {
-  const { draft, replaceDraft } = useStore();
+  const { draft, published, dirty, replaceDraft } = useStore();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [importErr, setImportErr] = useState('');
@@ -29,6 +29,12 @@ export function DataTab() {
   const exportHosting = () => {
     downloadText(JSON.stringify(toPublished(draft), null, 2), 'content.json');
     toast('content.json downloaded');
+  };
+
+  // What the public view on this device shows now (already stripped of sealed results when it was published).
+  const exportPublished = () => {
+    downloadText(JSON.stringify(published, null, 2), 'content.json');
+    toast('content.json downloaded (published copy)');
   };
 
   const onImport = async (file: File | undefined) => {
@@ -106,9 +112,22 @@ export function DataTab() {
             </li>
             <li>Redeploy the site. Every visitor now sees this version.</li>
           </ol>
-          <button type="button" className="btn btn--gold" onClick={exportHosting}>
-            Download content.json for hosting
-          </button>
+          <div className="adm-row">
+            <button type="button" className="btn btn--gold" onClick={exportHosting}>
+              Download content.json for hosting
+            </button>
+            {dirty && published.publishedAt && (
+              <button type="button" className="btn" onClick={exportPublished} title="Leaves out draft edits you have not published on this device">
+                Download only what is published on this device
+              </button>
+            )}
+          </div>
+          {dirty && published.publishedAt && (
+            <p className="adm-muted">
+              Your draft has unpublished edits. The gold button hosts the whole draft; the other one hosts exactly what this device&rsquo;s public view
+              shows now (including pages you published or hid one by one).
+            </p>
+          )}
         </Card>
 
         <Card tone="wine" title="Reset everything" sub="Start over from the default placeholders." className="adm-grid__wide">

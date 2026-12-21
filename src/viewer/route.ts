@@ -11,8 +11,17 @@ export type Route =
   /** Dev/test: one story at 1:1. #/render/<id>/<public|admin|fixture>/<still|anim>[/<revealStep>] */
   | { name: 'render'; storyId?: string; source: string; still: boolean; step?: number };
 
+/** A malformed %-sequence in a shared link must not crash the whole app. */
+const safeDecode = (s: string) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
+
 export function parseHash(hash: string): Route {
-  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(safeDecode);
   const [head, arg, a2, a3, a4] = parts;
   switch (head) {
     case 'present':

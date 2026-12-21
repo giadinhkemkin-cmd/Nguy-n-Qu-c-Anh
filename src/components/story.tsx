@@ -20,9 +20,11 @@ interface ShellProps {
   beams?: boolean;
   /** Extra absolute-positioned decoration rendered behind content */
   decor?: ReactNode;
-  /** Footer left label, defaults to event location */
+  /** @deprecated Ignored. The footer is identical on every story: event
+   *  location left, section-relative "NN / TT" right. Put per-story context
+   *  ("Letter IV", "Special 04 / 17") in the in-content kicker instead. */
   footLeft?: ReactNode;
-  /** Footer right label, defaults to "NN / TT" page counter */
+  /** @deprecated Ignored, see footLeft. */
   footRight?: ReactNode;
   /** Hide the header/footer chrome (rarely needed) */
   bare?: boolean;
@@ -32,7 +34,7 @@ interface ShellProps {
   children: ReactNode;
 }
 
-export function StoryShell({ ctx, section, background = 'spotlight', beams, decor, footLeft, footRight, bare, safe = true, className, children }: ShellProps) {
+export function StoryShell({ ctx, section, background = 'spotlight', beams, decor, bare, safe = true, className, children }: ShellProps) {
   const sec = sectionById(section);
   const pad = (n: number) => String(n).padStart(2, '0');
   return (
@@ -52,7 +54,7 @@ export function StoryShell({ ctx, section, background = 'spotlight', beams, deco
             <BrandMark />
             <span>
               BALLON D'LOVE
-              <small>2026 · THE GOLDEN NIGHT</small>
+              <small>2026 · AWARDS CEREMONY</small>
             </span>
           </div>
           <div className="sec">
@@ -64,9 +66,9 @@ export function StoryShell({ ctx, section, background = 'spotlight', beams, deco
       {safe ? <div className="safe">{children}</div> : children}
       {!bare && (
         <footer className="s-foot">
-          <span>{footLeft ?? (ctx.content.event.location?.trim() || 'Chicago, IL')}</span>
+          <span>{ctx.content.event.location?.trim() || 'Chicago, IL'}</span>
           <span className="rule" />
-          <span className="pg">{footRight ?? `${pad(ctx.index)} / ${pad(ctx.total)}`}</span>
+          <span className="pg">{`${pad(ctx.index)} / ${pad(ctx.total)}`}</span>
         </footer>
       )}
       <div className="frame">
@@ -112,17 +114,22 @@ export function Ph({ value, fallback, className, style }: { value?: string | num
 export const isEmpty = (v: unknown) => v === undefined || v === null || String(v).trim() === '';
 
 /** Player photo filling its parent box (give the parent a size), with the
- *  admin-defined focal point / zoom. Silhouette + initials when no photo. */
+ *  admin-defined focal point / zoom.
+ *  Empty states, the same in every section:
+ *   - a known player without a photo: a centred gold monogram (initials);
+ *   - no player at all (e.g. a sealed result): a silhouette.
+ *  Never both: initials drawn over the silhouette's head read as a smudge. */
 export function PlayerPhoto({ player, className, style, initialsSize = 160, alt }: { player?: Player; className?: string; style?: CSSProperties; initialsSize?: number; alt?: string }) {
-  const initials = (player?.name ?? '?')
+  const initials = (player?.name ?? '')
     .split(/\s+/)
     .filter(Boolean)
     .map((w) => w[0])
     .join('')
     .slice(0, 2)
     .toUpperCase();
+  const empty = !player?.photo;
   return (
-    <div className={`photo ${className ?? ''}`} style={style}>
+    <div className={`photo ${empty ? (initials ? 'photo--monogram' : 'photo--unknown') : ''} ${className ?? ''}`} style={style}>
       {player?.photo ? (
         <img
           src={player.photo}
@@ -134,15 +141,14 @@ export function PlayerPhoto({ player, className, style, initialsSize = 160, alt 
             transformOrigin: `${player.photoX}% ${player.photoY}%`,
           }}
         />
+      ) : initials ? (
+        <span className="initials" style={{ fontSize: initialsSize || undefined }} aria-label={player?.name}>
+          {initials}
+        </span>
       ) : (
-        <>
-          <span className="initials" style={{ fontSize: initialsSize }}>
-            {initials}
-          </span>
-          <div className="sil">
-            <Silhouette />
-          </div>
-        </>
+        <div className="sil">
+          <Silhouette />
+        </div>
       )}
     </div>
   );

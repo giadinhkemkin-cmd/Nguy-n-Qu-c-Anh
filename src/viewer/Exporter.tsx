@@ -1,7 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import JSZip from 'jszip';
 import type { StoryCtx, StoryDef } from '../stories/types';
-import { captureStory, extFor, saveBlob, shareOrSave, type ImageFormat } from '../lib/export';
+import { captureStory, extFor, saveBlob, shareFile, shareOrSave, shareableFile, type ImageFormat } from '../lib/export';
 
 /* ============================================================================
  * <ExporterProvider> renders stories off-screen at 1:1 size with animations
@@ -17,9 +17,12 @@ export interface ExportItem {
   name: string;
 }
 
+type Progress = { done: number; total: number; label: string } | null;
+
+/* The context value only changes when `busy` flips: progress ticks stay inside
+ * the provider (toast), so a ZIP export does not re-render every mounted story. */
 interface ExportApi {
   busy: boolean;
-  progress: { done: number; total: number; label: string } | null;
   downloadOne: (item: ExportItem, format: ImageFormat) => Promise<void>;
   downloadZip: (items: ExportItem[], format: ImageFormat, zipName: string) => Promise<void>;
 }
@@ -29,7 +32,9 @@ const Ctx = createContext<ExportApi | null>(null);
 export function ExporterProvider({ children }: { children: React.ReactNode }) {
   const [job, setJob] = useState<ExportItem | null>(null);
   const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<ExportApi['progress']>(null);
+  const [progress, setProgress] = useState<Progress>(null);
+  /** Image rendered, but the tap's activation expired before share(): ask for a second tap. */
+  const [ready, setReady] = useState<{ blob: Blob; filename: string } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const pending = useRef<((el: HTMLElement) => void) | null>(null);
 
@@ -61,10 +66,12 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
   const downloadOne = useCallback<ExportApi['downloadOne']>(
     async (item, format) => {
       setBusy(true);
+      setReady(null);
       setProgress({ done: 0, total: 1, label: item.story.title });
       try {
         const blob = await capture(item, format);
-        await shareOrSave(blob, `${item.name}.${extFor(format)}`);
+        const filename = `${item.name}.${extFor(format)}`;
+        if ((await shareOrSave(blob, filename)) === 'needs-tap') setReady({ blob, filename });
       } catch (e) {
         console.error(e);
         alert('Sorry, the image could not be created. Please try again.');
@@ -80,15 +87,17 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
   const downloadZip = useCallback<ExportApi['downloadZip']>(
     async (items, format, zipName) => {
       setBusy(true);
+      setReady(null);
       try {
         const zip = new JSZip();
         for (let i = 0; i < items.length; i++) {
           setProgress({ done: i, total: items.length, label: items[i].story.title });
           const blob = await capture(items[i], format);
-          zip.file(`${items[i].name}.${extFor(format)}`, blob);
+          // PNG/JPG are already compressed: STORE them (DEFLATE only burns CPU, mostly on phones).
+          zip.file(`${items[i].name}.${extFor(format)}`, blob, { compression: 'STORE' });
         }
         setProgress({ done: items.length, total: items.length, label: 'Compressing…' });
-        const out = await zip.generateAsync({ type: 'blob' });
+        const out = await zip.generateAsync({ type: 'blob', streamFiles: true });
         saveBlob(out, `${zipName}.zip`);
       } catch (e) {
         console.error(e);
@@ -102,8 +111,22 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
     [capture],
   );
 
+  const value = useMemo(() => ({ busy, downloadOne, downloadZip }), [busy, downloadOne, downloadZip]);
+
+  const shareReady = async () => {
+    if (!ready) return;
+    const file = shareableFile(ready.blob, ready.filename);
+    try {
+      if (file && (await shareFile(file))) return setReady(null);
+    } catch {
+      /* fall through to a plain download */
+    }
+    saveBlob(ready.blob, ready.filename);
+    setReady(null);
+  };
+
   return (
-    <Ctx.Provider value={{ busy, progress, downloadOne, downloadZip }}>
+    <Ctx.Provider value={value}>
       {children}
       <div
         aria-hidden
@@ -126,6 +149,26 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
               {progress.done} / {progress.total}
             </div>
           )}
+        </div>
+      )}
+      {ready && !progress && (
+        <div className="export-toast export-toast--ready" role="dialog" aria-label="Image ready">
+          <div className="export-toast__label">
+            Your image is ready <b>{ready.filename}</b>
+          </div>
+          <div className="export-toast__actions">
+            <button className="btn btn--gold btn--sm" onClick={shareReady}>Save to Photos / Share</button>
+            <button
+              className="btn btn--ghost btn--sm"
+              onClick={() => {
+                saveBlob(ready.blob, ready.filename);
+                setReady(null);
+              }}
+            >
+              Download file
+            </button>
+            <button className="export-toast__close" onClick={() => setReady(null)} aria-label="Close">×</button>
+          </div>
         </div>
       )}
     </Ctx.Provider>

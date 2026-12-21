@@ -54,12 +54,16 @@
 .aw-ov__mtrophy { flex: 1 1 0; min-height: 96px; max-height: 174px; display: flex; align-items: flex-end; justify-content: center; margin-top: 4px; }
 .aw-ov__mtrophy svg { height: 100%; width: auto; display: block; }
 .aw-ov__mcard > :not(.aw-ov__mtrophy) { flex: none; }
-.aw-ov__mname { max-width: 100%; overflow-wrap: anywhere; margin-top: 8px; padding-bottom: .06em; font-family: var(--f-display); font-weight: 700; line-height: 1.06; color: var(--cream); min-height: 2.18em; display: flex; align-items: center; justify-content: center; text-wrap: balance; }
-.aw-ov__mname span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.aw-ov__msub { max-width: 100%; margin-top: 4px; font-family: var(--f-cond); font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); line-height: 1.25; min-height: 1.25em; margin-bottom: 12px; overflow-wrap: anywhere; text-wrap: balance;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aw-ov__mname { max-width: 100%; overflow-wrap: anywhere; margin-top: 8px; font-family: var(--f-display); font-weight: 700; line-height: 1.06; color: var(--cream);
+  /* fixed two-line block: every card's subtitle, winner and pill line up */
+  height: 2.2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; }
+.aw-ov__mname span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .06em; }
+.aw-ov__msub { max-width: 100%; margin-top: 6px; font-family: var(--f-cond); font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); line-height: 1.25;
+  height: 2.5em; overflow-wrap: anywhere; text-wrap: balance; }
+.aw-ov__msub span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .aw-ov__mwin {
-  margin-top: 4px; margin-bottom: 12px; max-width: 100%; font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 23px; line-height: 1.25; padding: 0 4px; color: var(--gold-2);
+  /* one reserved line, empty while sealed, so trophies keep one size */
+  height: 29px; margin-top: 2px; max-width: 100%; font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 23px; line-height: 29px; padding: 0 4px; color: var(--gold-2);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .aw-ov__mcard .aw-chip { margin-top: auto; position: relative; top: 4px; font-size: 17px; letter-spacing: .2em; padding: 6px 14px 6px 12px; }
@@ -73,7 +77,13 @@
 .aw-ov__scell svg { flex: none; margin-top: -4px; }
 .aw-ov__scell.is-open { border-color: var(--line); background: linear-gradient(180deg, rgba(70, 48, 20, .55), rgba(20, 12, 12, .85)); }
 .aw-ov__stext { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.aw-ov__sname { font-family: var(--f-display); font-weight: 700; line-height: 1.08; color: var(--cream); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aw-ov__sname {
+  /* one size for every special award, in a fixed two-line block sitting on the
+   * status line, so all 17 tiles align whatever the name length */
+  font-family: var(--f-display); font-weight: 700; font-size: 22px; line-height: 1.08; color: var(--cream); overflow-wrap: anywhere; text-wrap: balance;
+  height: 2.16em; display: flex; align-items: flex-end;
+}
+.aw-ov__sname span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .aw-ov__sstat {
   display: flex; align-items: center; gap: 7px; font-family: var(--f-cond); font-weight: 500; font-size: 20px; letter-spacing: .1em; line-height: 1.15; text-transform: uppercase; color: var(--rose);
   white-space: nowrap; overflow: hidden;

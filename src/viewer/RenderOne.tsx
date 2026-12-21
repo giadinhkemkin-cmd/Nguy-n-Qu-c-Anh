@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useStore } from '../store/store';
-import { buildStories } from '../stories/registry';
+import { buildStories, visibleStories } from '../stories/registry';
 import { SECTIONS } from '../stories/types';
 import { fixtureContent } from '../data/fixture';
 import { toPublished } from '../lib/content';
@@ -17,9 +17,13 @@ export function RenderOne({ storyId, source, still, step }: { storyId?: string; 
     }
     return source === 'admin' ? draft : published;
   }, [source, draft, published]);
-  const stories = useMemo(() => buildStories(content), [content]);
+  // What the public sees must respect hidden pages (this route also exists in
+  // production builds): a hidden id renders nothing instead of the page.
+  const publicSource = source === 'public' || source === 'fixture-public';
+  const stories = useMemo(() => (publicSource ? visibleStories(content, false) : buildStories(content)), [content, publicSource]);
   if (!ready) return null;
-  const story = stories.find((s) => s.id === storyId) ?? stories[0];
+  const story = storyId ? stories.find((s) => s.id === storyId) : stories[0];
+  if (!story) return <div id="render-root" data-ready="1" data-missing="1" style={{ width: 1080, height: 1920, background: '#07050a' }} />;
   const inSec = stories.filter((s) => s.section === story.section);
   const audience = source === 'admin' || source === 'fixture' ? 'admin' : 'public';
   return (

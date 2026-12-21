@@ -43,6 +43,12 @@
   --f-body: 'Inter', system-ui, sans-serif;
   --f-script: 'Dancing Script', cursive;
 
+  /* display title sizes by role: use these instead of per-section pixel values */
+  --t-hero: 160px;   /* section openers / covers */
+  --t-title: 120px;  /* page titles */
+  --t-sub: 56px;     /* italic pre-lines above a title */
+  --t-kicker: 23px;  /* the opener kicker (.kicker) */
+
   --gold-grad: linear-gradient(135deg, #8a6418 0%, #e6c260 18%, #fff4c6 34%, #dcb04a 52%, #8f6a1c 70%, #f1d27a 88%, #a77d24 100%);
   --gold-grad-v: linear-gradient(180deg, #fff4c6 0%, #f1d27a 28%, #d4a43c 58%, #8f6a1c 100%);
   --gold-line: linear-gradient(90deg, transparent, #a77d24 15%, #fff1b8 50%, #a77d24 85%, transparent);
@@ -140,14 +146,14 @@
 }
 .s-head .brand { display: flex; align-items: center; gap: 16px; }
 .s-head .brand svg { width: 46px; height: 46px; }
-.s-head .brand span small { display: block; font-family: var(--f-cond); font-weight: 400; letter-spacing: .32em; font-size: 15px; color: var(--muted); margin-top: 2px; }
+.s-head .brand span small { display: block; font-family: var(--f-cond); font-weight: 400; letter-spacing: .3em; font-size: 19px; color: rgba(247, 238, 220, .74); margin-top: 2px; }
 .s-head .sec { text-align: right; font-size: 20px; }
-.s-head .sec small { display: block; font-family: var(--f-cond); font-weight: 400; letter-spacing: .3em; font-size: 15px; color: var(--muted); margin-top: 2px; }
+.s-head .sec small { display: block; font-family: var(--f-cond); font-weight: 400; letter-spacing: .26em; font-size: 19px; color: rgba(247, 238, 220, .74); margin-top: 2px; }
 
 .s-foot {
   position: absolute; left: 90px; right: 90px; bottom: 86px; height: 60px; z-index: 21;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  font-family: var(--f-cond); letter-spacing: .3em; text-transform: uppercase; font-size: 17px; color: var(--muted);
+  font-family: var(--f-cond); letter-spacing: .28em; text-transform: uppercase; font-size: 20px; color: rgba(247, 238, 220, .74);
 }
 .s-foot .rule { flex: 1; height: 1px; background: var(--gold-line); opacity: .7; }
 .s-foot .pg { color: var(--gold-2); }
@@ -163,10 +169,18 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+/* The one opener kicker: Oswald 500, gold, wide tracking. Rose is reserved for
+ * deliberate secondary accents (.kicker--rose, e.g. the Special-award tag).
+ * .kicker--ruled adds gold rules either side (centred openers). */
 .kicker {
-  font-family: var(--f-cond); font-weight: 500; text-transform: uppercase; letter-spacing: .42em;
-  font-size: 24px; color: var(--gold-2);
+  font-family: var(--f-cond); font-weight: 500; text-transform: uppercase; letter-spacing: .4em;
+  font-size: var(--t-kicker); color: var(--gold-2);
 }
+.kicker--rose { color: var(--rose); }
+.kicker--ruled { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.kicker--ruled::before, .kicker--ruled::after { content: ''; width: 90px; height: 2px; background: var(--gold-line); flex: none; }
+.title-hero { font-family: var(--f-display); font-weight: 900; line-height: .95; letter-spacing: -.01em; font-size: var(--t-hero); }
+.title-page { font-family: var(--f-display); font-weight: 900; line-height: .95; letter-spacing: -.01em; font-size: var(--t-title); }
 .eyebrow { font-family: var(--f-caps); font-weight: 700; letter-spacing: .28em; font-size: 22px; color: var(--rose); text-transform: uppercase; }
 .display { font-family: var(--f-display); font-weight: 900; line-height: .95; letter-spacing: -.01em; }
 .display-i { font-family: var(--f-display); font-style: italic; font-weight: 400; }
@@ -214,9 +228,18 @@
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .photo .sil { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
 .photo .sil svg { width: 82%; height: auto; opacity: .9; }
+/* empty states (see PlayerPhoto): a known player = centred monogram only,
+ * nobody yet = silhouette only. Never both. */
+.photo--monogram { background: radial-gradient(circle at 50% 45%, #3b2430, #140b12 72%); }
+.photo--monogram::after {
+  content: ''; position: absolute; inset: 6%; border-radius: inherit; pointer-events: none;
+  border: 1px solid rgba(224, 183, 90, .16);
+}
 .photo .initials {
-  position: absolute; left: 0; right: 0; top: 30%; text-align: center; transform: translateY(-50%);
-  font-family: var(--f-display); font-weight: 900; font-style: italic; color: rgba(246, 220, 138, .22);
+  position: absolute; left: 0; right: 0; top: 50%; text-align: center; transform: translateY(-50%);
+  line-height: 1; padding-right: .06em; /* italic overhang */
+  font-family: var(--f-display); font-weight: 900; font-style: italic; color: rgba(246, 220, 138, .6);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .45);
 }
 
 /* sparkles */
