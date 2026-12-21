@@ -58,10 +58,25 @@ export function normalizeContent(input: unknown): Content {
       players.map((p) => [p.id, { ...d.messages[p.id] ?? { headline: '', body: '', signature: '' }, ...(isObj(c.messages) && isObj(c.messages[p.id]) ? c.messages[p.id] : {}) }]),
     ),
     closing: { ...d.closing, ...(isObj(c.closing) ? c.closing : {}) },
-    pages: isObj(c.pages) ? (c.pages as Content['pages']) : {},
+    pages: migratePages(isObj(c.pages) ? (c.pages as Content['pages']) : {}, awards),
     updatedAt: typeof c.updatedAt === 'string' ? c.updatedAt : d.updatedAt,
     publishedAt: typeof c.publishedAt === 'string' ? c.publishedAt : '',
   };
+}
+
+/** A main award used to have one page, award-<id>; it now has one per season
+ * (award-<id>-s1..s4). Carry a hidden flag from the old page over to every
+ * season page so the admin's choice survives, then drop the old id. */
+function migratePages(pages: Content['pages'], awards: Award[]): Content['pages'] {
+  const out = { ...pages };
+  for (const a of awards) {
+    if (!isMainAward(a)) continue;
+    const old = `award-${a.id}`;
+    if (!(old in out)) continue;
+    if (out[old]?.hidden) for (const sid of SEASON_IDS) out[`${old}-${sid}`] = { ...out[`${old}-${sid}`], hidden: true };
+    delete out[old];
+  }
+  return out;
 }
 
 const EMPTY_PLACEMENT: Placement = { playerId: null, note: '' };
@@ -107,8 +122,14 @@ export const publicResult = (c: Content, a: Award, key: ResultKey): AwardResult 
   return r;
 };
 /** The award as the public gets it from this draft: every non-public result sealed. */
-export const publicAward = (c: Content, a: Award): Award =>
-  resultKeys(a).reduce((acc, key) => withResult(acc, key, publicResult(c, a, key)), structuredClone(a));
+export const publicAward = (c: Content, a: Award): Award => {
+  const out = resultKeys(a).reduce((acc, key) => withResult(acc, key, publicResult(c, a, key)), structuredClone(a));
+  /* Fields the award's group does not use are never published either: a main
+   * award's top-level podium (left over from the old single-podium model) and a
+   * special award's per-season results. They have no page, so they stay sealed. */
+  if (isMainAward(a)) return withResult(out, 'all', sealedResult());
+  return { ...out, seasons: Object.fromEntries(SEASON_IDS.map((s) => [s, sealedResult()])) as Award['seasons'] };
+};
 export const EMPTY_LETTER = EMPTY_MESSAGE;
 
 /** The public copy. Content that must not leak through the published data file

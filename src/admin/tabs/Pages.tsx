@@ -51,7 +51,7 @@ export function PagesTab() {
       >
         Every 9:16 story on the site. Switch a page to Hidden or Visible, then press <b>Publish</b> on that page to update just that page on the
         public site, presentations and ZIP downloads of this device. A message or award page also publishes its own letter or result (results only
-        once revealed). Other pages share data (bios, stats) with the rest of the site, so for them only visibility changes; everything else stays in
+        once revealed): each main award has one page per season with that season&rsquo;s podium, each special award one page with its winner. Other pages share data (bios, stats) with the rest of the site, so for them only visibility changes; everything else stays in
         the draft until you press the main Publish button, which publishes the whole draft.
       </PageHead>
 

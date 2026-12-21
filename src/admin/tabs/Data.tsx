@@ -2,7 +2,8 @@ import { confirmDialog } from '../../components/Dialogs';
 import { useRef, useState } from 'react';
 import { useStore } from '../../store/store';
 import { defaultContent } from '../../data/defaults';
-import { toPublished, awardHasResults } from '../../lib/content';
+import { toPublished } from '../../lib/content';
+import { resultSets } from './Awards';
 import { sanitizeContent } from '../../lib/sanitize';
 import { Card, Chip, PageHead, downloadText, fmtDateTime, useToast } from '../ui';
 import { formatBytes } from '../image';
@@ -21,7 +22,8 @@ export function DataTab() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [importErr, setImportErr] = useState('');
   const [importing, setImporting] = useState(false);
-  const sealed = draft.awards.filter((a) => !a.revealed && awardHasResults(a)).length;
+  /* sealed result sets: a main award's season podium or a special award's winner */
+  const sealed = resultSets(draft).filter((s) => s.status === 'sealed').length;
   const backupSize = new Blob([JSON.stringify(draft)]).size;
 
   const canSave = useCanSave();
@@ -118,7 +120,7 @@ export function DataTab() {
           <ol className="adm-steps">
             <li>
               Download <code>content.json</code> below. It is the public copy of your draft: unrevealed award results are stripped automatically
-              {sealed ? ` (${sealed} sealed award${sealed > 1 ? 's' : ''} will be left empty)` : ''}, and hidden pages stay hidden.
+              {sealed ? ` (${sealed} sealed result${sealed > 1 ? 's' : ''}, season podiums or special-award winners, will be left empty)` : ''}, and hidden pages stay hidden.
             </li>
             <li>
               Put it in the site&rsquo;s <code>public/</code> folder (in a built site: next to <code>index.html</code>), replacing any older copy.

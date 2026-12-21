@@ -1,10 +1,18 @@
 import { confirmDialog } from '../../components/Dialogs';
 import { useState } from 'react';
 import { useStore } from '../../store/store';
-import type { Award, Placement } from '../../types';
-import { awardHasResults } from '../../lib/content';
+import type { Award, AwardResult, Content, Placement, ResultKey } from '../../types';
+import { getResult, isMainAward, placesOf, resultKeys, resultStoryId, withResult } from '../../lib/content';
 import { useEdit } from '../edit';
-import { Avatar, Card, Chip, Field, MiniPreview, PageHead, PlayerSelect, TextArea, TextInput, Toggle, useToast } from '../ui';
+import { Avatar, Chip, Field, MiniPreview, PageHead, PlayerSelect, Segmented, TextArea, TextInput, Toggle, useToast } from '../ui';
+
+/* ============================================================================
+ * Awards tab. Two kinds of result sets (see src/lib/content.ts):
+ *  - a MAIN award is crowned every season: four result sets (s1..s4), each a
+ *    1st/2nd/3rd podium with its own Reveal switch and its own page;
+ *  - a SPECIAL award has one result set for all four seasons combined: the
+ *    winner only, with one Reveal switch and one page.
+ * ========================================================================== */
 
 type Place = 'first' | 'second' | 'third';
 const PLACES: { key: Place; label: string; medal: string }[] = [
@@ -13,30 +21,67 @@ const PLACES: { key: Place; label: string; medal: string }[] = [
   { key: 'third', label: 'Third place', medal: '3' },
 ];
 
-const status = (a: Award) => (a.revealed ? 'revealed' : awardHasResults(a) ? 'sealed' : 'none');
+/** The places a result set uses: 1st/2nd/3rd for a main award, the winner only for a special one. */
+const placesFor = (a: Award) => PLACES.slice(0, placesOf(a));
 
-function StatusChip({ a }: { a: Award }) {
-  const s = status(a);
-  if (s === 'revealed') return <Chip tone="gold">{awardHasResults(a) ? 'Revealed' : 'Revealed · no results yet'}</Chip>;
+/** A result set has a placement entered in one of the places its award uses. */
+export const resultSetHasEntries = (a: Award, r: AwardResult) => placesFor(a).some((p) => !!r[p.key].playerId);
+
+export type ResultStatus = 'revealed' | 'sealed' | 'none';
+export const resultStatus = (a: Award, r: AwardResult): ResultStatus => (r.revealed ? 'revealed' : resultSetHasEntries(a, r) ? 'sealed' : 'none');
+
+/** Every result set of the draft: 4 per main award (one per season) + 1 per special award. */
+export function resultSets(c: Content) {
+  return c.awards.flatMap((a) => resultKeys(a).map((key) => ({ award: a, key, result: getResult(a, key), status: resultStatus(a, getResult(a, key)) })));
+}
+
+const seasonName = (c: Content, key: ResultKey) => (key === 'all' ? 'All four seasons' : c.seasons.find((s) => s.id === key)?.label || `Season ${key.slice(1)}`);
+
+function SetChip({ a, r }: { a: Award; r: AwardResult }) {
+  const s = resultStatus(a, r);
+  if (s === 'revealed') return <Chip tone="gold">{resultSetHasEntries(a, r) ? 'Revealed' : 'Revealed · no results yet'}</Chip>;
   if (s === 'sealed') return <Chip tone="wine">Sealed</Chip>;
   return <Chip>No results</Chip>;
 }
+
+/** Card-level summary: one chip for a special award, a count of the four seasons for a main award. */
+function AwardChip({ a }: { a: Award }) {
+  if (!isMainAward(a)) return <SetChip a={a} r={getResult(a, 'all')} />;
+  const st = resultKeys(a).map((k) => resultStatus(a, getResult(a, k)));
+  const rev = st.filter((s) => s === 'revealed').length;
+  const sealed = st.filter((s) => s === 'sealed').length;
+  if (rev) return <Chip tone="gold">{`Revealed ${rev}/${st.length}`}</Chip>;
+  if (sealed) return <Chip tone="wine">{`Sealed ${sealed}/${st.length}`}</Chip>;
+  return <Chip>No results</Chip>;
+}
+
+const awardStatus = (a: Award): ResultStatus => {
+  const st = resultKeys(a).map((k) => resultStatus(a, getResult(a, k)));
+  return st.includes('revealed') ? 'revealed' : st.includes('sealed') ? 'sealed' : 'none';
+};
 
 export function AwardsTab() {
   const { draft } = useStore();
   const edit = useEdit();
   const toast = useToast();
   const [open, setOpen] = useState<string | null>(null);
-  const revealed = draft.awards.filter((a) => a.revealed).length;
-  const sealed = draft.awards.filter((a) => status(a) === 'sealed').length;
+  const sets = resultSets(draft);
+  const revealed = sets.filter((s) => s.status === 'revealed').length;
+  const sealed = sets.filter((s) => s.status === 'sealed').length;
+  const nMain = draft.awards.filter(isMainAward).length;
+  const nSpecial = draft.awards.length - nMain;
+  const breakdown = `${nMain} main awards × ${draft.seasons.length} seasons + ${nSpecial} special awards`;
 
   const setAll = async (rev: boolean) => {
     const msg = rev
-      ? `Reveal all ${draft.awards.length} awards?\n\nOnce you publish, every entered result becomes public.`
-      : `Seal all ${draft.awards.length} awards?\n\nAfter the next publish, no results will be shown publicly.`;
+      ? `Reveal all ${sets.length} results (${breakdown})?\n\nOnce you publish, every entered result becomes public.`
+      : `Seal all ${sets.length} results (${breakdown})?\n\nAfter the next publish, no results will be shown publicly.`;
     if (!(await confirmDialog(msg, { okLabel: rev ? 'Reveal all' : 'Seal all' }))) return;
-    edit.raw((d) => ({ ...d, awards: d.awards.map((a) => ({ ...a, revealed: rev })) }));
-    toast(rev ? 'All awards revealed in the draft' : 'All awards sealed in the draft');
+    edit.raw((d) => ({
+      ...d,
+      awards: d.awards.map((a) => resultKeys(a).reduce((acc, k) => withResult(acc, k, { ...getResult(acc, k), revealed: rev }), a)),
+    }));
+    toast(rev ? 'All results revealed in the draft' : 'All results sealed in the draft');
   };
 
   return (
@@ -58,10 +103,13 @@ export function AwardsTab() {
           </div>
         }
       >
-        Enter the official results decided by the organisers. This is not a voting page. Results stay <b>sealed</b> until you switch an award to
-        <b> Revealed</b>: unrevealed results never appear publicly (they are removed from anything you publish), while ceremony mode on this device shows them
-        for the live reveal.
+        Enter the official results decided by the organisers. This is not a voting page. The <b>4 main awards are crowned every season</b>: each
+        season has its own podium (1st, 2nd, 3rd), its own page and its own Reveal switch. Each <b>special award has one winner for all four
+        seasons combined</b> (no 2nd or 3rd place). Results stay <b>sealed</b> until you switch them to <b>Revealed</b>: unrevealed results never
+        appear publicly (they are removed from anything you publish), while ceremony mode on this device shows them for the live reveal.
       </PageHead>
+
+      <LegacyNotice />
 
       <div className="adm-legend">
         <span>
@@ -73,12 +121,15 @@ export function AwardsTab() {
         <span>
           <Chip tone="gold">Revealed</Chip> public after publishing ({revealed})
         </span>
+        <span>
+          {sets.length} result sets: {breakdown}
+        </span>
       </div>
 
       {(['main', 'special'] as const).map((g) => (
         <section key={g} className="adm-awgroup">
           <h2 className="adm-h2">
-            {g === 'main' ? 'Main awards' : 'Special awards'}
+            {g === 'main' ? 'Main awards · one podium per season' : 'Special awards · one winner for all four seasons'}
             <small>{draft.awards.filter((a) => a.group === g).length}</small>
           </h2>
           <div className="adm-awards">
@@ -94,34 +145,82 @@ export function AwardsTab() {
   );
 }
 
+/* Before main awards were crowned every season, each had a single podium stored
+ * in its top-level first/second/third. Nothing shows or publishes those any more
+ * (publicAward seals them), so list them once and let the admin re-enter them
+ * under the right season. No season is guessed. */
+const LEGACY_PLACES = PLACES.map((p) => ({ ...p, label: p.key === 'first' ? '1st' : p.key === 'second' ? '2nd' : '3rd' }));
+const legacyOf = (a: Award) => (isMainAward(a) ? LEGACY_PLACES.filter((p) => !!a[p.key].playerId) : []);
+
+function LegacyNotice() {
+  const { draft } = useStore();
+  const edit = useEdit();
+  const toast = useToast();
+  const legacy = draft.awards.filter((a) => legacyOf(a).length > 0);
+  if (!legacy.length) return null;
+  const name = (id: string | null) => draft.players.find((p) => p.id === id)?.name || 'Unknown player';
+  const clear = async () => {
+    const ok = await confirmDialog(
+      'Remove these old single-podium results?\n\nThey are not shown or published anywhere. Re-enter any you still need under the right season first. A backup from the Data tab keeps a copy.',
+      { okLabel: 'Remove old results', danger: true },
+    );
+    if (!ok) return;
+    const empty = { playerId: null, note: '' };
+    edit.raw((d) => ({ ...d, awards: d.awards.map((a) => (isMainAward(a) ? { ...a, first: empty, second: empty, third: empty, revealed: false } : a)) }));
+    toast('Old single-podium results removed');
+  };
+  return (
+    <div className="adm-warn" role="status">
+      <p style={{ margin: '0 0 6px' }}>
+        <b>Results from the old single-podium layout.</b> Main awards are now crowned every season, so these earlier entries are no longer shown or
+        published. Re-enter them under the right season below, then remove them here.
+      </p>
+      <ul style={{ margin: '0 0 8px', paddingLeft: 18 }}>
+        {legacy.map((a) => (
+          <li key={a.id}>
+            <b>{a.name || 'Untitled award'}</b>: {legacyOf(a).map((p) => `${p.label} ${name(a[p.key].playerId)}`).join(' · ')}
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="btn btn--sm adm-btn-danger" onClick={clear}>
+        Remove old results
+      </button>
+    </div>
+  );
+}
+
 function AwardCard({ award: a, open, onToggle }: { award: Award; open: boolean; onToggle: () => void }) {
   const { draft } = useStore();
   const edit = useEdit();
   const set = (patch: Partial<Award>) => edit.award(a.id, patch);
-  const setPlace = (k: Place, p: Partial<Placement>) => set({ [k]: { ...a[k], ...p } } as Partial<Award>);
-  const ids = PLACES.map((p) => a[p.key].playerId).filter(Boolean) as string[];
-  const dupe = new Set(ids).size !== ids.length;
   const num = draft.awards.indexOf(a) + 1;
+  const main = isMainAward(a);
+  const keys = resultKeys(a);
+  const [key, setKey] = useState<ResultKey>(keys[0]);
+  const active = keys.includes(key) ? key : keys[0];
+  const mark = (k: ResultKey) => ({ revealed: '★', sealed: '●', none: '○' })[resultStatus(a, getResult(a, k))];
 
   return (
-    <article className={`adm-award ${open ? 'is-open' : ''} adm-award--${status(a)}`}>
+    <article className={`adm-award ${open ? 'is-open' : ''} adm-award--${awardStatus(a)}`}>
       <button type="button" className="adm-award__head" onClick={onToggle} aria-expanded={open}>
         <span className="adm-award__num">{String(num).padStart(2, '0')}</span>
         <span className="adm-award__title">
           <b>{a.name || 'Untitled award'}</b>
           <small>{a.subtitle}</small>
         </span>
-        <span className="adm-award__podium" aria-label="Podium">
-          {PLACES.map((pl) => {
-            const p = draft.players.find((x) => x.id === a[pl.key].playerId);
+        <span className="adm-award__podium" aria-label={main ? 'Winner of each season' : 'Winner'}>
+          {keys.map((k, i) => {
+            const r = getResult(a, k);
+            const p = draft.players.find((x) => x.id === r.first.playerId);
+            const where = main ? seasonName(draft, k) : 'Winner';
             return (
-              <span key={pl.key} className={`adm-award__medal adm-award__medal--${pl.key}`} title={`${pl.label}: ${p?.name ?? '—'}`}>
-                {p ? <Avatar player={p} size={26} /> : <i>{pl.medal}</i>}
+              <span key={k} className="adm-award__medal adm-award__medal--first" title={`${where}: ${p?.name ?? '—'} (${resultStatus(a, r)})`}>
+                {p ? <Avatar player={p} size={26} /> : <i>{main ? `S${i + 1}` : '1'}</i>}
               </span>
             );
           })}
         </span>
-        <StatusChip a={a} />
+        <AwardChip a={a} />
         <span className="adm-award__chev" aria-hidden>
           ▾
         </span>
@@ -136,41 +235,101 @@ function AwardCard({ award: a, open, onToggle }: { award: Award; open: boolean; 
               <Field label="Subtitle">
                 <TextInput value={a.subtitle} onChange={(v) => set({ subtitle: v })} maxLength={40} />
               </Field>
-              <Field label="Description" wide hint="What the award celebrates (shown on the category and winner pages).">
+              <Field
+                label="Description"
+                wide
+                hint={main ? 'What the award celebrates (shown on all four season pages).' : 'What the award celebrates (shown on the winner page).'}
+              >
                 <TextArea value={a.description} onChange={(v) => set({ description: v })} rows={3} recommended={200} />
               </Field>
             </div>
 
-            <div className="adm-podium">
-              <div className="adm-kicker">Official results</div>
-              {PLACES.map((pl) => (
-                <div key={pl.key} className={`adm-podium__row adm-podium__row--${pl.key}`}>
-                  <span className="adm-podium__medal">{pl.medal}</span>
-                  <Field label={pl.label}>
-                    <PlayerSelect value={a[pl.key].playerId} players={draft.players} onChange={(v) => setPlace(pl.key, { playerId: v })} ariaLabel={`${a.name} ${pl.label}`} />
-                  </Field>
-                  <Field label="Short note (optional, ≤ 60)">
-                    <TextInput value={a[pl.key].note} onChange={(v) => setPlace(pl.key, { note: v })} placeholder="e.g. 14 goals in Season 3" maxLength={60} aria-label={`${a.name} ${pl.label} note`} />
-                  </Field>
-                </div>
-              ))}
-              {dupe && <p className="adm-warn">The same player is entered in more than one place.</p>}
-            </div>
+            {main && (
+              <div>
+                <Segmented
+                  value={active}
+                  onChange={setKey}
+                  ariaLabel={`${a.name} season`}
+                  options={keys.map((k) => ({
+                    value: k,
+                    label: (
+                      <span title={resultStatus(a, getResult(a, k))}>
+                        {seasonName(draft, k)} {mark(k)}
+                      </span>
+                    ),
+                  }))}
+                />
+                <p className="adm-muted" style={{ margin: '6px 0 0', fontSize: 12.5 }}>
+                  ★ revealed · ● sealed · ○ no results. Each season is its own page with its own podium and Reveal switch.
+                </p>
+              </div>
+            )}
 
-            <div className={`adm-reveal ${a.revealed ? 'is-on' : ''}`}>
-              <Toggle checked={a.revealed} onChange={(v) => set({ revealed: v })} on="Revealed" off="Sealed" label={`Reveal ${a.name}`} />
-              <p>
-                {a.revealed
-                  ? 'Public after the next Publish: visitors will see this podium.'
-                  : 'Sealed: these results never appear publicly and are removed from published data. Ceremony mode on this device still shows them for the live reveal.'}
-              </p>
-            </div>
+            <ResultEditor key={active} award={a} rkey={active} />
           </div>
           <aside className="adm-award__preview">
-            <MiniPreview storyId={`award-${a.id}`} fit={220} label="Winner page" />
+            <MiniPreview storyId={resultStoryId(a, active)} fit={220} label={main ? `${seasonName(draft, active)} page` : 'Winner page'} />
           </aside>
         </div>
       )}
     </article>
+  );
+}
+
+/** One result set: the podium of one season (main award) or the four-season winner (special award). */
+function ResultEditor({ award: a, rkey }: { award: Award; rkey: ResultKey }) {
+  const { draft } = useStore();
+  const edit = useEdit();
+  const r = getResult(a, rkey);
+  const places = placesFor(a);
+  const main = isMainAward(a);
+  const when = seasonName(draft, rkey);
+  /* functional update on the latest draft, so quick edits never overwrite each other */
+  const update = (fn: (r: AwardResult) => AwardResult) =>
+    edit.raw((d) => ({ ...d, awards: d.awards.map((x) => (x.id === a.id ? withResult(x, rkey, fn(getResult(x, rkey))) : x)) }));
+  const setPlace = (k: Place, p: Partial<Placement>) => update((cur) => ({ ...cur, [k]: { ...cur[k], ...p } }));
+  const ids = places.map((p) => r[p.key].playerId).filter(Boolean) as string[];
+  const dupe = new Set(ids).size !== ids.length;
+  const label = main ? `${a.name} ${when}` : a.name;
+
+  return (
+    <>
+      <div className="adm-podium">
+        <div className="adm-row adm-row--between">
+          <div className="adm-kicker">{main ? `Official podium · ${when}` : 'Official winner · all four seasons'}</div>
+          <SetChip a={a} r={r} />
+        </div>
+        {places.map((pl) => (
+          <div key={pl.key} className={`adm-podium__row adm-podium__row--${pl.key}`}>
+            <span className="adm-podium__medal">{pl.medal}</span>
+            <Field label={pl.label}>
+              <PlayerSelect value={r[pl.key].playerId} players={draft.players} onChange={(v) => setPlace(pl.key, { playerId: v })} ariaLabel={`${label} ${pl.label}`} />
+            </Field>
+            <Field label="Short note (optional, ≤ 60)">
+              <TextInput
+                value={r[pl.key].note}
+                onChange={(v) => setPlace(pl.key, { note: v })}
+                placeholder={main ? 'e.g. 14 goals this season' : 'e.g. 9 months on the sidelines'}
+                maxLength={60}
+                aria-label={`${label} ${pl.label} note`}
+              />
+            </Field>
+          </div>
+        ))}
+        {!main && <p className="adm-muted">Special awards announce the winner only: there is no 2nd or 3rd place.</p>}
+        {dupe && <p className="adm-warn">The same player is entered in more than one place.</p>}
+      </div>
+
+      <div className={`adm-reveal ${r.revealed ? 'is-on' : ''}`}>
+        <Toggle checked={r.revealed} onChange={(v) => update((cur) => ({ ...cur, revealed: v }))} on="Revealed" off="Sealed" label={`Reveal ${label}`} />
+        <p>
+          {r.revealed
+            ? main
+              ? `Public after the next Publish: visitors will see the ${when} podium.`
+              : 'Public after the next Publish: visitors will see the winner.'
+            : `Sealed: ${main ? `the ${when} results` : 'this winner'} never appear publicly and are removed from published data. Ceremony mode on this device still shows them for the live reveal.`}
+        </p>
+      </div>
+    </>
   );
 }

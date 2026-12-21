@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useStore } from '../../store/store';
 import type { Content, SeasonId, StatAggregate, StatDef } from '../../types';
 import { careerValue, countStatsEntered, deleteStat, parseStat, statValue, useEdit } from '../edit';
+import { leaderPages } from '../../sections/stats/compute';
 import { Card, Chip, Field, MiniPreview, PageHead, PlayerPills, RowTools, Segmented, Select, TextInput, Avatar, move, useToast } from '../ui';
 
 const AGG_OPTIONS: { value: StatAggregate; label: string }[] = [
@@ -18,6 +19,9 @@ export function StatsTab() {
   const total = draft.players.length * draft.seasons.length * draft.statDefs.length;
   const entered = countStatsEntered(draft);
   const curStat = draft.statDefs.find((s) => s.id === statId) ?? draft.statDefs[0];
+  // the Season Leaders page that shows the selected stat (stats-leaders, stats-leaders-2, ...)
+  const leaderPage = Math.max(0, leaderPages(draft.statDefs).findIndex((pg) => pg.some((d) => d.id === curStat?.id)));
+  const leadersId = `stats-leaders${leaderPage ? `-${leaderPage + 1}` : ''}`;
 
   return (
     <div className="adm-page">
@@ -74,7 +78,7 @@ export function StatsTab() {
               </Card>
             )}
             <aside className="adm-aside">
-              <MiniPreview storyId="stats-seasons" label="Season comparison" />
+              <MiniPreview storyId={leadersId} label="Season leaders" />
             </aside>
           </div>
         </>

@@ -8,17 +8,18 @@ This is an **awards presentation platform, not a voting platform**. It shows nom
 
 ---
 
-## The seven sections
+## The eight sections
 
 | # | Section | Pages |
 |---|---------|-------|
 | 01 | **Home**: Welcome to BALLON D'LOVE 2026 | Opening poster: trophy, tagline, welcome, date / time / location, live countdown |
-| 02 | **About**: What Is BALLON D'LOVE? | Concept and history, the language of the game (glossary), the complete list of award categories |
-| 03 | **Nominees**: Meet the Players | Squad line-up, plus one premium player card per player |
-| 04 | **Statistics**: Four Seasons of Romance | League table, season-by-season comparison, one career stats card per player |
+| 02 | **About**: What Is BALLON D'LOVE? | Concept and history, and the complete list of award categories |
+| 03 | **Nominees**: Meet the Players | Squad line-up, plus one premium player card per player (profile, bio and nominations) |
+| 04 | **Statistics**: Four Seasons of Romance | Overview, league table, season leaders for every stat, one career stats card per player |
 | 05 | **Team of the Year**: The Ultimate Seven | Seven golden markers on a pitch (GK, 2 DEF, CM, 2 W, CF) |
-| 06 | **Awards**: The Golden Night | Ceremony programme, plus one winner page per award (21) with 1st / 2nd / 3rd |
+| 06 | **Awards**: The Golden Night | Ceremony programme. The 4 main awards are crowned every season: one page per award per season (16) with 1st / 2nd / 3rd. The 17 special awards cover all four seasons combined: one page each with the winner only |
 | 07 | **Messages**: A Message from the Players | Editorial cover, plus one personal letter page per player |
+| 08 | **Full Time**: Until Next Season | Roll of honour (main awards by season), special honours, and the closing page (headline, message, sign-off) |
 
 Nothing is made up. Every statistic, winner, team selection, player fact and message starts as an elegant placeholder until the admin enters it.
 
@@ -34,17 +35,18 @@ Nothing is made up. Every statistic, winner, team selection, player fact and mes
 Open `…/#/admin` (or the ⚙ button). From there you can:
 
 * edit the event: title, tagline, welcome message, **date, time, time zone, location**, venue and dress code
-* edit players: name, nickname, number, position, biography, achievements and nominations. You can also **upload photos**, which are compressed in the browser; click the photo to set its focal point, and use the zoom slider
+* edit players: name, nickname, number, position, biography and nominations. You can also **upload photos**, which are compressed in the browser; click the photo to set its focal point, and use the zoom slider
 * enter **statistics** per player × season, add your own custom statistics, and rename seasons
 * pick the **Team of the Year** (seven positions)
-* enter **award results** (1st / 2nd / 3rd and optional notes) and **reveal** each award when the time comes
+* enter **award results**: 1st / 2nd / 3rd per season for the main awards, one winner for each special award, with optional notes, and **reveal** each result when the time comes
+* write the **closing page** (Full Time): headline, message and sign-off
 * write the **messages to fans**
 * **show or hide any individual page**
 * **preview** everything (`#/preview`) before publishing, then **Publish**
 
 ### Ceremony mode
 
-From the admin, open **Ceremony mode** (`#/ceremony/awards-overview`). It plays the pages full-screen using your draft, so it includes results that have not been revealed publicly yet. Hidden pages are skipped, as in every presentation. On every award page each click reveals **3rd place → 2nd place → the winner**, and **Download as Image** saves the announcement exactly as far as it has been revealed.
+From the admin, open **Ceremony mode** (`#/ceremony/awards-overview`). It plays the pages full-screen using your draft, so it includes results that have not been revealed publicly yet. Hidden pages are skipped, as in every presentation. On a main award's season page each click reveals **3rd place → 2nd place → the winner**; on a special award page one click reveals **the winner**, and **Download as Image** saves the announcement exactly as far as it has been revealed.
 
 ### How saving and publishing work
 
@@ -74,10 +76,10 @@ Stack: Vite, React 18 and TypeScript. Image export uses `html-to-image`, ZIP exp
 ```
 src/
   types.ts               content model (everything editable lives in one Content object)
-  data/defaults.ts       default content: players, seasons, stat definitions, 21 awards, About copy
+  data/defaults.ts       default content: players, seasons, stat definitions, 4 main + 17 special awards, About copy, closing copy
   store/store.tsx        draft / published state, IndexedDB autosave, content.json loading
   stories/               story registry: every 9:16 page, in order
-  sections/<section>/    the seven sections (one folder each)
+  sections/<section>/    the eight sections (one folder each)
   components/            shared story building blocks (frame, header, photo, trophies…)
   viewer/                desktop viewer, mobile feed, presentation / ceremony mode, exporter
   admin/                 admin dashboard

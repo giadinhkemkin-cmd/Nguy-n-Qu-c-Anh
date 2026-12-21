@@ -7,7 +7,7 @@ import type { SectionId } from '../types';
 /* ============================================================================
  * Shared story building blocks. Every story should be wrapped in <StoryShell>
  * so the brand header, footer, gold frame, grain and safe area stay identical
- * across all seven sections.
+ * across every section.
  * ========================================================================== */
 
 export type Background = 'carpet' | 'spotlight' | 'velvet' | 'editorial' | 'stadium' | 'none';

@@ -168,6 +168,19 @@ button { font: inherit; color: inherit; }
   background: transparent; font-family: var(--f-cond); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
 }
 .feed__menu-btn small { color: var(--gold-2); }
+/* eight sections: the current label never wraps; on narrow phones it shortens with an ellipsis */
+.feed__menu-btn { white-space: nowrap; min-width: 0; flex: 0 1 auto; }
+.feed__menu-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.feed__menu-btn > svg, .feed__menu-btn > small { flex: none; }
+.feed__bar .topbar__brand { flex: none; }
+@media (max-width: 440px) {
+  .feed__bar .topbar__brand { letter-spacing: .14em; gap: 8px; }
+  .feed__bar .topbar__brand em { display: none; }
+  .feed__menu-btn { padding: 0 10px; letter-spacing: .1em; }
+}
+@media (max-width: 374px) {
+  .feed__bar .topbar__brand > span { display: none; }
+}
 .feed__list { display: flex; flex-direction: column; align-items: center; }
 .feed__section {
   width: 100%; padding: 28px 18px 14px; text-align: center; font-family: var(--f-cond); letter-spacing: .3em; text-transform: uppercase;
@@ -193,13 +206,13 @@ button { font: inherit; color: inherit; }
 .sheet { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .6); display: flex; align-items: flex-end; animation: s-fade .2s; }
 .sheet__panel {
   width: 100%; max-height: 85vh; overflow: auto; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0;
-  background: #120b11; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px;
+  background: #120b11; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px;
   animation: sheet-up .3s cubic-bezier(.2, .8, .2, 1);
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .sheet__head { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 10px; font-family: var(--f-cond); letter-spacing: .25em; text-transform: uppercase; font-size: 12px; color: var(--muted); }
 .sheet__head button { background: none; border: 0; font-size: 28px; line-height: 1; cursor: pointer; color: var(--cream); }
-.sheet__panel a { display: grid; grid-template-columns: 34px 1fr; padding: 12px 10px; border-radius: 14px; text-decoration: none; }
+.sheet__panel a { display: grid; grid-template-columns: 34px 1fr; padding: 9px 10px; border-radius: 14px; text-decoration: none; }
 .sheet__panel a small { grid-row: span 2; color: var(--gold-2); font-family: var(--f-cond); font-size: 13px; padding-top: 3px; }
 .sheet__panel a b { font-family: var(--f-cond); font-weight: 500; letter-spacing: .16em; text-transform: uppercase; font-size: 15px; }
 .sheet__panel a span { font-family: var(--f-display); font-style: italic; color: var(--muted); font-size: 15px; }
@@ -228,9 +241,9 @@ button { font: inherit; color: inherit; }
   .stage { grid-template-columns: 56px 1fr 56px 210px; padding: 14px 12px; }
   .topbar__nav a { padding: 6px 8px; font-size: 12px; }
 }
-/* Below ~1400px the seven section links no longer fit beside the brand and the
+/* Below ~1600px the eight section links no longer fit beside the brand and the
  * actions: give them their own row (scrollable, never clipped at the start). */
-@media (max-width: 1399px) {
+@media (max-width: 1599px) {
   .topbar { flex-wrap: wrap; row-gap: 8px; }
   .topbar__actions { margin-left: auto; }
   .topbar__nav { order: 3; flex-basis: 100%; }

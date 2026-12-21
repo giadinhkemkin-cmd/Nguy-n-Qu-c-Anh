@@ -12,6 +12,7 @@ import { StatsTab } from './tabs/Stats';
 import { TotyTab } from './tabs/Toty';
 import { AwardsTab } from './tabs/Awards';
 import { MessagesTab } from './tabs/Messages';
+import { ClosingTab } from './tabs/Closing';
 import { PagesTab } from './tabs/Pages';
 import { DataTab } from './tabs/Data';
 import { TabErrorBoundary } from './ErrorBoundary';
@@ -32,6 +33,7 @@ export const ADMIN_TABS = [
   { id: 'toty', label: 'Team of the Year', num: '05' },
   { id: 'awards', label: 'Awards', num: '06' },
   { id: 'messages', label: 'Messages', num: '07' },
+  { id: 'closing', label: 'Full Time', num: '08' },
   { id: 'pages', label: 'Pages', num: '—' },
   { id: 'data', label: 'Data', num: '—' },
 ] as const;
@@ -83,6 +85,7 @@ function AdminInner({ tab }: { tab?: string }) {
           {active === 'toty' && <TotyTab />}
           {active === 'awards' && <AwardsTab />}
           {active === 'messages' && <MessagesTab />}
+          {active === 'closing' && <ClosingTab />}
           {active === 'pages' && <PagesTab />}
           {active === 'data' && <DataTab />}
         </TabErrorBoundary>

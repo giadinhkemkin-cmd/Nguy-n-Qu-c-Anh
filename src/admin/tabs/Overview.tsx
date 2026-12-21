@@ -1,6 +1,7 @@
 import { useStore } from '../../store/store';
-import { awardHasResults } from '../../lib/content';
-import { Card, Chip, PageHead, Progress, fmtDateTime, relTime, hasText } from '../ui';
+import { isMainAward } from '../../lib/content';
+import { resultSetHasEntries, resultSets } from './Awards';
+import { Card, Chip, PageHead, Progress, fmtDateTime, relTime, hasText, useDraftStories } from '../ui';
 import { countStatsEntered } from '../edit';
 import { PublishButton } from '../PublishButton';
 
@@ -11,20 +12,26 @@ export function OverviewTab() {
   const withPhoto = c.players.filter((p) => p.photo).length;
   const statCells = c.players.length * c.seasons.length * c.statDefs.length;
   const statsEntered = countStatsEntered(c);
-  const nAwards = c.awards.length;
-  const withResults = c.awards.filter(awardHasResults).length;
-  const revealed = c.awards.filter((a) => a.revealed).length;
-  const sealed = c.awards.filter((a) => !a.revealed && awardHasResults(a)).length;
+  /* result sets: one podium per season for each main award + one winner per special award */
+  const sets = resultSets(c);
+  const nSets = sets.length;
+  const nMain = c.awards.filter(isMainAward).length;
+  const setsNote = `${nMain} main × ${c.seasons.length} seasons + ${c.awards.length - nMain} special`;
+  const withResults = sets.filter((s) => resultSetHasEntries(s.award, s.result)).length;
+  const revealed = sets.filter((s) => s.status === 'revealed').length;
+  const sealed = sets.filter((s) => s.status === 'sealed').length;
   const messages = c.players.filter((p) => hasText(c.messages[p.id]?.body)).length;
   const totyFilled = Object.values(c.toty).filter(Boolean).length;
-  const hiddenPages = Object.values(c.pages).filter((p) => p?.hidden).length;
+  // count only pages that exist: flags left behind by removed pages are ignored
+  const stories = useDraftStories();
+  const hiddenPages = stories.filter((s) => c.pages[s.id]?.hidden).length;
   const lastPub = published.publishedAt || c.publishedAt;
 
   const stats: { label: string; value: number; max: number; href: string; note?: string }[] = [
     { label: 'Players with photo', value: withPhoto, max: nPlayers, href: '#/admin/players' },
     { label: 'Stats entered', value: statsEntered, max: statCells, href: '#/admin/stats', note: `${c.statDefs.length} stats × ${c.seasons.length} seasons × ${nPlayers} players` },
-    { label: 'Awards with results', value: withResults, max: nAwards, href: '#/admin/awards', note: sealed ? `${sealed} sealed, waiting for the ceremony` : undefined },
-    { label: 'Revealed awards', value: revealed, max: nAwards, href: '#/admin/awards', note: 'Only revealed results are ever published' },
+    { label: 'Results entered', value: withResults, max: nSets, href: '#/admin/awards', note: sealed ? `${sealed} sealed, waiting for the ceremony · ${setsNote}` : setsNote },
+    { label: 'Revealed results', value: revealed, max: nSets, href: '#/admin/awards', note: 'Only revealed results are ever published' },
     { label: 'Messages written', value: messages, max: nPlayers, href: '#/admin/messages' },
     { label: 'Team of the Year', value: totyFilled, max: 7, href: '#/admin/toty', note: 'Positions filled' },
   ];
@@ -100,8 +107,9 @@ export function OverviewTab() {
         <Card tone="wine" className="adm-ceremony" title="Ceremony mode" sub="For the live night, on the big screen.">
           <p>
             Ceremony mode is a full-screen presentation that shows the <b>draft results stored on this device</b>, including sealed awards that
-            are not public yet. On every award page the podium is revealed step by step: <b>third place</b>, then <b>second</b>, then the{' '}
-            <b>winner</b>.
+            are not public yet. On every main award page (one per season) the podium is revealed step by step: <b>third place</b>, then{' '}
+            <b>second</b>, then the <b>winner</b>. On every special award page (all four seasons combined) one click reveals the <b>winner</b>; there
+            is no 2nd or 3rd place.
           </p>
           <ul className="adm-keys">
             <li>
@@ -141,7 +149,7 @@ export function OverviewTab() {
           {[
             ['#/admin/players', 'Player profiles', 'Photos, bios, nominations'],
             ['#/admin/stats', 'Statistics', 'Four seasons of numbers'],
-            ['#/admin/awards', 'Award results', 'Podiums, reveals'],
+            ['#/admin/awards', 'Award results', 'Season podiums, special winners'],
             ['#/admin/messages', 'Messages', 'Letters to the fans'],
             ['#/admin/pages', 'Pages', 'Show or hide stories'],
             ['#/admin/data', 'Backup & hosting', 'Export, import, content.json'],

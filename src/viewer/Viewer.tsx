@@ -352,7 +352,9 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
           </span>
         </a>
         <button className="feed__menu-btn" onClick={() => setMenu(true)} aria-label="Open sections menu">
-          <small>{activeSection.num}</small> {activeSection.label} <Chevron dir="down" />
+          <small>{activeSection.num}</small>
+          <span>{activeSection.label}</span>
+          <Chevron dir="down" />
         </button>
       </header>
       {audience === 'admin' && (

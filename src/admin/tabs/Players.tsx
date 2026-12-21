@@ -5,10 +5,10 @@ import type { Player } from '../../types';
 import { PlayerPhoto } from '../../components/story';
 import { useEdit } from '../edit';
 import { compressImage, dataUrlBytes, formatBytes } from '../image';
-import { Card, Chip, Field, MiniPreview, PageHead, PlayerPills, StringListEditor, TextArea, TextInput, useToast } from '../ui';
+import { Card, Chip, Field, MiniPreview, PageHead, PlayerPills, TextArea, TextInput, useToast } from '../ui';
 
 const completeness = (p: Player) => {
-  const parts = [p.name, p.nickname, p.number, p.position, p.photo, p.bio, p.achievements.length ? 'x' : '', p.nominations.length ? 'x' : ''];
+  const parts = [p.name, p.nickname, p.number, p.position, p.photo, p.bio, p.nominations.length ? 'x' : ''];
   return parts.filter((x) => String(x).trim()).length / parts.length;
 };
 
@@ -74,18 +74,14 @@ function PlayerEditor({ player }: { player: Player }) {
           <TextArea value={player.bio} onChange={(v) => set({ bio: v })} rows={4} recommended={260} placeholder="Write the scouting report…" />
         </Card>
 
-        <Card title="Personal achievements" sub="One per line. Three or four fit best on the card.">
-          <StringListEditor items={player.achievements} onChange={(achievements) => set({ achievements })} placeholder="e.g. Survived three situationships in one season" addLabel="Add achievement" empty="No achievements yet." max={8} />
-        </Card>
-
         <Card
           title="Award nominations"
           sub="Record the official nominations for this player. This is the organiser's list, not a vote."
           actions={<Chip tone={player.nominations.length ? 'gold' : 'muted'}>{player.nominations.length} selected</Chip>}
         >
           {[
-            ['Main awards', main],
-            ['Special awards', special],
+            ['Main awards · crowned each season', main],
+            ['Special awards · all four seasons combined', special],
           ].map(([label, list]) => (
             <fieldset key={label as string} className="adm-noms">
               <legend>{label as string}</legend>
