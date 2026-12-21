@@ -1,0 +1,268 @@
+/* ============================================================================
+ * STORY DESIGN SYSTEM — everything inside a 1080×1920 story canvas.
+ * All sizes are in real pixels of the 1080×1920 canvas: the viewer scales the
+ * whole canvas with a CSS transform, exports render it 1:1.
+ *
+ * Safe zone (Instagram UI overlays the top and bottom of a story):
+ *   key content lives between y=250 and y=1670, x=90..990.
+ *   The brand header (y≈90–190) and footer (y≈1740–1830) are decorative.
+ *
+ * IMPORTANT for image export (html-to-image):
+ *   - do not use backdrop-filter (not captured)
+ *   - animations must be disabled when .story--still is set (see bottom)
+ * ========================================================================== */
+
+:root {
+  --ink: #07050a;
+  --night: #0f0a13;
+  --night-2: #170e1a;
+  --wine: #2c0710;
+  --carpet: #6d0b1d;
+  --crimson: #a5132d;
+  --ruby: #d3223f;
+  --rose: #eba6ad;
+  --blush: #f6d3d0;
+
+  --gold-1: #fff6d4;
+  --gold-2: #f6dc8a;
+  --gold-3: #dcb04a;
+  --gold-4: #a77d24;
+  --gold-5: #5f4412;
+  --gold: #e0b75a;
+
+  --cream: #f7eedc;
+  --cream-2: #e9dcc2;
+  --muted: rgba(247, 238, 220, 0.64);
+  --faint: rgba(247, 238, 220, 0.34);
+  --line: rgba(224, 183, 90, 0.38);
+  --line-soft: rgba(224, 183, 90, 0.18);
+
+  --f-display: 'Playfair Display', 'Times New Roman', serif;
+  --f-caps: 'Cinzel', 'Playfair Display', serif;
+  --f-cond: 'Oswald', 'Arial Narrow', sans-serif;
+  --f-body: 'Inter', system-ui, sans-serif;
+  --f-script: 'Dancing Script', cursive;
+
+  /* display title sizes by role: use these instead of per-section pixel values */
+  --t-hero: 160px;   /* section openers / covers */
+  --t-title: 120px;  /* page titles */
+  --t-sub: 56px;     /* italic pre-lines above a title */
+  --t-kicker: 23px;  /* the opener kicker (.kicker) */
+
+  --gold-grad: linear-gradient(135deg, #8a6418 0%, #e6c260 18%, #fff4c6 34%, #dcb04a 52%, #8f6a1c 70%, #f1d27a 88%, #a77d24 100%);
+  --gold-grad-v: linear-gradient(180deg, #fff4c6 0%, #f1d27a 28%, #d4a43c 58%, #8f6a1c 100%);
+  --gold-line: linear-gradient(90deg, transparent, #a77d24 15%, #fff1b8 50%, #a77d24 85%, transparent);
+}
+
+/* ---------- canvas ---------- */
+.story {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  color: var(--cream);
+  font-family: var(--f-body);
+  font-size: 30px;
+  line-height: 1.45;
+  background: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  isolation: isolate;
+  box-sizing: border-box;
+}
+.story *, .story *::before, .story *::after { box-sizing: border-box; }
+.story p, .story h1, .story h2, .story h3, .story h4, .story ul, .story ol, .story figure { margin: 0; padding: 0; }
+.story ul, .story ol { list-style: none; }
+.story img { display: block; max-width: none; }
+
+/* ---------- backgrounds (absolute layers, z-index -1) ---------- */
+.bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.bg--carpet {
+  background:
+    radial-gradient(1200px 700px at 50% 108%, rgba(211, 34, 63, 0.55), transparent 62%),
+    radial-gradient(900px 500px at 50% 100%, rgba(109, 11, 29, 0.9), transparent 70%),
+    radial-gradient(700px 900px at 50% -10%, rgba(246, 220, 138, 0.16), transparent 60%),
+    linear-gradient(180deg, #0a0710 0%, #120a12 45%, #2a0711 78%, #3d0814 100%);
+}
+.bg--spotlight {
+  background:
+    radial-gradient(520px 1300px at 50% -6%, rgba(255, 240, 190, 0.22), transparent 70%),
+    radial-gradient(900px 600px at 50% 45%, rgba(224, 183, 90, 0.10), transparent 70%),
+    radial-gradient(1000px 520px at 50% 110%, rgba(165, 19, 45, 0.45), transparent 70%),
+    linear-gradient(180deg, #08060b 0%, #0f0a13 50%, #1a0a10 100%);
+}
+.bg--velvet {
+  background:
+    radial-gradient(900px 700px at 15% 10%, rgba(165, 19, 45, 0.35), transparent 65%),
+    radial-gradient(900px 800px at 90% 85%, rgba(109, 11, 29, 0.55), transparent 65%),
+    linear-gradient(160deg, #12070c 0%, #1d0a12 50%, #0c060a 100%);
+}
+.bg--editorial {
+  background:
+    radial-gradient(1000px 700px at 80% 0%, rgba(224, 183, 90, 0.12), transparent 60%),
+    radial-gradient(900px 900px at 0% 100%, rgba(109, 11, 29, 0.45), transparent 65%),
+    linear-gradient(180deg, #100b0f 0%, #0b080c 100%);
+}
+.bg--stadium {
+  background:
+    radial-gradient(600px 300px at 12% 4%, rgba(255, 250, 225, 0.35), transparent 70%),
+    radial-gradient(600px 300px at 88% 4%, rgba(255, 250, 225, 0.35), transparent 70%),
+    radial-gradient(1200px 800px at 50% 60%, rgba(30, 90, 50, 0.35), transparent 70%),
+    linear-gradient(180deg, #07080a 0%, #0b120d 40%, #08100b 100%);
+}
+
+/* spotlight cones (decorative) */
+.beams { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.beams i {
+  position: absolute; top: -200px; width: 420px; height: 1500px;
+  background: linear-gradient(180deg, rgba(255, 244, 205, 0.20), rgba(255, 244, 205, 0) 80%);
+  filter: blur(18px);
+  transform-origin: 50% 0;
+}
+.beams i:nth-child(1) { left: -40px; transform: rotate(-24deg); }
+.beams i:nth-child(2) { left: 330px; transform: rotate(0deg); opacity: .55; }
+.beams i:nth-child(3) { right: -40px; transform: rotate(24deg); }
+
+/* fine grain on top of everything for a printed feel */
+.grain {
+  position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* gold double frame */
+.frame { position: absolute; inset: 34px; z-index: 20; pointer-events: none; border: 2px solid var(--line); border-radius: 26px; }
+.frame::after { content: ''; position: absolute; inset: 10px; border: 1px solid var(--line-soft); border-radius: 18px; }
+.frame b { position: absolute; width: 54px; height: 54px; border-color: var(--gold-2); border-style: solid; border-width: 0; }
+.frame b:nth-child(1) { top: -2px; left: -2px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 26px; }
+.frame b:nth-child(2) { top: -2px; right: -2px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 26px; }
+.frame b:nth-child(3) { bottom: -2px; left: -2px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 26px; }
+.frame b:nth-child(4) { bottom: -2px; right: -2px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 26px; }
+
+/* ---------- header / footer chrome ---------- */
+.s-head {
+  position: absolute; left: 90px; right: 90px; top: 92px; height: 70px; z-index: 21;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--f-caps); font-weight: 700; letter-spacing: .22em; font-size: 22px; color: var(--gold-2);
+}
+.s-head .brand { display: flex; align-items: center; gap: 16px; }
+.s-head .brand svg { width: 46px; height: 46px; }
+.s-head .brand span small { display: block; font-family: var(--f-cond); font-weight: 400; letter-spacing: .3em; font-size: 19px; color: rgba(247, 238, 220, .74); margin-top: 2px; }
+.s-head .sec { text-align: right; font-size: 20px; }
+.s-head .sec small { display: block; font-family: var(--f-cond); font-weight: 400; letter-spacing: .26em; font-size: 19px; color: rgba(247, 238, 220, .74); margin-top: 2px; }
+
+.s-foot {
+  position: absolute; left: 90px; right: 90px; bottom: 86px; height: 60px; z-index: 21;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  font-family: var(--f-cond); letter-spacing: .28em; text-transform: uppercase; font-size: 20px; color: rgba(247, 238, 220, .74);
+}
+.s-foot .rule { flex: 1; height: 1px; background: var(--gold-line); opacity: .7; }
+.s-foot .pg { color: var(--gold-2); }
+
+/* content safe area */
+.safe { position: absolute; left: 90px; right: 90px; top: 250px; bottom: 250px; z-index: 5; display: flex; flex-direction: column; }
+
+/* ---------- typography ---------- */
+.gold-text {
+  color: var(--gold-2);
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* The one opener kicker: Oswald 500, gold, wide tracking. Rose is reserved for
+ * deliberate secondary accents (.kicker--rose, e.g. the Special-award tag).
+ * .kicker--ruled adds gold rules either side (centred openers). */
+.kicker {
+  font-family: var(--f-cond); font-weight: 500; text-transform: uppercase; letter-spacing: .4em;
+  font-size: var(--t-kicker); color: var(--gold-2);
+}
+.kicker--rose { color: var(--rose); }
+.kicker--ruled { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.kicker--ruled::before, .kicker--ruled::after { content: ''; width: 90px; height: 2px; background: var(--gold-line); flex: none; }
+.title-hero { font-family: var(--f-display); font-weight: 900; line-height: .95; letter-spacing: -.01em; font-size: var(--t-hero); }
+.title-page { font-family: var(--f-display); font-weight: 900; line-height: .95; letter-spacing: -.01em; font-size: var(--t-title); }
+.eyebrow { font-family: var(--f-caps); font-weight: 700; letter-spacing: .28em; font-size: 22px; color: var(--rose); text-transform: uppercase; }
+.display { font-family: var(--f-display); font-weight: 900; line-height: .95; letter-spacing: -.01em; }
+.display-i { font-family: var(--f-display); font-style: italic; font-weight: 400; }
+.caps { font-family: var(--f-caps); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.cond { font-family: var(--f-cond); text-transform: uppercase; letter-spacing: .08em; }
+.script { font-family: var(--f-script); font-weight: 700; }
+.body { font-family: var(--f-body); font-size: 30px; line-height: 1.5; color: var(--cream-2); }
+.muted { color: var(--muted); }
+
+/* placeholder value (data not entered yet) */
+.ph { color: var(--faint); font-style: italic; }
+.ph-box {
+  border: 2px dashed rgba(224, 183, 90, .35); border-radius: 18px; color: var(--faint);
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-family: var(--f-cond); letter-spacing: .25em; text-transform: uppercase; font-size: 20px;
+}
+
+/* ---------- ornaments ---------- */
+.gold-rule { height: 2px; background: var(--gold-line); border: 0; }
+.diamond-rule { display: flex; align-items: center; gap: 18px; }
+.diamond-rule::before, .diamond-rule::after { content: ''; flex: 1; height: 2px; background: var(--gold-line); }
+.diamond-rule i { width: 14px; height: 14px; transform: rotate(45deg); background: var(--gold-grad); box-shadow: 0 0 18px rgba(246, 220, 138, .6); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 12px; padding: 10px 26px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: rgba(15, 10, 19, .55);
+  font-family: var(--f-cond); letter-spacing: .22em; text-transform: uppercase; font-size: 20px; color: var(--gold-1);
+}
+
+.card {
+  position: relative; border-radius: 28px; border: 1.5px solid var(--line);
+  background: linear-gradient(180deg, rgba(36, 20, 30, .78), rgba(14, 9, 15, .86));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 244, 205, .12);
+}
+.card--gold {
+  border: 0;
+  background:
+    linear-gradient(180deg, rgba(30, 18, 24, .96), rgba(12, 8, 13, .98)) padding-box,
+    var(--gold-grad) border-box;
+  border: 3px solid transparent;
+}
+
+/* player photo / silhouette */
+.photo { position: relative; overflow: hidden; background: radial-gradient(circle at 50% 35%, #3b2430, #140b12 70%); }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo .sil { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
+.photo .sil svg { width: 82%; height: auto; opacity: .9; }
+/* empty states (see PlayerPhoto): a known player = centred monogram only,
+ * nobody yet = silhouette only. Never both. */
+.photo--monogram { background: radial-gradient(circle at 50% 45%, #3b2430, #140b12 72%); }
+.photo--monogram::after {
+  content: ''; position: absolute; inset: 6%; border-radius: inherit; pointer-events: none;
+  border: 1px solid rgba(224, 183, 90, .16);
+}
+.photo .initials {
+  position: absolute; left: 0; right: 0; top: 50%; text-align: center; transform: translateY(-50%);
+  line-height: 1; padding-right: .06em; /* italic overhang */
+  font-family: var(--f-display); font-weight: 900; font-style: italic; color: rgba(246, 220, 138, .6);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .45);
+}
+
+/* sparkles */
+.sparkle { position: absolute; width: 24px; height: 24px; pointer-events: none; }
+.sparkle::before, .sparkle::after { content: ''; position: absolute; left: 50%; top: 50%; background: var(--gold-1); border-radius: 2px; transform: translate(-50%, -50%); box-shadow: 0 0 12px var(--gold-2); }
+.sparkle::before { width: 3px; height: 100%; }
+.sparkle::after { width: 100%; height: 3px; }
+
+/* ---------- animation helpers ----------
+ * Use class "anim-in" with style={{'--d': '200ms'}} for staggered entrances.
+ * .story--still disables every animation (image export, thumbnails). */
+@keyframes s-rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes s-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes s-zoom { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+@keyframes s-shine { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes s-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes s-twinkle { 0%, 100% { opacity: .2; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+@keyframes s-sweep { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(220%) skewX(-18deg); } }
+
+.anim-in { animation: s-rise 900ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0ms); }
+.anim-fade { animation: s-fade 1100ms ease both; animation-delay: var(--d, 0ms); }
+.anim-zoom { animation: s-zoom 1000ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0ms); }
+.anim-float { animation: s-float 6s ease-in-out infinite; }
+.anim-twinkle { animation: s-twinkle 2.6s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+
+.story--still, .story--still * { animation: none !important; transition: none !important; }
