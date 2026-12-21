@@ -100,4 +100,8 @@ This renders every page at its real size. Sources: `public` (published content),
 
 The build is a static site (`dist/`) and works on any static host: GitHub Pages, Netlify, Vercel, Cloudflare Pages, or any web server. All links are hash routes, so no server configuration is needed.
 
-A GitHub Pages workflow is included in `.github/workflows/deploy.yml`. To use it, go to **Settings → Pages → Source: GitHub Actions**. Every push to `main` then builds and publishes the site.
+**Live site: https://ballon-dlove-2026.pages.dev** (Cloudflare Pages, project `ballon-dlove-2026`).
+
+To redeploy after a change, run `npm run deploy`. It builds the site, packs `dist/` into a single `_worker.js` (`scripts/cf-worker-gen.mjs`) and sends it to Cloudflare Pages in one API call (`scripts/deploy-cloudflare.sh`). It needs a Cloudflare API token with **Account → Cloudflare Pages → Edit**, set in `CLOUDFLARE_API_TOKEN`. In a Claude Code cloud session, the token can instead be saved as a network secret for `api.cloudflare.com`.
+
+A GitHub Pages workflow is also included in `.github/workflows/deploy.yml`. To use it, go to **Settings → Pages → Source: GitHub Actions**. Every push to `main` then builds and publishes the site.
