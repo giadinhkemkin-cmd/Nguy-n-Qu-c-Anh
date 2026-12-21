@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { StoreProvider } from './store/store';
+import { DialogHost } from './components/Dialogs';
 import { ExporterProvider } from './viewer/Exporter';
 import { useRoute } from './viewer/route';
 import { Viewer } from './viewer/Viewer';
@@ -58,6 +59,7 @@ export default function App() {
       <StoreProvider>
         <ExporterProvider>
           <Routes />
+        <DialogHost />
         </ExporterProvider>
       </StoreProvider>
     </AppErrorBoundary>

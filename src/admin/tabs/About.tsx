@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../components/Dialogs';
 import { useState } from 'react';
 import { useStore } from '../../store/store';
 import type { GlossaryEntry } from '../../types';
@@ -78,9 +79,9 @@ export function AboutTab() {
                     index={i}
                     count={g.length}
                     onMove={(dir) => setGlossary(move(g, i, dir))}
-                    onRemove={() => {
+                    onRemove={async () => {
                       if (!e.term && !e.meaning) return setGlossary(g.filter((_, j) => j !== i));
-                      if (confirm(`Remove “${e.term || 'this term'}” from the glossary?`)) setGlossary(g.filter((_, j) => j !== i));
+                      if (await confirmDialog(`Remove “${e.term || 'this term'}” from the glossary?`, { okLabel: 'Remove', danger: true })) setGlossary(g.filter((_, j) => j !== i));
                     }}
                   />
                 </div>

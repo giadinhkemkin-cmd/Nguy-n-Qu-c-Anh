@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../components/Dialogs';
 import { useRef, useState } from 'react';
 import { useStore } from '../../store/store';
 import { defaultContent } from '../../data/defaults';
@@ -21,20 +22,17 @@ export function DataTab() {
   const sealed = draft.awards.filter((a) => !a.revealed && awardHasResults(a)).length;
   const backupSize = new Blob([JSON.stringify(draft)]).size;
 
-  const exportBackup = () => {
-    downloadText(JSON.stringify(draft, null, 2), `ballon-dlove-backup-${stamp()}.json`);
-    toast('Backup downloaded');
+  const exportBackup = async () => {
+    if (await downloadText(JSON.stringify(draft, null, 2), `ballon-dlove-backup-${stamp()}.json`)) toast('Backup downloaded');
   };
 
-  const exportHosting = () => {
-    downloadText(JSON.stringify(toPublished(draft), null, 2), 'content.json');
-    toast('content.json downloaded');
+  const exportHosting = async () => {
+    if (await downloadText(JSON.stringify(toPublished(draft), null, 2), 'content.json')) toast('content.json downloaded');
   };
 
   // What the public view on this device shows now (already stripped of sealed results when it was published).
-  const exportPublished = () => {
-    downloadText(JSON.stringify(published, null, 2), 'content.json');
-    toast('content.json downloaded (published copy)');
+  const exportPublished = async () => {
+    if (await downloadText(JSON.stringify(published, null, 2), 'content.json')) toast('content.json downloaded (published copy)');
   };
 
   const onImport = async (file: File | undefined) => {
@@ -56,7 +54,7 @@ export function DataTab() {
       // Coerce every field to the expected type so a hand-edited file cannot crash the dashboard.
       const next = sanitizeContent(parsed);
       const when = fmtDateTime(typeof o.updatedAt === 'string' ? o.updatedAt : '');
-      if (!confirm(`Replace the current draft with “${file.name}”${when ? ` (last edited ${when})` : ''}?\n\nYour current draft will be overwritten. The public view does not change until you publish.`)) return;
+      if (!(await confirmDialog(`Replace the current draft with “${file.name}”${when ? ` (last edited ${when})` : ''}?\n\nYour current draft will be overwritten. The public view does not change until you publish.`, { okLabel: 'Replace draft', danger: true }))) return;
       replaceDraft(next);
       toast('Backup imported into the draft');
     } catch (e) {
@@ -67,9 +65,9 @@ export function DataTab() {
     }
   };
 
-  const reset = () => {
-    if (!confirm('Reset EVERYTHING to the defaults?\n\nAll players, photos, stats, results and messages in the draft will be erased.')) return;
-    if (!confirm('Are you absolutely sure? This cannot be undone. Export a backup first if you might need it.')) return;
+  const reset = async () => {
+    if (!(await confirmDialog('Reset EVERYTHING to the defaults?\n\nAll players, photos, stats, results and messages in the draft will be erased.', { okLabel: 'Continue', danger: true }))) return;
+    if (!(await confirmDialog('Are you absolutely sure? This cannot be undone. Export a backup first if you might need it.', { okLabel: 'Erase everything', danger: true }))) return;
     replaceDraft(defaultContent());
     toast('Draft reset to defaults', 'info');
   };

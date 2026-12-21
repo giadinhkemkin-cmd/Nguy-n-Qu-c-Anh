@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../components/Dialogs';
 import { useState } from 'react';
 import { useStore } from '../../store/store';
 import type { Award, Placement } from '../../types';
@@ -29,11 +30,11 @@ export function AwardsTab() {
   const revealed = draft.awards.filter((a) => a.revealed).length;
   const sealed = draft.awards.filter((a) => status(a) === 'sealed').length;
 
-  const setAll = (rev: boolean) => {
+  const setAll = async (rev: boolean) => {
     const msg = rev
       ? `Reveal all ${draft.awards.length} awards?\n\nOnce you publish, every entered result becomes public.`
       : `Seal all ${draft.awards.length} awards?\n\nAfter the next publish, no results will be shown publicly.`;
-    if (!confirm(msg)) return;
+    if (!(await confirmDialog(msg, { okLabel: rev ? 'Reveal all' : 'Seal all' }))) return;
     edit.raw((d) => ({ ...d, awards: d.awards.map((a) => ({ ...a, revealed: rev })) }));
     toast(rev ? 'All awards revealed in the draft' : 'All awards sealed in the draft');
   };

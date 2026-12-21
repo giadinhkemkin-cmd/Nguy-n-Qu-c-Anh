@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../store/store';
 import { ScaledStory } from './ScaledStory';
 import { useStories, type Audience } from './useStories';
-import { useExporter } from './Exporter';
+import { useCanSave, useExporter } from './Exporter';
 import { go } from './route';
 import { Chevron, DownloadIcon } from '../components/icons';
 import { buildStories } from '../stories/registry';
@@ -80,11 +80,12 @@ export function Presentation({ audience, storyId }: { audience: Audience; storyI
   }, [exitTo]);
 
   /** Save exactly what is on screen (the current reveal step in ceremony mode). */
+  const canSave = useCanSave();
   const download = useCallback(() => {
-    if (!story || ex.busy) return;
+    if (!story || ex.busy || canSave === 'no') return;
     const item = exportItem(story);
     ex.downloadOne({ ...item, ctx: { ...item.ctx, revealStep: steps ? step : undefined, ceremony } }, 'png');
-  }, [story, ex, exportItem, steps, step, ceremony]);
+  }, [story, ex, exportItem, steps, step, ceremony, canSave]);
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -142,9 +143,11 @@ export function Presentation({ audience, storyId }: { audience: Audience; storyI
             )}
           </span>
           <span className="present__keys">← → navigate · Space next · D download · H hide · Esc exit</span>
-          <button onClick={download} className="present__btn" disabled={ex.busy} title="Download as Image (PNG, 1080 × 1920)" aria-label="Download as Image">
-            <DownloadIcon /> <span className="present__dl-label">Download as Image</span>
-          </button>
+          {canSave !== 'no' && (
+            <button onClick={download} className="present__btn" disabled={ex.busy} title="Download as Image (PNG, 1080 × 1920)" aria-label="Download as Image">
+              <DownloadIcon /> <span className="present__dl-label">Download as Image</span>
+            </button>
+          )}
           <button onClick={prev} className="present__btn" aria-label="Previous"><Chevron dir="left" /></button>
           <button onClick={next} className="present__btn" aria-label="Next"><Chevron dir="right" /></button>
         </div>

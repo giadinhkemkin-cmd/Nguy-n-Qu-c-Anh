@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../components/Dialogs';
 import { useState } from 'react';
 import { useStore } from '../../store/store';
 import type { Content, SeasonId, StatAggregate, StatDef } from '../../types';
@@ -235,11 +236,11 @@ function StatDefsEditor() {
     toast(`Added “${label}”`);
   };
 
-  const remove = (d: StatDef) => {
+  const remove = async (d: StatDef) => {
     let n = 0;
     for (const p of draft.players) for (const s of draft.seasons) if (statValue(draft, p.id, s.id, d.id) !== null) n++;
     const msg = `Delete the stat “${d.label || 'Untitled'}”?${n ? ` This also deletes the ${n} value${n > 1 ? 's' : ''} entered for it.` : ''}`;
-    if (!confirm(msg)) return;
+    if (!(await confirmDialog(msg, { okLabel: 'Delete stat', danger: true }))) return;
     edit.raw((c) => deleteStat(c, d.id));
     toast(`Deleted “${d.label || 'Untitled'}”`);
   };

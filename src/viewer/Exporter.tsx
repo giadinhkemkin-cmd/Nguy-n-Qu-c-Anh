@@ -2,6 +2,21 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import JSZip from 'jszip';
 import type { StoryCtx, StoryDef } from '../stories/types';
 import { captureStory, extFor, saveBlob, shareFile, shareOrSave, shareableFile, type ImageFormat } from '../lib/export';
+import { SaveError, onSaveAvailability, saveAvailability, type SaveAvailability } from '../lib/platform';
+import { alertDialog } from '../components/Dialogs';
+
+/** Explain a failed save; a SaveError carries a message meant for the viewer. */
+const reportError = (e: unknown, fallback: string) => {
+  console.error(e);
+  void alertDialog(e instanceof SaveError ? e.message : fallback);
+};
+
+/** Whether this view can save files: 'yes', 'no' (hide download buttons) or 'checking'. */
+export function useCanSave(): SaveAvailability {
+  const [a, setA] = useState(saveAvailability);
+  useEffect(() => onSaveAvailability(setA), []);
+  return a;
+}
 
 /* ============================================================================
  * <ExporterProvider> renders stories off-screen at 1:1 size with animations
@@ -73,8 +88,7 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
         const filename = `${item.name}.${extFor(format)}`;
         if ((await shareOrSave(blob, filename)) === 'needs-tap') setReady({ blob, filename });
       } catch (e) {
-        console.error(e);
-        alert('Sorry, the image could not be created. Please try again.');
+        reportError(e, 'Sorry, the image could not be created. Please try again.');
       } finally {
         setJob(null);
         setBusy(false);
@@ -98,10 +112,10 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
         }
         setProgress({ done: items.length, total: items.length, label: 'Compressing…' });
         const out = await zip.generateAsync({ type: 'blob', streamFiles: true });
-        saveBlob(out, `${zipName}.zip`);
+        setProgress(null);
+        await saveBlob(out, `${zipName}.zip`);
       } catch (e) {
-        console.error(e);
-        alert('Sorry, the ZIP could not be created. Please try again.');
+        reportError(e, 'Sorry, the ZIP could not be created. Please try again.');
       } finally {
         setJob(null);
         setBusy(false);
@@ -121,8 +135,9 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
     } catch {
       /* fall through to a plain download */
     }
-    saveBlob(ready.blob, ready.filename);
+    const r = ready;
     setReady(null);
+    await saveBlob(r.blob, r.filename).catch((e) => reportError(e, 'The image could not be saved.'));
   };
 
   return (
@@ -161,8 +176,9 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
             <button
               className="btn btn--ghost btn--sm"
               onClick={() => {
-                saveBlob(ready.blob, ready.filename);
+                const r = ready;
                 setReady(null);
+                saveBlob(r.blob, r.filename).catch((e) => reportError(e, 'The image could not be saved.'));
               }}
             >
               Download file

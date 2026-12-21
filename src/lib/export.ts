@@ -1,4 +1,5 @@
 import { toBlob, toJpeg, getFontEmbedCSS } from 'html-to-image';
+import { framed, saveFile } from './platform';
 
 /* Image export helpers. A story node is captured 1:1 at 1080×1920. */
 
@@ -81,21 +82,17 @@ export async function captureStory(node: HTMLElement, format: ImageFormat): Prom
   return run();
 }
 
-export function saveBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+/** Save a file: platform downloads in a sandboxed frame, <a download> elsewhere.
+ *  Throws SaveError when this view cannot save files. */
+export function saveBlob(blob: Blob, filename: string): Promise<'saved' | 'declined'> {
+  return saveFile(blob, filename);
 }
 
 type ShareNav = Navigator & { canShare?: (d: ShareData) => boolean; userActivation?: { isActive: boolean } };
 
 /** A file the phone's share sheet can take (that is how "Save Image" to Photos works), or null. */
 export function shareableFile(blob: Blob, filename: string): File | null {
+  if (framed()) return null; // sandboxed frames refuse the Web Share sheet
   const nav = navigator as ShareNav;
   const coarse = window.matchMedia?.('(pointer: coarse)').matches;
   const file = new File([blob], filename, { type: blob.type });
@@ -133,7 +130,7 @@ export async function shareOrSave(blob: Blob, filename: string): Promise<'done' 
       /* share failed for another reason: fall back to a normal download */
     }
   }
-  saveBlob(blob, filename);
+  await saveBlob(blob, filename);
   return 'done';
 }
 

@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SECTIONS, type StoryDef } from '../stories/types';
 import type { SectionId } from '../types';
 import { ScaledStory } from './ScaledStory';
-import { useExporter } from './Exporter';
+import { useCanSave, useExporter } from './Exporter';
 import { useStories, type Audience } from './useStories';
-import { go, replace } from './route';
+import { currentHash, go, onRouteChange, replace } from './route';
 import { BrandMark } from '../components/story';
 import { useStore } from '../store/store';
 import type { ImageFormat } from '../lib/export';
@@ -167,9 +167,13 @@ function TopBar({ audience, current, stories, base, onPresent, data, story }: { 
   );
 }
 
+const NoSaveNote = () => <p className="dl__hint dl__hint--off">Image downloads aren't available in this view. Open the site directly to save images.</p>;
+
 function DownloadButtons({ story, data }: { story: StoryDef; data: Data }) {
   const ex = useExporter();
+  const canSave = useCanSave();
   const dl = (f: ImageFormat) => ex.downloadOne(data.exportItem(story), f);
+  if (canSave === 'no') return <NoSaveNote />;
   return (
     <div className="dl">
       <button className="btn btn--gold btn--block" disabled={ex.busy} onClick={() => dl('png')}>
@@ -185,6 +189,12 @@ function DownloadButtons({ story, data }: { story: StoryDef; data: Data }) {
 }
 
 function ZipMenu({ data, story }: { data: Data; story: StoryDef }) {
+  const canSave = useCanSave();
+  if (canSave === 'no') return null;
+  return <ZipMenuInner data={data} story={story} />;
+}
+
+function ZipMenuInner({ data, story }: { data: Data; story: StoryDef }) {
   const ex = useExporter();
   const [open, setOpen] = useState(false);
   const [fmt, setFmt] = useState<ImageFormat>('png');
@@ -285,6 +295,7 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
   const [width, setWidth] = useState(() => Math.min(window.innerWidth, 560));
   const [fmt, setFmt] = useFeedFormat();
   const ex = useExporter();
+  const canSave = useCanSave();
   const feed = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -302,14 +313,14 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
   // hashchange), so the route's storyId can be stale: listen to hashchange
   // itself, and links also scroll on click (same hash = no hashchange).
   useEffect(() => scrollToStory(storyId), []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const on = () => {
-      const m = /^#\/(?:view|preview)\/([^/]+)/.exec(location.hash);
-      if (m) scrollToStory(decodeURIComponentSafe(m[1]));
-    };
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
-  }, [scrollToStory]);
+  useEffect(
+    () =>
+      onRouteChange(() => {
+        const m = /^#\/(?:view|preview)\/([^/]+)/.exec(currentHash());
+        if (m) scrollToStory(decodeURIComponentSafe(m[1]));
+      }),
+    [scrollToStory],
+  );
 
   // Track which story is on screen
   useEffect(() => {
@@ -365,10 +376,14 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
                 <ScaledStory story={s} ctx={ctxFor(s)} fit={width} lazy />
                 <div className="feed__actions">
                   <span className="feed__title">{s.title}</span>
-                  <FormatToggle fmt={fmt} setFmt={setFmt} />
-                  <button className="btn btn--gold btn--sm" disabled={ex.busy} onClick={() => ex.downloadOne(data.exportItem(s), fmt)}>
-                    <DownloadIcon /> Download as Image
-                  </button>
+                  {canSave !== 'no' && (
+                    <>
+                      <FormatToggle fmt={fmt} setFmt={setFmt} />
+                      <button className="btn btn--gold btn--sm" disabled={ex.busy} onClick={() => ex.downloadOne(data.exportItem(s), fmt)}>
+                        <DownloadIcon /> Download as Image
+                      </button>
+                    </>
+                  )}
                 </div>
               </article>
             </React.Fragment>
@@ -377,10 +392,16 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
         <footer className="feed__end">
           <BrandMark size={40} />
           <p>The Golden Heart, The Broken Contracts, The Untold Stories</p>
-          <FormatToggle fmt={fmt} setFmt={setFmt} className="fmt-toggle--lg" />
-          <button className="btn btn--ghost" disabled={ex.busy} onClick={() => ex.downloadZip(stories.map(data.exportItem), fmt, 'ballon-dlove-2026-all-pages')}>
-            <DownloadIcon /> Download all {stories.length} pages ({fmt === 'png' ? 'PNG' : 'JPG'} · ZIP)
-          </button>
+          {canSave === 'no' ? (
+            <NoSaveNote />
+          ) : (
+            <>
+              <FormatToggle fmt={fmt} setFmt={setFmt} className="fmt-toggle--lg" />
+              <button className="btn btn--ghost" disabled={ex.busy} onClick={() => ex.downloadZip(stories.map(data.exportItem), fmt, 'ballon-dlove-2026-all-pages')}>
+                <DownloadIcon /> Download all {stories.length} pages ({fmt === 'png' ? 'PNG' : 'JPG'} · ZIP)
+              </button>
+            </>
+          )}
           {audience === 'public' && <a href="#/admin" className="feed__admin">Admin</a>}
         </footer>
       </div>

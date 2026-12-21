@@ -1,3 +1,5 @@
+import { saveFile } from '../lib/platform';
+import { alertDialog } from '../components/Dialogs';
 import React, { createContext, useCallback, useContext, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useStore } from '../store/store';
 import { buildStories } from '../stories/registry';
@@ -443,15 +445,13 @@ export const relTime = (iso: string) => {
   return `${Math.round(s / 86400)} days ago`;
 };
 
-/** Trigger a download of text content. */
-export function downloadText(text: string, filename: string, type = 'application/json') {
-  const blob = new Blob([text], { type });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+/** Save text content as a file (platform downloads inside a sandboxed frame).
+ *  Shows a dialog when this view cannot save files. */
+export async function downloadText(text: string, filename: string, type = 'application/json'): Promise<boolean> {
+  try {
+    return (await saveFile(new Blob([text], { type }), filename)) === 'saved';
+  } catch (e) {
+    await alertDialog((e as Error).message || 'The file could not be saved.');
+    return false;
+  }
 }

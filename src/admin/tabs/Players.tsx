@@ -1,3 +1,4 @@
+import { confirmDialog } from '../../components/Dialogs';
 import { useRef, useState, type DragEvent, type PointerEvent as RPointerEvent } from 'react';
 import { useStore } from '../../store/store';
 import type { Player } from '../../types';
@@ -194,7 +195,7 @@ function PhotoEditor({ player }: { player: Player }) {
           <button
             type="button"
             className="btn btn--sm adm-btn-danger"
-            onClick={() => confirm(`Remove ${player.name || 'this player'}'s photo?`) && set({ photo: '', photoX: 50, photoY: 30, photoZoom: 1 })}
+            onClick={async () => (await confirmDialog(`Remove ${player.name || 'this player'}'s photo?`, { okLabel: 'Remove photo', danger: true })) && set({ photo: '', photoX: 50, photoY: 30, photoZoom: 1 })}
           >
             Remove
           </button>
