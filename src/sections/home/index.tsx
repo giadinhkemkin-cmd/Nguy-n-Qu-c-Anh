@@ -27,9 +27,9 @@ export function homeStories(_content: Content): StoryDef[] {
   ];
 }
 
-/** "BALLON D'LOVE 2026" → { lead: "BALLON", hero: "D'LOVE", year: "2026" } */
+/** "BALLON D'OR 2026" → { lead: "BALLON", hero: "D'OR", year: "2026" } */
 function splitTitle(raw: string) {
-  const t = (raw || '').trim() || "BALLON D'LOVE 2026";
+  const t = (raw || '').trim() || "BALLON D'OR 2026";
   const m = /^(.*?)[\s·—-]+((?:19|20)\d{2})$/.exec(t);
   const main = (m ? m[1] : t).trim();
   const year = m ? m[2] : '';
@@ -164,7 +164,7 @@ function HomeStory({ ctx }: { ctx: StoryCtx }) {
       {/* ---------- the trophy ---------- */}
       {/* static on purpose: the plinth must stay planted on the carpet */}
       <div className="hm-trophy anim-zoom" style={d(300)}>
-        <TrophyMemo width={540} engraving={(lead ? `${lead} ${hero}` : hero).toUpperCase()} subEngraving={`THE GOLDEN HEART${year ? ` · ${year}` : ''}`} />
+        <TrophyMemo width={540} engraving={(lead ? `${lead} ${hero}` : hero).toUpperCase()} subEngraving={`AWARDS CEREMONY${year ? ` · ${year}` : ''}`} />
       </div>
 
       {/* ---------- welcome + ticket: one column, top fixed under the plinth ---------- */}

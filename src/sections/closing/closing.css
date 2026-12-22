@@ -1,0 +1,188 @@
+/* ============================================================================
+ * PAGE 8 — FULL TIME (prefix: cl-)
+ * ========================================================================== */
+
+.cl-story .safe { align-items: center; }
+.cl-glow {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(560px 360px at 50% 380px, rgba(246, 220, 138, .15), transparent 70%),
+    radial-gradient(760px 520px at 50% 1250px, rgba(246, 220, 138, .07), transparent 70%);
+}
+
+.cl-dot {
+  display: inline-block; flex: none; width: 8px; height: 8px; transform: rotate(45deg);
+  background: var(--gold-grad); box-shadow: 0 0 10px rgba(246, 220, 138, .6);
+}
+.cl-wax {
+  display: inline-block; flex: none; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ec5b63, #c81d3a 45%, #5a0717 100%);
+  box-shadow: 0 0 0 2px rgba(90, 7, 23, .6), 0 4px 10px rgba(0, 0, 0, .4);
+}
+.cl-star {
+  display: inline-block; flex: none; background: var(--gold-grad);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.cl-sealed-label { font-family: var(--f-cond); font-weight: 500; text-transform: uppercase; letter-spacing: .2em; color: var(--rose); }
+
+/* ---------- page head (both honours pages) ---------- */
+.cl-head { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; flex: none; }
+.cl-story .cl-head__title {
+  margin-top: 8px; font-size: 104px; line-height: 1.02; padding: .04em 8px .16em; margin-bottom: -.12em;
+  filter: drop-shadow(0 6px 22px rgba(0, 0, 0, .55));
+}
+.cl-story .cl-head__lede { margin-top: 4px; font-family: var(--f-display); font-style: italic; font-size: 28px; line-height: 1.35; color: var(--muted); }
+
+/* ---------- footer note ---------- */
+.cl-foot { width: 100%; margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; }
+.cl-foot .diamond-rule { width: 70%; }
+.cl-story .cl-foot p { font-family: var(--f-cond); font-size: 21px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); text-align: center; line-height: 1.3; }
+
+/* ============================================================================
+ * ROLL OF HONOUR — season by season, the four main awards in each
+ * ========================================================================== */
+.cl-roll__list { width: 100%; margin-top: 22px; display: flex; flex-direction: column; gap: 16px; }
+.cl-season { width: 100%; }
+.cl-season__head { display: flex; align-items: center; gap: 14px; height: 58px; white-space: nowrap; }
+.cl-season__num {
+  flex: none; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: var(--f-display); font-weight: 900; font-style: italic; font-size: 27px; line-height: 1; color: #1d1206; padding-right: 2px;
+  background: linear-gradient(135deg, #a77d24, #fff1b8 48%, #d9ad48);
+  box-shadow: 0 0 0 2px rgba(246, 220, 138, .25), 0 6px 14px rgba(0, 0, 0, .5);
+}
+.cl-story .cl-season__head h2 { flex: none; font-family: var(--f-display); font-weight: 700; line-height: 1.05; color: var(--cream); max-width: 520px; overflow: hidden; text-overflow: ellipsis; }
+.cl-season__years { flex: none; font-family: var(--f-cond); font-size: 21px; letter-spacing: .16em; color: var(--gold-2); padding-top: 4px; }
+.cl-season__rule { flex: 1; min-width: 40px; height: 2px; align-self: center; background: linear-gradient(90deg, #a77d24, #fff1b8 30%, transparent); opacity: .6; }
+
+.cl-season__awards { margin-top: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cl-cell {
+  position: relative; height: 200px; padding: 8px 10px 10px; border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center;
+  border: 1px solid var(--line-soft);
+  background:
+    radial-gradient(150px 110px at 50% 46%, rgba(246, 220, 138, .10), transparent 70%),
+    linear-gradient(180deg, rgba(40, 18, 28, .78), rgba(14, 9, 15, .86));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 244, 205, .1);
+}
+.cl-cell--winner { border-color: var(--line); background: radial-gradient(150px 110px at 50% 46%, rgba(246, 220, 138, .18), transparent 70%), linear-gradient(180deg, rgba(64, 40, 22, .7), rgba(18, 11, 12, .88)); }
+.cl-cell--sealed { border-color: rgba(211, 34, 63, .32); background: radial-gradient(150px 110px at 50% 46%, rgba(211, 34, 63, .16), transparent 70%), linear-gradient(180deg, rgba(44, 10, 20, .78), rgba(14, 8, 12, .88)); }
+.cl-cell__award { width: 100%; height: 38px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 2px; }
+.cl-cell__award svg { flex: none; margin-top: -4px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)); }
+.cl-cell__award b {
+  min-width: 0; font-family: var(--f-cond); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-2); line-height: 1.12;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.cl-cell__por { margin-top: 8px; width: 92px; height: 92px; flex: none; position: relative; }
+.cl-cell__img { width: 100%; height: 100%; border-radius: 50%; }
+.cl-cell--winner .cl-cell__img { box-shadow: 0 0 0 3px #d9ad48, 0 0 0 6px rgba(246, 220, 138, .18), 0 10px 24px rgba(0, 0, 0, .5); }
+.cl-cell__empty {
+  width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 2px dashed rgba(224, 183, 90, .32); background: radial-gradient(circle at 50% 40%, rgba(246, 220, 138, .07), transparent 70%);
+}
+.cl-cell__empty .cl-star { opacity: .45; }
+.cl-cell__sealed {
+  width: 100%; height: 100%; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #3a1420, #140810 72%); box-shadow: 0 0 0 1.5px rgba(211, 34, 63, .45);
+}
+.cl-cell__sealed > span { font-family: var(--f-display); font-weight: 900; font-style: italic; font-size: 52px; line-height: 1; color: rgba(246, 220, 138, .35); }
+.cl-cell__sealed .cl-wax { position: absolute; right: -4px; bottom: 0; }
+.cl-cell__name {
+  flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; text-align: center;
+  font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 22px; line-height: 1.1; overflow-wrap: anywhere; text-wrap: balance;
+}
+.cl-cell__name .gold-text { padding: .06em .08em .12em; }
+.cl-cell__name .cl-sealed-label { font-style: normal; font-size: 18px; }
+.cl-cell__name .ph { font-size: 20px; font-weight: 400; }
+
+/* ============================================================================
+ * SPECIAL HONOURS — one winner per award, four seasons combined
+ * ========================================================================== */
+.cl-spec__grid { width: 100%; margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
+.cl-spec__cell {
+  display: flex; align-items: center; gap: 12px; height: 118px; padding: 0 16px 0 10px; border-radius: 18px;
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, rgba(36, 18, 26, .74), rgba(14, 9, 15, .84));
+}
+.cl-spec__cell--winner { border-color: var(--line); background: linear-gradient(180deg, rgba(70, 48, 20, .55), rgba(20, 12, 12, .86)); }
+.cl-spec__cell--sealed { border-color: rgba(211, 34, 63, .26); }
+.cl-spec__trophy { flex: none; width: 56px; display: flex; justify-content: center; }
+.cl-spec__trophy svg { margin-top: -4px; filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .5)); }
+.cl-spec__text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.cl-spec__name { font-family: var(--f-display); font-weight: 700; line-height: 1.1; color: var(--cream); }
+.cl-spec__name span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-spec__win { display: flex; align-items: center; gap: 9px; min-width: 0; line-height: 1.2; white-space: nowrap; }
+.cl-spec__win > span { overflow: hidden; text-overflow: ellipsis; }
+.cl-spec__who { font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 26px; color: var(--gold-2); }
+.cl-spec__win .cl-sealed-label { font-size: 19px; }
+.cl-spec__win .ph { font-size: 21px; }
+.cl-spec__note {
+  justify-content: center; gap: 14px; border-style: dashed; border-color: rgba(224, 183, 90, .3); background: transparent;
+  font-family: var(--f-display); font-style: italic; font-size: 23px; line-height: 1.2; color: var(--muted); text-align: center;
+}
+
+/* ============================================================================
+ * FINALE — the final whistle
+ * ========================================================================== */
+.cl-glow--fin {
+  background:
+    radial-gradient(620px 520px at 50% 760px, rgba(246, 220, 138, .2), transparent 70%),
+    radial-gradient(900px 600px at 50% 1500px, rgba(211, 34, 63, .22), transparent 70%);
+}
+.cl-confetti { position: absolute; inset: 0; z-index: -1; pointer-events: none; display: block; }
+
+.cl-fin .safe { text-align: center; }
+.cl-fin__whistle { display: flex; align-items: center; justify-content: center; gap: 18px; flex: none; }
+.cl-fin__whistle > i { width: 80px; height: 2px; background: var(--gold-line); }
+.cl-fin__whistle span { font-family: var(--f-cond); font-weight: 500; font-size: var(--t-kicker); letter-spacing: .4em; text-transform: uppercase; color: var(--gold-2); margin-right: -.4em; }
+.cl-whistle { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
+
+.cl-story .cl-fin__headline {
+  flex: none; margin-top: 6px; white-space: nowrap; line-height: 1; letter-spacing: -.012em; padding: .04em .08em .14em; margin-bottom: -.1em;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .55)) drop-shadow(0 0 40px rgba(240, 200, 96, .22));
+}
+.cl-fin__score {
+  flex: none; margin-top: 8px; display: inline-flex; align-items: center; gap: 16px; padding: 8px 26px 8px 8px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: rgba(15, 10, 19, .6);
+  font-family: var(--f-cond); font-size: 21px; letter-spacing: .22em; text-transform: uppercase; color: var(--cream); white-space: nowrap;
+}
+.cl-fin__score b {
+  font-family: var(--f-cond); font-weight: 600; font-size: 22px; letter-spacing: .08em; color: #1d1206; padding: 4px 14px; border-radius: 999px;
+  background: linear-gradient(135deg, #d9ad48, #fff1b8 50%, #d9ad48);
+}
+
+.cl-fin__trophy { position: relative; flex: 1 1 0; min-height: 260px; display: flex; align-items: center; justify-content: center; }
+.cl-fin__trophy svg { position: relative; display: block; max-height: 100%; width: auto; }
+.cl-fin__rays {
+  position: absolute; left: 50%; top: 46%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 236, 170, .16) 0deg 2.5deg, transparent 2.5deg 12deg);
+  -webkit-mask-image: radial-gradient(circle, #000 16%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 16%, transparent 66%);
+}
+
+.cl-fin__msg { flex: none; width: 100%; max-width: 880px; }
+.cl-story .cl-fin__msg p {
+  font-family: var(--f-display); font-style: italic; line-height: 1.45; color: var(--cream); text-wrap: pretty; white-space: pre-line;
+  /* a very long message is shortened rather than pushing the sign-off out of the safe zone */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden;
+}
+
+.cl-fin__call { flex: none; width: 100%; margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cl-fin__call-k { display: flex; align-items: center; gap: 16px; }
+.cl-fin__call-k i { width: 60px; height: 1.5px; background: var(--gold-line); }
+.cl-fin__call-k span { font-family: var(--f-cond); font-size: 19px; letter-spacing: .36em; text-transform: uppercase; color: var(--muted); margin-right: -.36em; }
+.cl-fin__names {
+  max-width: 900px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 16px; row-gap: 6px;
+  font-family: var(--f-caps); font-weight: 700; font-size: 25px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-1); line-height: 1.3;
+}
+.cl-fin__names span { white-space: nowrap; }
+
+.cl-fin__sign { flex: none; margin-top: 14px; line-height: 1.1; }
+.cl-fin__sign .script { display: inline-block; padding: .05em .2em .18em; filter: drop-shadow(0 4px 16px rgba(0, 0, 0, .5)); }
+
+.cl-fin__event {
+  flex: none; margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-family: var(--f-cond); font-size: 20px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); line-height: 1.3;
+}
+.cl-fin__event-title { color: var(--gold-2); letter-spacing: .3em; margin-right: -.3em; }
+.cl-fin__event-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 16px; row-gap: 2px; max-width: 900px; }
+.cl-fin__event .ph { font-style: normal; }

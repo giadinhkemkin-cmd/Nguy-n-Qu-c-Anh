@@ -323,7 +323,7 @@ export function StadiumPitch() {
       <rect x={f(bx0)} y={f(by0)} width={f(bx1 - bx0)} height={f(by1 - by0)} fill={url('board')} />
       <rect x={f(bx0)} y={f(by0)} width={f(bx1 - bx0)} height="1.4" fill={url('gold')} opacity=".9" />
       {[
-        [g.board.lx, "BALLON D'LOVE 2026"],
+        [g.board.lx, "BALLON D'OR 2026"],
         [g.board.rx, 'THE GOLDEN NIGHT'],
       ].map(([x, label]) => (
         <text

@@ -38,17 +38,18 @@ export interface SectionDef {
   id: SectionId;
   num: string; // "01"
   label: string; // "Home"
-  title: string; // "Welcome to BALLON D'LOVE 2026"
+  title: string; // "Welcome to BALLON D'OR 2026"
 }
 
 export const SECTIONS: SectionDef[] = [
-  { id: 'home', num: '01', label: 'Home', title: "Welcome to BALLON D'LOVE 2026" },
-  { id: 'about', num: '02', label: 'About', title: "What Is BALLON D'LOVE?" },
+  { id: 'home', num: '01', label: 'Home', title: "Welcome to BALLON D'OR 2026" },
+  { id: 'about', num: '02', label: 'About', title: "What Is BALLON D'OR?" },
   { id: 'nominees', num: '03', label: 'Nominees', title: 'Meet the Players' },
-  { id: 'stats', num: '04', label: 'Statistics', title: 'Four Seasons of Romance' },
+  { id: 'stats', num: '04', label: 'Statistics', title: 'Four Seasons in Numbers' },
   { id: 'toty', num: '05', label: 'Team of the Year', title: 'The Ultimate Seven' },
   { id: 'awards', num: '06', label: 'Awards', title: 'The Golden Night' },
   { id: 'messages', num: '07', label: 'Messages', title: 'A Message from the Players' },
+  { id: 'closing', num: '08', label: 'Full Time', title: 'Until Next Season' },
 ];
 
 export const sectionById = (id: SectionId) => SECTIONS.find((s) => s.id === id)!;

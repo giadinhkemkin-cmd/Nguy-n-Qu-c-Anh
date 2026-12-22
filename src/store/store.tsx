@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { Content } from '../types';
 import { defaultContent } from '../data/defaults';
-import { EMPTY_LETTER, isAwardPublic, isMessagePublic, sealAward, toPublished } from '../lib/content';
+import { EMPTY_LETTER, isMessagePublic, publicAward, toPublished } from '../lib/content';
 import { sanitizeContent as normalizeContent } from '../lib/sanitize';
 import { idbGet, idbSet, isQuotaError } from '../lib/idb';
 
@@ -181,7 +181,7 @@ function publicKey(c: Content): string {
   return JSON.stringify(c, function (key, v) {
     if (key === 'updatedAt' || key === 'publishedAt') return undefined;
     if (key === 'photo' && typeof v === 'string' && v.length > 256) return `${v.length}:${v.slice(-64)}`;
-    if (key === 'awards' && Array.isArray(v)) return v.map((a) => (isAwardPublic(c, a) ? a : sealAward(a)));
+    if (key === 'awards' && Array.isArray(v)) return v.map((a) => publicAward(c, a));
     if (key === 'messages' && v && typeof v === 'object')
       return Object.fromEntries(Object.entries(v).map(([id, m]) => [id, isMessagePublic(c, id) ? m : EMPTY_LETTER]));
     return v;

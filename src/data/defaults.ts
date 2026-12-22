@@ -1,4 +1,4 @@
-import type { Award, Content, Player, Season, StatDef, TotySlot, TrophyKind, AwardGroup } from '../types';
+import type { Award, AwardResult, ClosingContent, Content, Player, Season, SeasonId, StatDef, TotySlot, TrophyKind, AwardGroup } from '../types';
 
 /* ----------------------------------------------------------------------------
  * Default content. Everything here is editable in the admin dashboard.
@@ -35,67 +35,78 @@ export const defaultSeasons = (): Season[] => [
 
 export const defaultStatDefs = (): StatDef[] => [
   { id: 'goals', label: 'Total Goals', short: 'Goals', unit: '', aggregate: 'sum', custom: false },
-  { id: 'official', label: 'Official Relationships', short: 'Official', unit: '', aggregate: 'sum', custom: false },
-  { id: 'situationships', label: 'Situationships', short: 'Situations', unit: '', aggregate: 'sum', custom: false },
+  { id: 'official', label: 'Official Contracts', short: 'Contracts', unit: '', aggregate: 'sum', custom: false },
+  { id: 'loanSpells', label: 'Loan Spells', short: 'Loans', unit: '', aggregate: 'sum', custom: false },
   { id: 'transfers', label: 'Transfers', short: 'Transfers', unit: '', aggregate: 'sum', custom: false },
   { id: 'assists', label: 'Assists', short: 'Assists', unit: '', aggregate: 'sum', custom: false },
   { id: 'failedTransfers', label: 'Failed Transfers', short: 'Failed', unit: '', aggregate: 'sum', custom: false },
   { id: 'injuryDays', label: 'Total Injury Days', short: 'Injury days', unit: 'days', aggregate: 'sum', custom: false },
-  { id: 'longestInjury', label: 'Longest Injury Streak', short: 'Longest inj.', unit: 'days', aggregate: 'max', custom: false },
+  { id: 'longestInjury', label: 'Longest Injury Spell', short: 'Longest inj.', unit: 'days', aggregate: 'max', custom: false },
   { id: 'comebacks', label: 'Comebacks', short: 'Comebacks', unit: '', aggregate: 'sum', custom: false },
 ];
 
 const emptyPlacement = () => ({ playerId: null, note: '' });
+export const SEASON_IDS: SeasonId[] = ['s1', 's2', 's3', 's4'];
+export const emptyResult = (): AwardResult => ({ first: emptyPlacement(), second: emptyPlacement(), third: emptyPlacement(), revealed: false });
+export const emptySeasonResults = (): Record<SeasonId, AwardResult> =>
+  Object.fromEntries(SEASON_IDS.map((s) => [s, emptyResult()])) as Record<SeasonId, AwardResult>;
 
 function award(id: string, name: string, subtitle: string, group: AwardGroup, trophy: TrophyKind, description: string): Award {
-  return { id, name, subtitle, group, trophy, description, first: emptyPlacement(), second: emptyPlacement(), third: emptyPlacement(), revealed: false };
+  return { id, name, subtitle, group, trophy, description, first: emptyPlacement(), second: emptyPlacement(), third: emptyPlacement(), revealed: false, seasons: emptySeasonResults() };
 }
+
+export const defaultClosing = (): ClosingContent => ({
+  headline: 'Full Time',
+  message:
+    'Four seasons, seven players, one golden night. Thank you for every goal, every transfer, every injury and every comeback. The trophies are lifted, the stadium lights dim, and the stories carry on.',
+  signoff: 'See you next season',
+});
 
 export const defaultAwards = (): Award[] => [
   // ---- Main awards
-  award('ballon-dor', "Men's Ballon d'Or", 'The Golden Heart', 'main', 'ballon',
-    'The highest honour of the night. For the player whose four seasons of romance were the most complete: goals, loyalty, drama and growth.'),
+  award('ballon-dor', "Men's Ballon d'Or", 'The Golden Ball', 'main', 'ballon',
+    'The highest honour of the night, crowned every season. For the player whose season was the most complete: goals, consistency, big-match moments and leadership.'),
   award('golden-boot', 'Golden Boot', 'Top Scorer', 'main', 'boot',
-    'For the most goals scored across all four seasons. Pure finishing, no excuses.'),
+    'For the most goals scored in the season. Pure finishing, no excuses.'),
   award('cruyff', 'Johan Cruyff Trophy', 'Best Coach', 'main', 'coach',
-    "For the tactician behind everyone else's love life: the advice-giver whose game plans actually worked."),
+    "For the tactician behind everyone else's results: the voice from the touchline whose game plans actually worked."),
   award('socrates', 'Sócrates Award', 'Humanitarian Award', 'main', 'humanitarian',
-    'For outstanding service to the squad’s hearts: the shoulder to cry on, the 2 a.m. calls, the selfless acts of emotional charity.'),
+    'For outstanding service to the squad beyond the ninety minutes: time given to teammates, quiet support off the pitch, the selfless work that never makes the highlights.'),
   // ---- Special awards
-  award('longest-injury', 'Longest Injury', 'Heartbreak Recovery', 'special', 'injury',
-    'For the longest single spell on the sidelines after a heartbreak. Recovery is a process.'),
+  award('longest-injury', 'Longest Injury', 'Out of Action', 'special', 'injury',
+    'For the longest single spell on the sidelines. Rehab is a process.'),
   award('puskas', 'Goal of the Year', 'Puskás Award', 'special', 'goal',
-    'For the single most spectacular romantic moment of the four seasons: the move nobody saw coming.'),
+    'For the single most spectacular goal of the four seasons: the strike nobody saw coming.'),
   award('longest-contract', 'Longest Contract', 'Most Loyal Player', 'special', 'contract',
-    'For the longest-running official relationship. One club, one badge, one heart.'),
+    'For the longest-running official contract. One club, one badge, one shirt.'),
   award('biggest-disappointment', 'Biggest Disappointment', 'Expectations vs. Reality', 'special', 'disappointment',
     'For the season that promised everything and delivered… a lesson.'),
   award('blockbuster-transfer', 'Blockbuster Transfer', 'Signing of the Year', 'special', 'transfer',
-    'For the most headline-grabbing new relationship: the signing that broke the group chat.'),
+    'For the most headline-grabbing signing of the four seasons: the deal that broke the transfer record.'),
   award('super-sub', 'Super Sub', 'Off the Bench', 'special', 'sub',
     'For the player who came off the bench late in the game and changed everything.'),
   award('goal-drought', 'Longest Goal Drought', 'Still Searching', 'special', 'drought',
     'For the longest run without finding the net. The chances were there. Allegedly.'),
-  award('assist-king', 'Assist King', 'Ultimate Wingman', 'special', 'assist',
+  award('assist-king', 'Assist King', 'The Provider', 'special', 'assist',
     'For the most successful set-ups. Selfless, visionary, always looking for the pass.'),
   award('most-offsides', 'Most Offsides', 'Timing Is Everything', 'special', 'offside',
     'For repeatedly making the run too early. The flag was up every time.'),
   award('most-mysterious', 'Most Mysterious Player', 'Classified File', 'special', 'mystery',
-    'For the player whose love life remains completely classified. No leaks, no comment.'),
-  award('loyal-fan', 'Most Loyal Fan', 'Devotion from the Stands', 'special', 'fan',
-    'For unwavering devotion from the stands, even when the feelings were never returned.'),
+    'For the player whose career remains completely classified. No leaks, no press conferences, no comment.'),
+  award('loyal-fan', 'Most Loyal Fan', 'The Twelfth Man', 'special', 'fan',
+    'For unwavering support from the stands: every match, home and away, whatever the score.'),
   award('trophyless', 'Trophyless Player', 'Empty Cabinet', 'special', 'trophyless',
     'For four full seasons of effort and an empty trophy cabinet. The dedication is noted.'),
   award('comeback', 'Comeback of the Year', 'The Return', 'special', 'comeback',
-    'For the most dramatic return: back from heartbreak, or back with the ex.'),
+    'For the most dramatic return: back from injury, or back at a former club.'),
   award('mascot', 'Mascot of the Year', 'Spirit of the Squad', 'special', 'mascot',
     'For being at every match, cheering every goal, and never quite getting onto the pitch.'),
   award('transfer-king', 'Transfer King', 'Always on the Market', 'special', 'transferKing',
     'For the most moves in the market. Always negotiating, never settled.'),
   award('contract-violation', 'Contract Violation', 'Disciplinary Committee', 'special', 'violation',
-    'For the most serious breach of relationship terms. The committee has reviewed the footage.'),
-  award('down-bad', 'Most Down Bad Player', 'Love-Sick & Proud', 'special', 'downbad',
-    'For the most desperate yearning of the four seasons. No shame, only feelings.'),
+    'For the most serious breach of contract terms. The committee has reviewed the footage.'),
+  award('down-bad', 'Most Down Bad Player', 'Hungriest in the Squad', 'special', 'downbad',
+    'For the hungriest player of the four seasons: chased every lost cause, begged the manager for every minute. No shame.'),
 ];
 
 export const TOTY_SLOTS: { slot: TotySlot; label: string; short: string }[] = [
@@ -111,14 +122,14 @@ export const TOTY_SLOTS: { slot: TotySlot; label: string; short: string }[] = [
 export const defaultContent = (): Content => {
   const players = defaultPlayers();
   return {
-    version: 1,
+    version: 3,
     event: {
-      title: "BALLON D'LOVE 2026",
+      title: "BALLON D'OR 2026",
       tagline: 'The Golden Heart, The Broken Contracts, The Untold Stories',
       welcome:
-        'Players, legends and loyal fans, welcome to the red carpet. Tonight we honour four seasons of goals, transfers, heartbreaks and comebacks. Take your seat: the golden night begins.',
-      date: '',
-      time: '',
+        'Players, legends and loyal supporters, welcome to the red carpet. Tonight we honour four seasons of goals, transfers, injuries and comebacks. Take your seat: the golden night begins.',
+      date: '2026-12-26',
+      time: '12:00',
       timezone: 'America/Chicago',
       location: 'Chicago, IL',
       venue: '',
@@ -126,23 +137,23 @@ export const defaultContent = (): Content => {
     },
     about: {
       concept:
-        "BALLON D'LOVE is a football-style awards ceremony for the romantic careers of seven players. Every date is a match, every relationship a contract, and every heartbreak an injury.",
+        "BALLON D'OR is the awards ceremony for the careers of seven players. Every goal, every contract, every transfer and every injury of four seasons, measured, ranked and crowned on one golden night.",
       history:
         'Four seasons, from September 2022 to December 2026, hold too many stories to leave to memory. This night gathers them into statistics, nominations and trophies, so that every season gets the ceremony it deserves.',
       mission:
-        'To celebrate every memorable relationship, heartbreak, transfer, act of loyalty, unexpected story and moment of personal growth, with the honesty of a stat sheet and the glamour of a gala night.',
+        'To celebrate every memorable goal, contract, transfer, injury, act of loyalty and unexpected comeback, with the honesty of a stat sheet and the glamour of a gala night.',
       meaning:
-        "The golden ball is the golden heart: the courage to play the game at all. Not everyone lifts a trophy, but every player who stepped onto the pitch has a story worth telling.",
+        "The golden ball rewards the courage to play the game at all. Not everyone lifts a trophy, but every player who stepped onto the pitch has a story worth telling.",
       glossary: [
-        { term: 'Goal', meaning: 'A romantic win: a date that happened, a yes, a moment that counted.' },
-        { term: 'Contract', meaning: 'An official relationship. Signed, announced, posted.' },
-        { term: 'Situationship', meaning: 'A loan spell with no paperwork. Nobody knows the terms.' },
-        { term: 'Transfer', meaning: 'Moving on to a new relationship.' },
+        { term: 'Goal', meaning: 'A finish that counts: the ball over the line, the moment on the scoresheet.' },
+        { term: 'Contract', meaning: 'A signed deal with a club. Official, announced, on the record.' },
+        { term: 'Loan Spell', meaning: 'A temporary move with no permanent deal. Terms undisclosed.' },
+        { term: 'Transfer', meaning: 'A permanent move to a new club.' },
         { term: 'Failed Transfer', meaning: 'A move that collapsed at the negotiation stage.' },
-        { term: 'Assist', meaning: 'Setting up a teammate. The art of the wingman.' },
-        { term: 'Injury', meaning: 'Heartbreak. Injury days are the recovery time.' },
-        { term: 'Comeback', meaning: 'Returning stronger, or returning to the ex.' },
-        { term: 'Offside', meaning: 'Making the move too early. The flag goes up.' },
+        { term: 'Assist', meaning: 'The final pass that sets up a teammate to score.' },
+        { term: 'Injury', meaning: 'Time out of action. Injury days count the time on the sidelines.' },
+        { term: 'Comeback', meaning: 'Returning stronger, or returning to a former club.' },
+        { term: 'Offside', meaning: 'Making the run too early. The flag goes up.' },
         { term: 'Goal Drought', meaning: 'A long run without scoring.' },
       ],
     },
@@ -154,6 +165,7 @@ export const defaultContent = (): Content => {
     toty: { gk: null, defL: null, defR: null, cm: null, lw: null, rw: null, cf: null },
     totyTitle: 'The Ultimate Seven',
     messages: Object.fromEntries(players.map((p) => [p.id, { headline: '', body: '', signature: '' }])),
+    closing: defaultClosing(),
     pages: {},
     updatedAt: new Date(0).toISOString(),
     publishedAt: '',

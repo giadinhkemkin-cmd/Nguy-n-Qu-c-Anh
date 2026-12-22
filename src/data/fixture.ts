@@ -21,7 +21,7 @@ const portrait = (hue: number, label: string) =>
 
 export function fixtureContent(): Content {
   const c = defaultContent();
-  const nick = ['The Maestro', 'Cupid', 'The Wall', 'Golden Boy', 'El Mago', 'Captain Heart', 'The Phantom'];
+  const nick = ['The Maestro', 'The Engine', 'The Wall', 'Golden Boy', 'El Mago', 'The Captain', 'The Phantom'];
   const pos = ['Striker', 'Playmaker', 'Defender', 'Winger', 'Midfielder', 'Goalkeeper', 'Winger'];
   c.players.forEach((p, i) => {
     p.nickname = nick[i];
@@ -49,6 +49,16 @@ export function fixtureContent(): Content {
     a.second = { playerId: ids[(i + 2) % 7], note: '' };
     a.third = { playerId: ids[(i + 4) % 7], note: 'Third place test note' };
     a.revealed = i % 2 === 0;
+    if (a.group === 'main')
+      c.seasons.forEach((season, si) => {
+        if ((i + si) % 5 === 4) return; // some seasons without results
+        a.seasons[season.id] = {
+          first: { playerId: ids[(i + si) % 7], note: si % 2 ? '' : 'Test note for the season winner.' },
+          second: { playerId: ids[(i + si + 2) % 7], note: '' },
+          third: { playerId: ids[(i + si + 4) % 7], note: 'Third place test note' },
+          revealed: (i + si) % 2 === 0,
+        };
+      });
   });
   c.toty = { gk: ids[5], defL: ids[2], defR: ids[4], cm: ids[1], lw: ids[3], rw: ids[6], cf: ids[0] };
   c.players.forEach((p, i) => {

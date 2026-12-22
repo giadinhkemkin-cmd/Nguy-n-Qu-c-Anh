@@ -187,7 +187,7 @@ export function OverviewStory({ ctx }: { ctx: StoryCtx }) {
 
   return (
     <StoryShell ctx={ctx} section="stats" background="carpet" beams>
-      <StTitle kicker="Official League Table · Career Totals" title="Four Seasons" italic="of Romance" />
+      <StTitle kicker="Official League Table · Career Totals" title="Four Seasons" italic="in Numbers" />
 
       {/* season timeline */}
       <div className="st-tl anim-fade" style={d(380)}>

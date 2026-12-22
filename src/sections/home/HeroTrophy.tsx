@@ -1,8 +1,8 @@
 import React, { type CSSProperties } from 'react';
 
 /* ============================================================================
- * <HeroTrophy> — the original "Ballon d'Love" trophy, drawn as inline SVG.
- * A golden football whose central panel is a heart, held by a crown collar on
+ * <HeroTrophy> — the original "Ballon d'Or" trophy, drawn as inline SVG.
+ * A golden football (its central pentagon engraved with a star), held by a crown collar on
  * a fluted, flared gold stem, standing on a black lacquer plinth with an
  * engraved gold plate. Halo, light rays, specular highlights, rim light,
  * sparkles and a floor reflection are all optional layers.
@@ -57,9 +57,9 @@ function seam(pts: [number, number][], steps = 8): string {
   return d.trim();
 }
 
-// Heart panel "corners": tip (90°), sides (18°, 162°), lobe tops (-54°, -126°).
-const CORNERS = [90, 18, -54, -126, 162];
-const S_HEART = 64; // arc distance of heart corners
+// Central pentagon panel corners, one vertex pointing up.
+const CORNERS = [-90, -18, 54, 126, 198];
+const S_PANEL = 62; // arc distance of the central panel corners
 const S_B = 118; // end of radial seams = outer pentagon top vertex
 const S_C = 158;
 const S_RIM = 290;
@@ -70,7 +70,7 @@ function ballSeams(): { radial: string[]; pent: string[]; hexOuter: string[]; pe
   const hexOuter: string[] = [];
   const pentFill: string[] = [];
   CORNERS.forEach((a) => {
-    radial.push(seam([[S_HEART, a], [S_B, a]]));
+    radial.push(seam([[S_PANEL, a], [S_B, a]]));
     // outer pentagon around direction a
     const p: [number, number][] = [[S_C, a - 21], [S_B, a], [S_C, a + 21]];
     pent.push(seam(p));
@@ -89,27 +89,18 @@ function ballSeams(): { radial: string[]; pent: string[]; hexOuter: string[]; pe
 
 const SEAMS = ballSeams();
 
-/** Heart panel outline (centred on the ball, slightly domed). */
-function heartPath(): string {
-  const P = (s: number, deg: number) => proj(s, deg).map((v) => v.toFixed(1)).join(' ');
-  const tip = P(S_HEART + 4, 90);
-  const rs = P(S_HEART - 2, 18);
-  const rt = P(S_HEART, -54);
-  const cleft = P(30, -90);
-  const lt = P(S_HEART, -126);
-  const ls = P(S_HEART - 2, 162);
-  const c = (s: number, deg: number) => P(s, deg);
-  return [
-    `M${tip}`,
-    `C${c(48, 62)} ${c(64, 40)} ${rs}`,
-    `C${c(80, 0)} ${c(82, -40)} ${rt}`,
-    `C${c(52, -70)} ${c(36, -78)} ${cleft}`,
-    `C${c(36, -102)} ${c(52, -110)} ${lt}`,
-    `C${c(82, -140)} ${c(80, 180)} ${ls}`,
-    `C${c(64, 140)} ${c(48, 118)} ${tip}Z`,
-  ].join(' ');
-}
-const HEART = heartPath();
+/** Central pentagon panel, following the curve of the ball. */
+const PANEL = `M${CORNERS.map((a) => proj(S_PANEL, a).map((v) => v.toFixed(1)).join(' ')).join(' L')} Z`;
+
+/** Five-point star engraved on the central panel (flat, slightly foreshortened). */
+const STAR = (() => {
+  const pts = Array.from({ length: 10 }, (_, k) => {
+    const r = k % 2 ? 15 : 37;
+    const t = ((-90 + 36 * k) * Math.PI) / 180;
+    return `${(CX + r * Math.cos(t)).toFixed(1)} ${(CY + 3 + r * Math.sin(t)).toFixed(1)}`;
+  });
+  return `M${pts.join(' L')} Z`;
+})();
 
 const RAYS = Array.from({ length: 28 }, (_, i) => {
   const a = (i / 28) * Math.PI * 2 + 0.06;
@@ -146,8 +137,8 @@ export function HeroTrophy({
   width = 480,
   className,
   style,
-  engraving = "BALLON D'LOVE",
-  subEngraving = 'THE GOLDEN HEART · MMXXVI',
+  engraving = "BALLON D'OR",
+  subEngraving = 'AWARDS CEREMONY · MMXXVI',
   rays = true,
   halo = true,
   reflection = true,
@@ -158,7 +149,7 @@ export function HeroTrophy({
   const url = (n: string) => `url(#${id(n)})`;
   const height = (width * TROPHY_VB.h) / TROPHY_VB.w;
   // fit the engraving onto the 236px plate (Cinzel 900 caps ≈ 0.8em + tracking)
-  const engr = engraving.trim() || "BALLON D'LOVE";
+  const engr = engraving.trim() || "BALLON D'OR";
   const engrSize = Math.max(7, Math.min(19, Math.floor(222 / (engr.length * 0.92))));
   const engrTrack = engrSize >= 15 ? 2.2 : 1;
 
@@ -231,9 +222,9 @@ export function HeroTrophy({
         {SEAMS.pentFill.map((d, i) => (
           <path key={i} d={d} fill={url('pentFill')} />
         ))}
-        {/* heart panel: ruby enamel set in a gold bezel */}
-        <path d={HEART} fill={url('heart')} />
-        <path d={HEART} fill={url('heartGloss')} />
+        {/* central panel: deep gold enamel set in a bright bezel */}
+        <path d={PANEL} fill={url('panel')} />
+        <path d={PANEL} fill={url('panelGloss')} />
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           <g stroke="rgba(255,246,212,.55)" strokeWidth="1.6" transform="translate(-1.1,-1.5)">
             {[...SEAMS.radial, ...SEAMS.pent, ...SEAMS.hexOuter].map((d, i) => (
@@ -246,8 +237,13 @@ export function HeroTrophy({
             ))}
           </g>
         </g>
-        <path d={HEART} fill="none" stroke={url('goldV')} strokeWidth="5" />
-        <path d={HEART} fill="none" stroke="rgba(255,250,225,.7)" strokeWidth="1.2" transform="translate(-1,-1.4)" />
+        <path d={PANEL} fill="none" stroke="#5a3a08" strokeWidth="8" strokeOpacity=".7" strokeLinejoin="round" />
+        <path d={PANEL} fill="none" stroke={url('goldV')} strokeWidth="5" strokeLinejoin="round" />
+        <path d={PANEL} fill="none" stroke="rgba(255,250,225,.7)" strokeWidth="1.2" strokeLinejoin="round" transform="translate(-1,-1.4)" />
+        {/* engraved star */}
+        <path d={STAR} fill="rgba(60,36,4,.55)" transform="translate(1.4 2)" />
+        <path d={STAR} fill={url('goldV')} stroke="#5a3a08" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d={STAR} fill="none" stroke="rgba(255,250,225,.75)" strokeWidth="1" strokeLinejoin="round" transform="translate(-.8,-1)" />
         {/* sphere shading, carpet bounce, rim light, specular */}
         <circle cx={CX} cy={CY} r={R} fill={url('sphereShade')} />
         <circle cx={CX} cy={CY} r={R} fill={url('bounce')} />
@@ -302,14 +298,13 @@ export function HeroTrophy({
           <stop offset=".5" stopColor="#b8862a" stopOpacity=".25" />
           <stop offset="1" stopColor="#3a2606" stopOpacity=".55" />
         </radialGradient>
-        <radialGradient id={id('heart')} gradientUnits="userSpaceOnUse" cx={CX - 24} cy={CY - 34} r="112">
-          <stop offset="0" stopColor="#ffb3bd" />
-          <stop offset=".22" stopColor="#ef4a64" />
-          <stop offset=".55" stopColor="#b8122f" />
-          <stop offset=".85" stopColor="#6d0b1d" />
-          <stop offset="1" stopColor="#3d0612" />
+        <radialGradient id={id('panel')} gradientUnits="userSpaceOnUse" cx={CX - 24} cy={CY - 34} r="112">
+          <stop offset="0" stopColor="#f6d77e" />
+          <stop offset=".3" stopColor="#c9952e" />
+          <stop offset=".65" stopColor="#8a5f14" />
+          <stop offset="1" stopColor="#4a3006" />
         </radialGradient>
-        <linearGradient id={id('heartGloss')} gradientUnits="userSpaceOnUse" x1={CX - 40} y1={CY - 60} x2={CX + 10} y2={CY + 20}>
+        <linearGradient id={id('panelGloss')} gradientUnits="userSpaceOnUse" x1={CX - 40} y1={CY - 60} x2={CX + 10} y2={CY + 20}>
           <stop offset="0" stopColor="#fff" stopOpacity=".55" />
           <stop offset=".4" stopColor="#fff" stopOpacity=".1" />
           <stop offset=".41" stopColor="#fff" stopOpacity="0" />

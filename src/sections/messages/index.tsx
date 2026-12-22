@@ -41,7 +41,16 @@ function season(content: Content) {
  * Ornaments
  * ------------------------------------------------------------------------- */
 
-/** Crimson wax seal with a golden heart. */
+/* Match-ball emblem geometry (100×100 seal, centred at 50,50). */
+const BALL_R = 22;
+const ballAng = (k: number) => ((-90 + k * 72) * Math.PI) / 180;
+const ballPt = (cx: number, cy: number, r: number, a: number) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+const pentagon = (cx: number, cy: number, r: number, rot: number) => `M${[0, 1, 2, 3, 4].map((k) => ballPt(cx, cy, r, rot + ballAng(k))).join(' L')} Z`;
+const BALL_CORE = pentagon(50, 50, 7.6, 0);
+const BALL_EDGE = [0, 1, 2, 3, 4].map((k) => pentagon(50 + (BALL_R + 2.4) * Math.cos(ballAng(k)), 50 + (BALL_R + 2.4) * Math.sin(ballAng(k)), 7.6, Math.PI)).join(' ');
+const BALL_SEAMS = [0, 1, 2, 3, 4].map((k) => `M${ballPt(50, 50, 7.6, ballAng(k))} L${ballPt(50, 50, BALL_R + 2.4 - 7.6, ballAng(k))}`).join(' ');
+
+/** Crimson wax seal pressed with a golden match ball. */
 function WaxSeal({ size = 150, className, style }: { size?: number; className?: string; style?: CSSProperties }) {
   const id = useUid();
   // irregular blob edge
@@ -69,7 +78,17 @@ function WaxSeal({ size = 150, className, style }: { size?: number; className?: 
       <polygon points={pts.join(' ')} fill={`url(#ws${id})`} />
       <circle cx="50" cy="50" r="35" fill="none" stroke="#3c0510" strokeOpacity=".55" strokeWidth="2.4" />
       <circle cx="50" cy="50" r="31.5" fill="none" stroke={`url(#wg${id})`} strokeOpacity=".7" strokeWidth="1" />
-      <path d="M50 66 C38 58 34 51 34 45.5 a7.6 7.6 0 0 1 16-2.2 a7.6 7.6 0 0 1 16 2.2 c0 5.5-4 12.5-16 20.5z" fill={`url(#wg${id})`} />
+      {/* the emblem: a gold match ball (central pentagon, seams, outer pentagons cut by the rim) */}
+      <clipPath id={`wb${id}`}>
+        <circle cx="50" cy="50" r={BALL_R} />
+      </clipPath>
+      <circle cx="50" cy="50" r={BALL_R} fill={`url(#wg${id})`} />
+      <g clipPath={`url(#wb${id})`} fill="#4a0613" stroke="#4a0613" strokeWidth="0.9" strokeLinejoin="round">
+        <path d={BALL_CORE} />
+        <path d={BALL_EDGE} />
+        <path d={BALL_SEAMS} fill="none" />
+      </g>
+      <circle cx="50" cy="50" r={BALL_R} fill="none" stroke="#3c0510" strokeOpacity=".8" strokeWidth="1.3" />
       <ellipse cx="36" cy="30" rx="10" ry="5" fill="#fff" opacity=".18" transform="rotate(-30 36 30)" />
     </svg>
   );
@@ -664,7 +683,7 @@ function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: num
         <div className="anim-zoom" style={d(200)}>
           <div className="msg-print__inner">
             <PlayerPhoto player={player} className="msg-print__photo" initialsSize={110} />
-            <div className="msg-print__cap">{caption || `Ballon d'Love ${year(content)}`}</div>
+            <div className="msg-print__cap">{caption || `Ballon d'Or ${year(content)}`}</div>
           </div>
           <PaperClip className="msg-print__clip" />
         </div>
@@ -678,7 +697,7 @@ function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: num
         <header className="msg-paper__head">
           <BrandMark size={40} />
           <div>
-            <b>Ballon d'Love</b>
+            <b>Ballon d'Or</b>
             <small>Official correspondence · Nº {pad2(n)}</small>
           </div>
         </header>

@@ -13,7 +13,7 @@
 .aw-chip--open { border: 1.5px solid var(--line); color: var(--gold-1); background: rgba(224, 183, 90, .12); }
 .aw-chip__wax {
   display: inline-block; flex: none; width: 13px; height: 13px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff9aa8, #c81d3a 45%, #5a0717 100%);
+  background: radial-gradient(circle at 35% 30%, #ec5b63, #c81d3a 45%, #5a0717 100%);
   box-shadow: 0 0 0 2px rgba(90, 7, 23, .6);
 }
 .aw-chip__star {
@@ -41,63 +41,86 @@
 .aw-ov__group i { flex: 1; height: 2px; background: linear-gradient(90deg, #a77d24, #fff1b8 40%, transparent); opacity: .7; }
 .aw-ov__group em { font-style: normal; font-family: var(--f-cond); font-size: 24px; letter-spacing: .2em; color: var(--muted); }
 
-.aw-ov__main { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
-.aw-ov__mcard {
-  position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
-  height: 388px; padding: 10px 10px 18px; overflow: hidden; border-radius: 110px 110px 20px 20px;
+/* ---------- part I: main awards, the running order season by season ---------- */
+.aw-ovm { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.aw-ovm__season {
+  position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 14px; border-radius: 22px;
   border: 1.5px solid var(--line);
   background:
-    radial-gradient(180px 150px at 50% 30%, rgba(246, 220, 138, .16), transparent 70%),
+    radial-gradient(300px 120px at 120px 20px, rgba(246, 220, 138, .12), transparent 70%),
     linear-gradient(180deg, rgba(44, 16, 26, .82), rgba(14, 9, 15, .9));
   box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 244, 205, .14);
 }
-.aw-ov__mtrophy { flex: 1 1 0; min-height: 96px; max-height: 174px; display: flex; align-items: flex-end; justify-content: center; margin-top: 4px; }
-.aw-ov__mtrophy svg { height: 100%; width: auto; display: block; }
-.aw-ov__mcard > :not(.aw-ov__mtrophy) { flex: none; }
-.aw-ov__mname { max-width: 100%; overflow-wrap: anywhere; margin-top: 8px; font-family: var(--f-display); font-weight: 700; line-height: 1.06; color: var(--cream);
-  /* fixed two-line block: every card's subtitle, winner and pill line up */
-  height: 2.2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; }
-.aw-ov__mname span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .06em; }
-.aw-ov__msub { max-width: 100%; margin-top: 6px; font-family: var(--f-cond); font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); line-height: 1.25;
-  height: 2.5em; overflow-wrap: anywhere; text-wrap: balance; }
-.aw-ov__msub span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.aw-ov__mwin {
-  /* one reserved line, empty while sealed, so trophies keep one size */
-  height: 29px; margin-top: 2px; max-width: 100%; font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 23px; line-height: 29px; padding: 0 4px; color: var(--gold-2);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.aw-ovm__shead { display: flex; align-items: center; gap: 14px; height: 38px; padding: 0 6px; min-width: 0; }
+.aw-ovm__slabel {
+  flex: none; max-width: 52%; font-family: var(--f-caps); font-weight: 700; font-size: 28px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--gold-2); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.aw-ov__mcard .aw-chip { margin-top: auto; position: relative; top: 4px; font-size: 17px; letter-spacing: .2em; padding: 6px 14px 6px 12px; }
+.aw-ovm__srange {
+  min-width: 0; font-family: var(--f-cond); font-size: 21px; letter-spacing: .12em; text-transform: uppercase; color: var(--cream-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;
+}
+.aw-ovm__scount {
+  flex: none; margin-left: auto; font-style: normal; font-family: var(--f-cond); font-weight: 500; font-size: 19px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--rose); white-space: nowrap;
+}
+.aw-ovm__scount.is-open { color: var(--gold-2); }
+.aw-ovm__awards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.aw-ovm__cell {
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 8px 10px 9px;
+  border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(7, 5, 10, .45);
+}
+.aw-ovm__cell.is-open { border-color: var(--line); background: linear-gradient(180deg, rgba(70, 48, 20, .55), rgba(20, 12, 12, .85)); }
+.aw-ovm__num {
+  position: absolute; top: 7px; left: 11px; font-style: normal; font-family: var(--f-cond); font-size: 19px; letter-spacing: .1em; color: var(--muted); line-height: 1;
+}
+.aw-ovm__trophy { height: 52px; display: flex; align-items: flex-end; justify-content: center; }
+.aw-ovm__trophy svg { display: block; max-height: 52px; width: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.aw-ovm__name {
+  width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--f-display); font-weight: 900; line-height: 1.1; color: var(--cream); overflow-wrap: anywhere; text-wrap: balance;
+}
+.aw-ovm__name span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .04em; }
+.aw-ovm__stat {
+  max-width: 100%; margin-top: 2px; display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-family: var(--f-cond); font-weight: 500; font-size: 19px; letter-spacing: .12em; text-transform: uppercase; color: var(--rose); line-height: 1.2; white-space: nowrap;
+}
+.aw-ovm__stat span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.aw-ovm__stat span.is-name { font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 22px; letter-spacing: 0; text-transform: none; }
+.aw-ovm__stat .aw-chip__wax { width: 12px; height: 12px; }
+.aw-ovm__stat .aw-chip__star { width: 15px; height: 15px; }
+.aw-ovm__cell.is-open .aw-ovm__stat { color: var(--gold-2); }
 
-.aw-ov__grid { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-.aw-ov__scell {
-  display: flex; align-items: center; gap: 8px; height: 84px; padding: 0 10px 0 6px; border-radius: 16px;
+/* ---------- part II: special awards ---------- */
+.aw-ovs { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-top: 16px; }
+.aw-ovs__cell {
+  min-width: 0; display: flex; align-items: center; gap: 12px; height: 106px; padding: 0 14px 0 10px; border-radius: 16px;
   border: 1px solid var(--line-soft);
   background: linear-gradient(180deg, rgba(36, 18, 26, .72), rgba(14, 9, 15, .8));
 }
-.aw-ov__scell svg { flex: none; margin-top: -4px; }
-.aw-ov__scell.is-open { border-color: var(--line); background: linear-gradient(180deg, rgba(70, 48, 20, .55), rgba(20, 12, 12, .85)); }
-.aw-ov__stext { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.aw-ov__sname {
-  /* one size for every special award, in a fixed two-line block sitting on the
-   * status line, so all 17 tiles align whatever the name length */
-  font-family: var(--f-display); font-weight: 700; font-size: 22px; line-height: 1.08; color: var(--cream); overflow-wrap: anywhere; text-wrap: balance;
-  height: 2.16em; display: flex; align-items: flex-end;
+.aw-ovs__cell svg { flex: none; margin-top: -6px; }
+.aw-ovs__cell.is-open { border-color: var(--line); background: linear-gradient(180deg, rgba(70, 48, 20, .55), rgba(20, 12, 12, .85)); }
+.aw-ovs__text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.aw-ovs__name {
+  font-family: var(--f-display); font-weight: 700; font-size: 25px; line-height: 1.08; color: var(--cream); overflow-wrap: anywhere; text-wrap: balance;
 }
-.aw-ov__sname span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.aw-ov__sstat {
-  display: flex; align-items: center; gap: 7px; font-family: var(--f-cond); font-weight: 500; font-size: 20px; letter-spacing: .1em; line-height: 1.15; text-transform: uppercase; color: var(--rose);
+.aw-ovs__name span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aw-ovs__stat {
+  display: flex; align-items: center; gap: 8px; font-family: var(--f-cond); font-weight: 500; font-size: 19px; letter-spacing: .12em; line-height: 1.2; text-transform: uppercase; color: var(--rose);
   white-space: nowrap; overflow: hidden;
 }
-.aw-ov__sstat span { overflow: hidden; text-overflow: ellipsis; }
-.aw-ov__sstat .aw-chip__wax { width: 12px; height: 12px; }
-.aw-ov__sstat .aw-chip__star { width: 15px; height: 15px; }
-.aw-ov__scell.is-open .aw-ov__sstat { color: var(--gold-2); }
-.aw-ov__scell--note {
+.aw-ovs__stat span { overflow: hidden; text-overflow: ellipsis; }
+.aw-ovs__stat span.is-name { font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 22px; letter-spacing: 0; text-transform: none; }
+.aw-ovs__stat .aw-chip__wax { width: 12px; height: 12px; }
+.aw-ovs__stat .aw-chip__star { width: 15px; height: 15px; }
+.aw-ovs__cell.is-open .aw-ovs__stat { color: var(--gold-2); }
+.aw-ovs__cell--note {
   justify-content: center; gap: 14px; border-style: dashed; border-color: rgba(224, 183, 90, .3); background: transparent;
-  font-family: var(--f-display); font-style: italic; font-size: 21px; line-height: 1.2; color: var(--muted);
+  font-family: var(--f-display); font-style: italic; font-size: 22px; line-height: 1.2; color: var(--muted);
 }
 .aw-ov__foot { width: 100%; margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .aw-ov__foot .diamond-rule { width: 70%; }
+.aw-ov__foot p.aw-ov__next { font-family: var(--f-display); font-style: italic; font-size: 25px; letter-spacing: 0; text-transform: none; color: var(--cream-2); }
 .aw-ov__foot p { font-family: var(--f-cond); font-size: 21px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); text-align: center; line-height: 1.3; }
 
 /* ============================================================================
@@ -122,12 +145,25 @@
 .aw-group span { font-family: var(--f-cond); font-weight: 500; font-size: 23px; letter-spacing: .44em; text-transform: uppercase; color: var(--gold-2); margin-right: -.2em; }
 .aw-group b { font-family: var(--f-cond); font-weight: 400; font-size: 22px; letter-spacing: .2em; color: var(--muted); padding-left: 16px; border-left: 1.5px solid var(--line); }
 .aw-award--special .aw-group span { color: var(--rose); }
+/* main award: season first ("SEASON 1 | MAIN AWARD 1 / 4"), as the pages run season by season */
+/* line-height pinned to the old kicker's 33px so the header stack (and the envelope under it) doesn't move down;
+ * the font size steps down by label length (tier() in AwardHeader) so a renamed season always shows in full */
+.aw-group span.aw-group__season { font-family: var(--f-caps); font-weight: 700; font-size: 30px; line-height: 33px; letter-spacing: .2em; color: var(--gold-1); white-space: nowrap; }
+.aw-group--long { gap: 12px; }
+.aw-group--long i { width: 34px; }
+.aw-group--long b { padding-left: 12px; }
+.aw-group b { white-space: nowrap; text-transform: uppercase; }
 
 /* the trophy absorbs the free height: big on short titles, smaller when the title/description wrap */
 .aw-head { flex: 1 1 auto; min-height: 0; }
 .aw-head > * { flex: none; }
 .aw-head > .aw-trophy { flex: 1 1 0; }
 .aw-trophy { position: relative; flex: 1 1 0; min-height: 200px; max-height: 372px; margin-top: 8px; display: flex; justify-content: center; }
+/* main awards have one page per season: a fixed trophy slot (shrinking only when a
+ * season's podium really needs the room) keeps the title at the same height on
+ * S1..S4, so swiping through the seasons doesn't make it jump. The spare height
+ * collects between the description and the podium instead. */
+.aw-award--main .aw-head > .aw-trophy { flex: 0 1 320px; }
 .aw-trophy svg { position: relative; display: block; height: 100%; width: auto; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .55)); }
 .aw-trophy__rays {
   position: absolute; left: 50%; top: 42%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; pointer-events: none;
@@ -346,3 +382,49 @@
 .aw-ghost--3 .aw-ghost__step { height: 32px; }
 .aw-ghost__step span { font-family: var(--f-caps); font-weight: 700; font-size: 21px; letter-spacing: .2em; color: var(--muted); }
 .aw-ghost--1 .aw-ghost__step span { color: var(--gold-2); font-size: 25px; }
+
+/* ============================================================================
+ * SEASON BAND — which season a main-award page crowns, or "All Four Seasons"
+ * for a special award
+ * ========================================================================== */
+.aw-band {
+  display: inline-flex; align-items: center; gap: 16px; margin-top: 16px; padding: 9px 26px 9px 20px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(70, 48, 20, .5), rgba(20, 12, 12, .75));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 244, 205, .14);
+}
+.aw-band__pips { display: inline-flex; gap: 7px; }
+.aw-band__pips i { width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid rgba(224, 183, 90, .6); }
+.aw-band__pips i.is-on { border-color: transparent; background: var(--gold-grad); box-shadow: 0 0 10px rgba(246, 220, 138, .6); }
+.aw-band__label { font-family: var(--f-caps); font-weight: 700; font-size: 26px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-2); line-height: 1.1; white-space: nowrap; }
+.aw-band__sep { width: 1.5px; height: 26px; background: var(--line); }
+.aw-band__range { font-family: var(--f-cond); font-size: 22px; letter-spacing: .14em; text-transform: uppercase; color: var(--cream-2); white-space: nowrap; line-height: 1.1; }
+.aw-award--special .aw-band__label { color: var(--gold-1); }
+.aw-band--season .aw-band__range { font-size: 24px; color: var(--gold-2); }
+
+/* ============================================================================
+ * SOLO STAGE — a special award's single winner (no 2nd / 3rd place)
+ * ========================================================================== */
+.aw-podium--solo { margin-top: 34px; }
+.aw-podium--solo .aw-col--1 { width: 440px; }
+.aw-podium--solo .aw-col--1 .aw-por { width: 344px; height: 424px; border-radius: 172px 172px 22px 22px; }
+.aw-podium--solo .aw-col--1 .aw-por .aw-por__img,
+.aw-podium--solo .aw-col--1 .aw-por--sealed::before { border-radius: 166px 166px 16px 16px; }
+.aw-podium--solo .aw-col--1 .aw-step { height: 92px; }
+.aw-podium--solo .aw-col--1 .aw-step__label { font-size: 27px; letter-spacing: .2em; }
+.aw-podium--solo .aw-spot { width: 640px; margin-left: -320px; }
+.aw-medal .aw-chip__star { width: 30px; height: 30px; }
+/* sealed special award: one ghost, the winner's place only */
+.aw-ghosts--solo .aw-ghost--1 { width: 250px; }
+.aw-ghosts--solo .aw-ghost--1 .aw-ghost__fig { width: 180px; height: 218px; border-radius: 90px 90px 14px 14px; }
+.aw-ghosts--solo .aw-ghost--1 .aw-ghost__fig .photo { border-radius: 87px 87px 11px 11px; }
+.aw-ghosts--solo .aw-ghost--1 .aw-ghost__step { height: 60px; }
+/* the sealed solo poster carries the "All Four Seasons" band too: tighten its stack so a
+ * two-line description never runs under the envelope */
+/* sealed main poster: the trophy sits at its minimum there, so a three-line description
+ * (Sócrates) needs a little more of its height to stay clear of the envelope */
+.aw-award--sealed.aw-award--main .aw-head > .aw-trophy { min-height: 186px; }
+.aw-award--sealed.aw-award--special .aw-env { margin-top: 22px; }
+.aw-award--sealed.aw-award--special .aw-sealed-copy { margin-top: 22px; }
+.aw-award--sealed.aw-award--special .aw-ghosts { margin-top: 30px; }
+.aw-award--sealed.aw-award--special .aw-ghosts--solo .aw-ghost--1 .aw-ghost__fig { width: 164px; height: 198px; border-radius: 82px 82px 13px 13px; }
+.aw-award--sealed.aw-award--special .aw-ghosts--solo .aw-ghost--1 .aw-ghost__fig .photo { border-radius: 79px 79px 10px 10px; }

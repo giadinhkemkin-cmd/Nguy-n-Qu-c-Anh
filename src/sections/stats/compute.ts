@@ -156,19 +156,14 @@ export function shortRange(s: Season, i: number): string {
 
 /* ---------------------------------------------------------------------------
  * Which stats go on which comparison page. Every StatDef (custom ones too)
- * appears in a cross-player career table AND in a season-by-season view:
+ * appears in a cross-player career table:
  *   career  → stats-overview (first 6) + stats-ledger[-n] (the rest, 6 a page)
- *   seasons → stats-seasons (headline stat + 3 leaders) + stats-leaders[-n] (the rest)
  * ------------------------------------------------------------------------- */
 
 /** Columns of the main league table, in this order when present. */
-export const OVERVIEW_STATS = ['goals', 'official', 'situationships', 'transfers', 'assists', 'injuryDays'];
+export const OVERVIEW_STATS = ['goals', 'official', 'loanSpells', 'transfers', 'assists', 'injuryDays'];
 /** Stat columns per league-table page. */
 export const TABLE_COLS = 6;
-/** Season-leader rows shown on the Season-by-Season page. */
-export const SEASON_LEADER_STATS = ['official', 'transfers', 'assists'];
-/** Max stat rows per Season Leaders page. */
-export const LEADER_ROWS = 8;
 
 /** Split into as few pages of ≤ max as possible, balanced (8 → 4+4, never 7+1). */
 function chunkDefs(xs: StatDef[], max: number): StatDef[][] {
@@ -187,14 +182,3 @@ export function tablePages(defs: StatDef[]): StatDef[][] {
   return [main, ...chunkDefs(rest, TABLE_COLS)];
 }
 
-/** Season-page split: the charted headline stat, the 3 leader rows on that page, and the rest (Season Leaders pages). */
-export function seasonSplit(defs: StatDef[]): { main: StatDef | undefined; others: StatDef[]; rest: StatDef[][] } {
-  const main = primaryStat(defs);
-  const others = pickStats(
-    defs.filter((x) => x !== main),
-    SEASON_LEADER_STATS,
-    3,
-  );
-  const rest = defs.filter((x) => x !== main && !others.includes(x));
-  return { main, others, rest: chunkDefs(rest, LEADER_ROWS) };
-}

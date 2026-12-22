@@ -2,7 +2,7 @@ import React, { type CSSProperties, type ReactNode } from 'react';
 import type { TrophyKind } from '../types';
 
 /* ============================================================================
- * BALLON D'LOVE trophy family — 21 original golden inline-SVG trophies.
+ * BALLON D'OR trophy family — 21 original golden inline-SVG trophies.
  *
  * Every trophy shares the same palette, highlights and ceremonial plinth
  * (gold disc → neck → knot → black-marble base with gold bands and an
@@ -44,15 +44,66 @@ interface Paint {
   s: string;
 }
 
-const HEART = 'M50 88 C20 66 2 48 2 28 C2 13 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 13 98 28 C98 48 80 66 50 88 Z';
+/** Five-point star centred on (x, y) with outer radius `r`. */
+function Star({ x, y, r, fill, stroke = O, sw = 1.2, inner = 0.42, rot = 0, o = 1 }: { x: number; y: number; r: number; fill: string; stroke?: string; sw?: number; inner?: number; rot?: number; o?: number }) {
+  const pts = Array.from({ length: 10 }, (_, k) => pt(x, y, k % 2 ? r * inner : r, -90 + rot + 36 * k));
+  return <path d={`M${pts.map(([a, b]) => `${a.toFixed(2)} ${b.toFixed(2)}`).join(' L')} Z`} fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" opacity={o} />;
+}
 
-/** Heart centred on (x, y), `w` px wide (in the 200×280 trophy space). */
-function Heart({ x, y, w, fill, stroke = O, sw = 1.4, hl = true, rot = 0 }: { x: number; y: number; w: number; fill: string; stroke?: string; sw?: number; hl?: boolean; rot?: number }) {
-  const s = w / 96;
+/** Regular pentagon path (vertex up by default). */
+const pentagon = (x: number, y: number, r: number, rot = -90) =>
+  `M${[0, 1, 2, 3, 4].map((k) => pt(x, y, r, rot + 72 * k).map((v) => v.toFixed(2)).join(' ')).join(' L')} Z`;
+
+/** Golden football centred on (x, y): a central pentagon panel with seams
+ *  running out to the next ring of panels. `detail={false}` draws only the
+ *  central panel (for small balls). `id` must be unique inside the trophy. */
+function Ball({ u, id, x, y, r, sw = 1.4, detail = true, hl = true, rot = 0 }: { u: Paint; id: string; x: number; y: number; r: number; sw?: number; detail?: boolean; hl?: boolean; rot?: number }) {
+  const k = r / 75;
+  const seams = [0, 1, 2, 3, 4].map((i) => {
+    const a = -90 + rot + 72 * i;
+    const [x1, y1] = pt(x, y, 36 * k, a);
+    const [x2, y2] = pt(x, y, 56 * k, a);
+    const [l1x, l1y] = pt(x2, y2, 26 * k, a - 52);
+    const [l2x, l2y] = pt(x2, y2, 26 * k, a + 52);
+    const [e1x, e1y] = pt(l1x, l1y, 30 * k, a - 6);
+    const [e2x, e2y] = pt(l2x, l2y, 30 * k, a + 6);
+    return `M${x1} ${y1} L${x2} ${y2} M${x2} ${y2} L${l1x} ${l1y} L${e1x} ${e1y} M${x2} ${y2} L${l2x} ${l2y} L${e2x} ${e2y}`;
+  });
   return (
-    <g transform={`rotate(${rot} ${x} ${y}) translate(${x - 50 * s} ${y - 45 * s}) scale(${s})`}>
-      <path d={HEART} fill={fill} stroke={stroke} strokeWidth={sw / s} strokeLinejoin="round" />
-      {hl && <path d="M26 13 C15 15 10 25 12 36" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth={6} strokeLinecap="round" />}
+    <g>
+      {detail && (
+        <defs>
+          <clipPath id={`${u.p}${id}`}>
+            <circle cx={x} cy={y} r={r - 0.5} />
+          </clipPath>
+        </defs>
+      )}
+      <circle cx={x} cy={y} r={r} fill={u.b} stroke={O} strokeWidth={sw} />
+      {detail ? (
+        <g clipPath={`url(#${u.p}${id})`}>
+          <path d={pentagon(x, y, 36 * k, -90 + rot)} fill="#8a6418" fillOpacity=".42" stroke="#6b4a10" strokeOpacity=".6" strokeWidth={Math.max(1, 2.2 * k)} strokeLinejoin="round" />
+          <path d={seams.join(' ')} fill="none" stroke="#6b4a10" strokeOpacity=".5" strokeWidth={Math.max(0.8, 2 * k)} strokeLinejoin="round" />
+        </g>
+      ) : (
+        <path d={pentagon(x, y, r * 0.42, -90 + rot)} fill={G5} opacity={0.55} />
+      )}
+      {hl && <ellipse cx={x - r * 0.4} cy={y - r * 0.44} rx={r * 0.34} ry={r * 0.17} transform={`rotate(-38 ${x - r * 0.4} ${y - r * 0.44})`} fill={u.s} />}
+    </g>
+  );
+}
+
+/** Classic two-handled trophy cup (used whole or split). */
+function Cup({ u, hl = false }: { u: Paint; hl?: boolean }) {
+  return (
+    <g strokeLinejoin="round">
+      <path d="M48 56 C18 54 16 100 58 108 M152 56 C182 54 184 100 142 108" fill="none" stroke={O} strokeWidth={10} strokeLinecap="round" />
+      <path d="M48 56 C18 54 16 100 58 108 M152 56 C182 54 184 100 142 108" fill="none" stroke={u.m} strokeWidth={7} strokeLinecap="round" />
+      <path d="M88 128 H112 L114 160 H86 Z" fill={u.m} stroke={O} strokeWidth={1.4} />
+      <path d="M70 160 H130 L138 184 H62 Z" fill={u.m} stroke={O} strokeWidth={1.5} />
+      <path d="M40 40 H160 C160 100 134 130 100 134 C66 130 40 100 40 40 Z" fill={u.v} stroke={O} strokeWidth={1.8} />
+      <ellipse cx={100} cy={40} rx={60} ry={7} fill={u.m} stroke={O} strokeWidth={1.4} />
+      <path d="M62 74 H138" stroke={G5} strokeOpacity=".45" strokeWidth={1.6} />
+      {hl && <path d="M54 54 C56 84 66 104 82 118" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth={4} strokeLinecap="round" />}
     </g>
   );
 }
@@ -97,42 +148,18 @@ function Plinth({ u }: { u: Paint }) {
 type Motif = (u: Paint) => ReactNode;
 
 const MOTIFS: Record<TrophyKind, Motif> = {
-  /* Men's Ballon d'Or — golden ball with a ruby heart panel */
-  ballon: (u) => {
-    const cx = 100;
-    const cy = 106;
-    const inner = [0, 1, 2, 3, 4].map((k) => pt(cx, cy, 36, -90 + 72 * k));
-    const spokes = [0, 1, 2, 3, 4].map((k) => {
-      const a = -90 + 72 * k;
-      const [x1, y1] = pt(cx, cy, 36, a);
-      const [x2, y2] = pt(cx, cy, 56, a);
-      const [l1x, l1y] = pt(x2, y2, 26, a - 52);
-      const [l2x, l2y] = pt(x2, y2, 26, a + 52);
-      const [e1x, e1y] = pt(l1x, l1y, 30, a - 6);
-      const [e2x, e2y] = pt(l2x, l2y, 30, a + 6);
-      return `M${x1} ${y1} L${x2} ${y2} M${x2} ${y2} L${l1x} ${l1y} L${e1x} ${e1y} M${x2} ${y2} L${l2x} ${l2y} L${e2x} ${e2y}`;
-    });
-    return (
-      <g>
-        <defs>
-          <clipPath id={`${u.p}cb`}>
-            <circle cx={cx} cy={cy} r={74} />
-          </clipPath>
-        </defs>
-        <path d="M84 176 Q100 186 116 176 L121 196 L79 196 Z" fill={u.m} stroke={O} strokeWidth={1.2} />
-        <circle cx={cx} cy={cy} r={75} fill={u.b} stroke={O} strokeWidth={1.6} />
-        <g clipPath={`url(#${u.p}cb)`}>
-          <path d={`M${inner.map(([x, y]) => `${x} ${y}`).join(' L')} Z`} fill="#b8862a" fillOpacity=".35" stroke="#6b4a10" strokeOpacity=".55" strokeWidth={2.2} strokeLinejoin="round" />
-          <path d={spokes.join(' ')} fill="none" stroke="#6b4a10" strokeOpacity=".45" strokeWidth={2} strokeLinejoin="round" />
-        </g>
-        <Heart x={cx} y={cy + 2} w={44} fill={u.r} />
-        <ellipse cx={70} cy={70} rx={26} ry={13} transform="rotate(-38 70 70)" fill={u.s} />
-        <circle cx={cx} cy={cy} r={75} fill="none" stroke={G1} strokeOpacity=".35" strokeWidth={1} />
-      </g>
-    );
-  },
+  /* Men's Ballon d'Or — the golden ball, an engraved star on its central panel */
+  ballon: (u) => (
+    <g>
+      <path d="M84 176 Q100 186 116 176 L121 196 L79 196 Z" fill={u.m} stroke={O} strokeWidth={1.2} />
+      <Ball u={u} id="cb" x={100} y={106} r={75} sw={1.6} hl={false} />
+      <Star x={100} y={107} r={20} fill={u.v} stroke={O} sw={1.1} />
+      <ellipse cx={70} cy={70} rx={26} ry={13} transform="rotate(-38 70 70)" fill={u.s} />
+      <circle cx={100} cy={106} r={75} fill="none" stroke={G1} strokeOpacity=".35" strokeWidth={1} />
+    </g>
+  ),
 
-  /* Golden Boot — boot with a heart badge */
+  /* Golden Boot — boot with a star badge */
   boot: (u) => (
     <g>
       <ellipse cx={100} cy={190} rx={60} ry={7} fill={G5} opacity={0.35} />
@@ -156,7 +183,8 @@ const MOTIFS: Record<TrophyKind, Motif> = {
       {[62, 82, 118, 140, 158].map((x, i) => (
         <path key={i} d={`M${x - 5} ${178 - i * 0.6} L${x + 5} ${177.5 - i * 0.6} L${x + 3} ${190} L${x - 3} ${190} Z`} fill={u.m} stroke={O} strokeWidth={1} />
       ))}
-      <Heart x={84} y={140} w={34} fill={u.r} />
+      <circle cx={84} cy={142} r={15} fill={u.r} stroke={O} strokeWidth={1.2} />
+      <Star x={84} y={142.5} r={10} fill={u.v} stroke={O} sw={0.8} />
       <path d="M118 120 C138 128 158 134 166 148" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth={3} strokeLinecap="round" />
       <path d="M50 88 C46 110 44 130 46 150" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth={3} strokeLinecap="round" />
     </g>
@@ -181,7 +209,7 @@ const MOTIFS: Record<TrophyKind, Motif> = {
         <path d="M118 64 l9 9 m0 -9 l-9 9 M122 112 l9 9 m0 -9 l-9 9" />
       </g>
       <path d="M68 74 C88 96 102 66 128 92" fill="none" stroke={G1} strokeWidth={2.4} strokeDasharray="5 5" strokeLinecap="round" />
-      <Heart x={140} y={96} w={22} fill={u.r} sw={1} />
+      <Ball u={u} id="co" x={140} y={96} r={9} sw={1} detail={false} hl={false} />
       {/* whistle on its lanyard */}
       <path d="M166 150 C170 160 170 168 164 174" fill="none" stroke="#a5132d" strokeWidth={2.4} />
       <g transform="rotate(-18 150 178)">
@@ -193,7 +221,7 @@ const MOTIFS: Record<TrophyKind, Motif> = {
     </g>
   ),
 
-  /* Sócrates — hands cradling a heart */
+  /* Sócrates — two hands holding up the golden ball */
   humanitarian: (u) => {
     const hand = 'M100 190 C70 190 40 174 28 142 C24 130 30 120 40 122 C48 124 52 134 58 144 C64 154 78 160 100 160 Z';
     const fingers = 'M40 122 C36 108 44 100 52 106 C58 112 60 124 64 134 M52 106 C52 94 62 90 68 98 C72 106 72 120 76 132 M68 98 C70 88 80 88 84 96 C86 106 86 120 88 130';
@@ -201,14 +229,14 @@ const MOTIFS: Record<TrophyKind, Motif> = {
       <g>
         <g stroke={G1} strokeOpacity=".5" strokeWidth={2} strokeLinecap="round">
           {[-150, -125, -100, -80, -55, -30].map((a) => {
-            const [x1, y1] = pt(100, 98, 52, a);
-            const [x2, y2] = pt(100, 98, 70, a);
+            const [x1, y1] = pt(100, 74, 42, a);
+            const [x2, y2] = pt(100, 74, 57, a);
             return <path key={a} d={`M${x1} ${y1} L${x2} ${y2}`} />;
           })}
         </g>
-        <Heart x={100} y={102} w={70} fill={u.r} sw={1.6} />
-        <Spark x={52} y={52} r={7} />
-        <Spark x={150} y={46} r={5} />
+        <Ball u={u} id="hb" x={100} y={76} r={36} sw={1.5} />
+        <Spark x={38} y={38} r={7} />
+        <Spark x={164} y={32} r={5} />
         {[0, 1].map((side) => (
           <g key={side} transform={side ? 'translate(200 0) scale(-1 1)' : undefined}>
             <path d={fingers} fill="none" stroke={O} strokeWidth={9.5} strokeLinecap="round" />
@@ -221,11 +249,10 @@ const MOTIFS: Record<TrophyKind, Motif> = {
     );
   },
 
-  /* Longest Injury — bandaged heart */
+  /* Longest Injury — the golden ball strapped up with crossed physio tape */
   injury: (u) => (
     <g>
-      <Heart x={100} y={112} w={150} fill={u.v} sw={1.8} />
-      <path d="M78 160 L92 146 L86 134 L98 124" fill="none" stroke={G5} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" opacity={0.7} />
+      <Ball u={u} id="ib" x={100} y={104} r={72} sw={1.8} hl={false} />
       {[-34, 34].map((a, i) => (
         <g key={a} transform={`rotate(${a} 100 100)`}>
           <rect x={44} y={88} width={112} height={26} rx={12} fill={CREAM} stroke={O} strokeWidth={1.3} />
@@ -239,11 +266,14 @@ const MOTIFS: Record<TrophyKind, Motif> = {
           {i === 1 && <path d="M92 98 h16 M92 104 h16" stroke="#c9a96a" strokeWidth={1} />}
         </g>
       ))}
-      <path d="M56 70 C52 82 54 96 60 104" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth={3} strokeLinecap="round" />
+      <ellipse cx={66} cy={64} rx={20} ry={10} transform="rotate(-38 66 64)" fill={u.s} />
+      {/* medical cross */}
+      <circle cx={158} cy={164} r={15} fill={u.r} stroke={G2} strokeWidth={1.8} />
+      <path d="M155 155 h6 v6 h6 v6 h-6 v6 h-6 v-6 h-6 v-6 h6 Z" fill={CREAM} stroke={O} strokeWidth={0.6} />
     </g>
   ),
 
-  /* Puskás — ball curling into the top corner with a heart trail */
+  /* Puskás — ball curling into the top corner, motion trail behind it */
   goal: (u) => (
     <g>
       <path d="M44 84 L156 84 L156 188 M44 84 L44 188" stroke={G2} strokeOpacity=".35" strokeWidth={1.4} fill="none" />
@@ -259,10 +289,14 @@ const MOTIFS: Record<TrophyKind, Motif> = {
       <path d="M28 190 L28 64 L172 64 L172 190" fill="none" stroke={u.m} strokeWidth={8} strokeLinejoin="round" />
       <path d="M31 186 L31 67 L168 67" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth={1.6} />
       <path d="M36 176 C66 172 92 146 104 118 C112 100 124 90 140 88" fill="none" stroke={G1} strokeOpacity=".55" strokeWidth={2} strokeDasharray="2 7" strokeLinecap="round" />
-      <Heart x={44} y={172} w={11} fill={u.r} sw={0.8} hl={false} />
-      <Heart x={74} y={160} w={14} fill={u.r} sw={0.8} hl={false} />
-      <Heart x={98} y={132} w={17} fill={u.r} sw={0.9} hl={false} />
-      <Heart x={114} y={104} w={20} fill={u.r} sw={1} hl={false} />
+      {([
+        [44, 174, 4, 0.3],
+        [74, 160, 5.5, 0.45],
+        [98, 133, 7, 0.6],
+        [116, 106, 9, 0.75],
+      ] as const).map(([x, y, r, o]) => (
+        <circle key={x} cx={x} cy={y} r={r} fill={u.b} stroke={O} strokeWidth={0.7} opacity={o} />
+      ))}
       <circle cx={146} cy={92} r={17} fill={u.b} stroke={O} strokeWidth={1.4} />
       <path d="M146 84 l7 5 -3 8 h-8 l-3 -8z" fill={G5} opacity={0.55} />
       <path d="M137 85 C139 81 143 79 147 79" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth={2} strokeLinecap="round" />
@@ -271,29 +305,36 @@ const MOTIFS: Record<TrophyKind, Motif> = {
     </g>
   ),
 
-  /* Longest Contract — signed scroll + ring */
+  /* Longest Contract — signed contract, club crest, wax seal and pen */
   contract: (u) => (
     <g>
       <path d="M48 48 H150 V170 H48 Z" fill={u.pa} stroke={O} strokeWidth={1.2} />
       <rect x={36} y={38} width={126} height={16} rx={8} fill={u.m} stroke={O} strokeWidth={1.2} />
       <rect x={36} y={164} width={126} height={16} rx={8} fill={u.m} stroke={O} strokeWidth={1.2} />
-      <Heart x={99} y={68} w={14} fill={u.r} sw={0.8} hl={false} />
+      <path d="M90 59 H108 V67 C108 73 104 77 99 79 C94 77 90 73 90 67 Z" fill={u.r} stroke={O} strokeWidth={0.9} strokeLinejoin="round" />
+      <Star x={99} y={67.5} r={5} fill={G2} stroke="none" />
       <g stroke="#8a6a3a" strokeWidth={2} strokeLinecap="round" opacity={0.75}>
         <path d="M62 84 H136 M62 94 H130 M62 104 H136 M62 114 H112" />
       </g>
       <path d="M62 140 C68 128 74 146 80 134 C84 126 86 144 94 136 C100 130 104 138 112 134" fill="none" stroke="#7a1022" strokeWidth={2.2} strokeLinecap="round" />
       <path d="M60 148 H114" stroke="#8a6a3a" strokeWidth={1} opacity={0.6} />
-      {/* ring */}
-      <circle cx={140} cy={152} r={20} fill="none" stroke={O} strokeWidth={9} />
-      <circle cx={140} cy={152} r={20} fill="none" stroke={u.m} strokeWidth={7} />
-      <path d="M124 142 C128 136 134 133 140 132" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth={1.6} />
-      <path d="M140 118 L150 128 L140 138 L130 128 Z" fill="#fffaf0" stroke={O} strokeWidth={1.2} />
-      <path d="M140 118 L144 128 L140 138 M130 128 H150" fill="none" stroke="#b8c4d6" strokeWidth={0.8} />
+      {/* wax seal */}
+      <circle cx={136} cy={150} r={15} fill={u.r} stroke={O} strokeWidth={1.1} />
+      <circle cx={136} cy={150} r={11} fill="none" stroke={G2} strokeOpacity=".55" strokeWidth={1} />
+      <Star x={136} y={150.5} r={7.5} fill={G2} stroke="none" />
+      {/* fountain pen resting on the signature line */}
+      <g transform="translate(116 136) rotate(-40)">
+        <path d="M0 0 L12 -4.5 L12 4.5 Z" fill={u.v} stroke={O} strokeWidth={0.9} strokeLinejoin="round" />
+        <rect x={12} y={-5.5} width={44} height={11} rx={3} fill="#1d0b12" stroke={O} strokeWidth={1} />
+        <rect x={40} y={-6.5} width={20} height={13} rx={4} fill={u.m} stroke={O} strokeWidth={1} />
+        <path d="M44 6.5 V12 H54" fill="none" stroke={G2} strokeWidth={1.6} />
+        <path d="M16 -3 H38" stroke="#fff" strokeOpacity=".35" strokeWidth={1.2} strokeLinecap="round" />
+      </g>
       <Spark x={154} y={114} r={6} />
     </g>
   ),
 
-  /* Biggest Disappointment — cracked heart */
+  /* Biggest Disappointment — a trophy cup split clean in two */
   disappointment: (u) => {
     const zig = '100 30, 92 58, 108 82, 94 108, 106 134, 98 162, 100 200';
     return (
@@ -308,27 +349,26 @@ const MOTIFS: Record<TrophyKind, Motif> = {
         </defs>
         <g transform="rotate(-7 100 186) translate(-6 0)">
           <g clipPath={`url(#${u.p}hl)`}>
-            <Heart x={100} y={106} w={150} fill={u.v} sw={1.8} />
+            <Cup u={u} hl />
           </g>
           <polyline points={zig} fill="none" stroke={O} strokeWidth={1.4} clipPath={`url(#${u.p}hl)`} />
         </g>
         <g transform="rotate(7 100 186) translate(6 0)">
           <g clipPath={`url(#${u.p}hr)`}>
-            <Heart x={100} y={106} w={150} fill={u.v} sw={1.8} hl={false} />
+            <Cup u={u} />
           </g>
         </g>
-        <polyline points="100 30, 92 58, 108 82, 94 108, 106 134, 98 162" fill="none" stroke="#a5132d" strokeOpacity=".55" strokeWidth={3} />
+        <polyline points="100 30, 92 58, 108 82, 94 108, 106 134, 98 162" fill="none" stroke={G5} strokeOpacity=".5" strokeWidth={2.4} />
         <path d="M86 178 l6 -6 4 8z M112 182 l5 -7 5 6z M100 190 l3 -5 3 5z" fill={u.v} stroke={O} strokeWidth={0.8} />
       </g>
     );
   },
 
-  /* Blockbuster Transfer — heart with a plane on an orbit */
+  /* Blockbuster Transfer — the golden ball circled by a jet on its orbit */
   transfer: (u) => (
     <g>
       <ellipse cx={100} cy={110} rx={86} ry={36} transform="rotate(-18 100 110)" fill="none" stroke={G2} strokeOpacity=".6" strokeWidth={2} strokeDasharray="7 6" />
-      <Heart x={100} y={112} w={104} fill={u.v} sw={1.6} />
-      <Heart x={100} y={112} w={46} fill={u.r} sw={1} hl={false} />
+      <Ball u={u} id="tb" x={100} y={112} r={50} sw={1.6} />
       <path d="M38 152 C56 160 96 154 132 140" fill="none" stroke={G1} strokeOpacity=".75" strokeWidth={3} strokeLinecap="round" />
       <Head x={138} y={137} a={-24} fill={G2} />
       {/* plane */}
@@ -357,13 +397,13 @@ const MOTIFS: Record<TrophyKind, Motif> = {
       {/* out (ruby, down) */}
       <path d="M142 70 V110" stroke="#e0304d" strokeWidth={8} strokeLinecap="round" />
       <path d="M128 104 L142 122 L156 104 Z" fill="#e0304d" />
-      <Heart x={100} y={96} w={34} fill={u.r} stroke="#ff9aa8" sw={1} />
+      <Ball u={u} id="sb" x={100} y={96} r={15} sw={1.1} detail={false} />
       <path d="M30 50 H70" stroke="#fff" strokeOpacity=".5" strokeWidth={2} strokeLinecap="round" />
     </g>
   ),
 
   /* Longest Goal Drought — a snapped, leaning goalpost on a sun-cracked mound,
-   * a wilted heart drooping from the cracks (deliberately NOT a square goal frame,
+   * a lone ball left in the dust (deliberately NOT a square goal frame,
    * so it never reads like the Puskás net) */
   drought: (u) => (
     <g>
@@ -401,21 +441,20 @@ const MOTIFS: Record<TrophyKind, Motif> = {
         <rect x={128} y={171} width={42} height={8} rx={3} fill={u.m} stroke={O} strokeWidth={1.2} />
         <path d="M128 171 l-4 3 l3 1 l-3 3 l4 1 z" fill={u.v} stroke={O} strokeWidth={0.8} />
       </g>
-      {/* wilted heart on a drooping stem */}
-      <path d="M118 162 C116 132 124 106 140 100 C150 96 156 104 154 114" fill="none" stroke={O} strokeWidth={4.6} strokeLinecap="round" />
-      <path d="M118 162 C116 132 124 106 140 100 C150 96 156 104 154 114" fill="none" stroke={G3} strokeWidth={2.8} strokeLinecap="round" />
-      <path d="M120 140 C112 136 108 128 110 122 C118 124 122 132 120 140 Z" fill={u.v} stroke={O} strokeWidth={1} />
-      <Heart x={154} y={128} w={30} fill={u.r} sw={1.1} rot={170} />
-      <path d="M160 146 C158 150 159 153 161 153 C163 153 164 150 160 146 Z" fill={u.r} stroke={O} strokeWidth={0.6} />
+      {/* the lone ball, untouched */}
+      <path d="M118 152 c-6 -2 -10 1 -12 4 M170 150 c5 -3 10 -1 12 3" fill="none" stroke={G2} strokeOpacity=".45" strokeWidth={1.4} strokeLinecap="round" />
+      <Ball u={u} id="db" x={144} y={136} r={16} sw={1.2} detail={false} />
     </g>
   ),
 
-  /* Assist King — passes converging into a heart target */
+  /* Assist King — three passes converging on a starred target */
   assist: (u) => (
     <g>
       <circle cx={122} cy={86} r={52} fill="none" stroke={G2} strokeOpacity=".35" strokeWidth={2} />
       <circle cx={122} cy={86} r={38} fill="none" stroke={G2} strokeOpacity=".55" strokeWidth={2} />
-      <Heart x={122} y={88} w={46} fill={u.r} sw={1.2} />
+      <circle cx={122} cy={86} r={23} fill={u.r} stroke={O} strokeWidth={1.2} />
+      <circle cx={122} cy={86} r={18} fill="none" stroke={G2} strokeOpacity=".6" strokeWidth={1.2} />
+      <Star x={122} y={87} r={14} fill={u.v} stroke={O} sw={0.9} />
       <path d="M46 176 C70 172 96 150 104 116" fill="none" stroke={G1} strokeWidth={3} strokeDasharray="7 6" strokeLinecap="round" />
       <Head x={106} y={110} a={-74} fill={G2} />
       <path d="M38 124 C58 104 74 92 96 90" fill="none" stroke={G1} strokeWidth={3} strokeDasharray="7 6" strokeLinecap="round" />
@@ -458,7 +497,8 @@ const MOTIFS: Record<TrophyKind, Motif> = {
         </g>
         <path d={wave} fill="none" stroke={O} strokeWidth={1.4} />
         <path d="M150 128 C162 120 170 110 172 96 M140 136 C156 130 170 120 178 104" fill="none" stroke={G1} strokeOpacity=".5" strokeWidth={2} strokeLinecap="round" />
-        <Heart x={122} y={150} w={30} fill={u.r} sw={1} rot={12} />
+        <path d="M112 116 V194" stroke={G2} strokeOpacity=".55" strokeWidth={1.6} strokeDasharray="5 5" />
+        <Ball u={u} id="ob" x={132} y={160} r={13} sw={1.1} detail={false} />
       </g>
     );
   },
@@ -487,26 +527,37 @@ const MOTIFS: Record<TrophyKind, Motif> = {
     </g>
   ),
 
-  /* Most Loyal Fan — megaphone + scarf */
+  /* Most Loyal Fan — a supporter's megaphone (pistol grip, aimed at the pitch,
+     sound waves out of the bell) over a striped club scarf held up high */
   fan: (u) => (
     <g>
-      {[52, 68].map((r) => {
-        const [x1, y1] = pt(140, 70, r, -72);
-        const [x2, y2] = pt(140, 70, r, -12);
-        return <path key={r} d={`M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`} fill="none" stroke={G1} strokeOpacity={r === 52 ? 0.7 : 0.4} strokeWidth={3} strokeLinecap="round" />;
-      })}
-      <Heart x={178} y={28} w={18} fill={u.r} sw={0.8} hl={false} rot={14} />
-      <Heart x={186} y={88} w={13} fill={u.r} sw={0.8} hl={false} rot={20} />
-      {/* megaphone */}
-      <path d="M53.4 132.5 L66.6 147.5 L163.8 97 L116.2 43 Z" fill={u.v} stroke={O} strokeWidth={1.5} strokeLinejoin="round" />
-      <ellipse cx={140} cy={70} rx={36} ry={11} transform="rotate(48.7 140 70)" fill={u.m} stroke={O} strokeWidth={1.5} />
-      <ellipse cx={141} cy={69} rx={30} ry={7} transform="rotate(48.7 141 69)" fill="#2a1a0c" />
-      <path d="M62 128 L122 54" stroke="#fff" strokeOpacity=".5" strokeWidth={3} strokeLinecap="round" />
-      <rect x={44} y={128} width={22} height={16} rx={4} transform="rotate(-41 55 136)" fill={u.m} stroke={O} strokeWidth={1.2} />
-      <path d="M86 128 L78 154 L92 156 L98 124 Z" fill={u.m} stroke={O} strokeWidth={1.2} strokeLinejoin="round" />
-      {/* scarf */}
+      <g transform="rotate(-9 80 100)">
+        {/* sound waves, centred on the cone's apex */}
+        {[136, 152, 168].map((r, i) => {
+          const [x1, y1] = pt(18, 78, r, -17);
+          const [x2, y2] = pt(18, 78, r, 17);
+          return <path key={r} d={`M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`} fill="none" stroke={G1} strokeOpacity={[0.75, 0.5, 0.28][i]} strokeWidth={3.2} strokeLinecap="round" />;
+        })}
+        {/* pistol grip + trigger */}
+        <path d="M74 95 L92 100.5 L88 134 C87.5 137.5 85 139 81.5 138.5 L76 137.5 C72.5 137 71 134.5 71.5 131 Z" fill={u.m} stroke={O} strokeWidth={1.3} strokeLinejoin="round" />
+        <path d="M76 112 H86 M75.5 120 H85.5 M75 128 H85" stroke={G5} strokeOpacity=".55" strokeWidth={1.4} />
+        <path d="M96 102 C102 106 102 114 96 118" fill="none" stroke={O} strokeWidth={4} strokeLinecap="round" />
+        <path d="M96 102 C102 106 102 114 96 118" fill="none" stroke={u.m} strokeWidth={2.2} strokeLinecap="round" />
+        {/* mouthpiece */}
+        <rect x={22} y={70} width={26} height={16} rx={5} fill={u.m} stroke={O} strokeWidth={1.2} />
+        {/* cone + bell */}
+        <path d="M46 69 L138 40 L138 116 L46 87 Z" fill={u.v} stroke={O} strokeWidth={1.5} strokeLinejoin="round" />
+        <ellipse cx={70} cy={78} rx={3.4} ry={16.6} fill={u.m} stroke={O} strokeWidth={1} />
+        <path d="M54 71 L130 47" stroke="#fff" strokeOpacity=".5" strokeWidth={3} strokeLinecap="round" />
+        <ellipse cx={138} cy={78} rx={10} ry={38} fill={u.m} stroke={O} strokeWidth={1.5} />
+        <ellipse cx={139.5} cy={78} rx={6.5} ry={32} fill="#2a1a0c" />
+        <Star x={100} y={78} r={9} fill={u.r} sw={0.9} />
+      </g>
+      <Spark x={34} y={40} r={7} />
+      {/* scarf held up, stripes and a crest star in the middle */}
       <path d="M20 160 C60 150 140 150 180 160 L178 178 C140 168 60 168 22 178 Z" fill="#a5132d" stroke={O} strokeWidth={1.3} strokeLinejoin="round" />
-      <path d="M50 156 L50 172 M80 153 L80 168 M120 153 L120 168 M150 156 L150 172" stroke={G2} strokeWidth={7} />
+      <path d="M50 156 L50 172 M74 154 L74 169 M126 154 L126 169 M150 156 L150 172" stroke={G2} strokeWidth={7} />
+      <Star x={100} y={161} r={7} fill={u.v} sw={0.8} />
       <path d="M20 160 L22 178 M180 160 L178 178" stroke={O} strokeWidth={1} />
       {[24, 30, 36, 166, 172, 178].map((x) => (
         <path key={x} d={`M${x} ${x < 100 ? 177 : 176} l-1 12`} stroke={G2} strokeWidth={2} strokeLinecap="round" />
@@ -551,7 +602,7 @@ const MOTIFS: Record<TrophyKind, Motif> = {
     </g>
   ),
 
-  /* Comeback — circular arrow around a winged heart */
+  /* Comeback — circular arrow around a winged golden ball */
   comeback: (u) => {
     const r = 72;
     const [sx, sy] = pt(100, 106, r, 112);
@@ -569,7 +620,7 @@ const MOTIFS: Record<TrophyKind, Motif> = {
             <path d="M78 98 C62 80 44 76 32 84 C42 88 46 92 48 96 C40 96 36 100 34 106 C44 104 50 106 54 110 C48 112 46 116 46 122 C58 116 70 114 80 116 Z" fill={u.v} stroke={O} strokeWidth={1.2} strokeLinejoin="round" />
           </g>
         ))}
-        <Heart x={100} y={108} w={52} fill={u.r} sw={1.2} />
+        <Ball u={u} id="wb" x={100} y={106} r={25} sw={1.3} />
         <path d="M86 150 C90 140 96 136 100 130 C104 136 110 140 114 150 C108 146 104 148 100 156 C96 148 92 146 86 150 Z" fill="#e0304d" opacity={0.8} />
         <path d="M94 150 C96 144 100 140 100 140 C100 140 104 144 106 150 C103 148 100 150 100 154 C100 150 97 148 94 150 Z" fill={G2} />
       </g>
@@ -591,7 +642,7 @@ const MOTIFS: Record<TrophyKind, Motif> = {
         <ellipse cx={74} cy={124} rx={8} ry={5} fill="#e0304d" opacity={0.45} />
         <ellipse cx={126} cy={124} rx={8} ry={5} fill="#e0304d" opacity={0.45} />
         <path d="M78 40 C84 30 94 28 100 34" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth={3} strokeLinecap="round" />
-        <Heart x={172} y={70} w={22} fill={u.r} sw={0.9} rot={16} />
+        <Ball u={u} id="mb" x={170} y={72} r={12} sw={1} detail={false} />
         <Spark x={30} y={60} r={7} />
         <Spark x={160} y={170} r={5} />
       </g>
@@ -617,7 +668,7 @@ const MOTIFS: Record<TrophyKind, Motif> = {
       {[64, 136].map((x) => (
         <path key={x} d={`M${x} 157 l6 6 -6 6 -6 -6z`} fill={u.r} stroke={O} strokeWidth={0.8} />
       ))}
-      <Heart x={100} y={130} w={30} fill={u.r} sw={1} />
+      <Ball u={u} id="kb" x={100} y={130} r={16} sw={1.1} detail={false} />
       <path d="M52 100 L56 146" stroke="#fff" strokeOpacity=".45" strokeWidth={3} strokeLinecap="round" />
     </g>
   ),
@@ -639,21 +690,24 @@ const MOTIFS: Record<TrophyKind, Motif> = {
         <rect x={80} y={70} width={66} height={92} rx={7} fill={u.r} stroke={G2} strokeWidth={2.4} />
         <rect x={86} y={76} width={54} height={80} rx={4} fill="none" stroke={G1} strokeOpacity=".35" strokeWidth={1} />
         <path d="M86 80 L106 80" stroke="#fff" strokeOpacity=".55" strokeWidth={3} strokeLinecap="round" />
-        <Heart x={113} y={118} w={26} fill="none" stroke={G2} sw={2.2} hl={false} />
-        <path d="M113 104 L108 116 L116 120 L110 134" fill="none" stroke={G2} strokeWidth={2} strokeLinejoin="round" />
+      </g>
+      {/* the committee's gavel */}
+      <g transform="translate(58 150) rotate(-38)">
+        <rect x={-3.5} y={6} width={7} height={40} rx={3} fill={u.v} stroke={O} strokeWidth={1} />
+        <rect x={-19} y={-9} width={38} height={18} rx={4} fill={u.m} stroke={O} strokeWidth={1.2} />
+        <rect x={-21} y={-10.5} width={6} height={21} rx={2} fill={u.v} stroke={O} strokeWidth={1} />
+        <rect x={15} y={-10.5} width={6} height={21} rx={2} fill={u.v} stroke={O} strokeWidth={1} />
+        <path d="M-13 -5 H11" stroke="#fff" strokeOpacity=".5" strokeWidth={1.6} strokeLinecap="round" />
       </g>
       <Spark x={168} y={44} r={6} />
     </g>
   ),
 
-  /* Most Down Bad — melting, drooping heart */
+  /* Most Down Bad — a slumped, melting golden ball */
   downbad: (u) => (
     <g>
       <ellipse cx={100} cy={188} rx={56} ry={7} fill={u.v} stroke={O} strokeWidth={1.2} />
-      <g transform="rotate(8 100 100)">
-        <Heart x={100} y={92} w={140} fill={u.v} sw={1.8} hl={false} />
-      </g>
-      {/* drips */}
+      {/* drips run out from under the ball */}
       <path
         d="M58 120 C58 142 54 150 54 160 C54 168 64 168 64 160 C64 150 66 140 70 132 Z M84 140 C84 160 80 172 80 180 C80 188 92 188 92 180 C92 168 94 156 96 146 Z M116 142 C118 150 120 160 120 168 C120 174 130 174 130 168 C130 158 128 148 128 138 Z M138 128 C140 136 144 142 144 150 C144 156 152 156 152 150 C152 142 148 132 146 122 Z"
         fill={u.v}
@@ -662,11 +716,14 @@ const MOTIFS: Record<TrophyKind, Motif> = {
         strokeLinejoin="round"
       />
       <path d="M86 150 C86 162 84 170 84 176" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth={2} strokeLinecap="round" />
-      <path d="M50 64 C46 76 48 88 54 96" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth={3.2} strokeLinecap="round" />
+      <g transform="rotate(8 100 94)">
+        <Ball u={u} id="bb" x={100} y={94} r={62} sw={1.8} hl={false} rot={36} />
+      </g>
+      <path d="M50 66 C46 78 48 90 54 98" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth={3.2} strokeLinecap="round" />
       {/* sad face */}
-      <path d="M78 92 C82 98 88 98 92 94 M112 96 C116 100 122 100 126 94" fill="none" stroke={G5} strokeWidth={2.6} strokeLinecap="round" />
-      <path d="M90 118 C96 112 108 112 114 120" fill="none" stroke={G5} strokeWidth={2.6} strokeLinecap="round" />
-      <path d="M130 104 C128 110 130 114 133 114 C136 114 137 110 133 104 Z" fill="#cfe4ff" opacity={0.9} />
+      <path d="M80 88 C84 94 90 94 94 90 M108 92 C112 96 118 96 122 90" fill="none" stroke={O} strokeWidth={2.8} strokeLinecap="round" />
+      <path d="M88 114 C94 108 106 108 112 116" fill="none" stroke={O} strokeWidth={2.8} strokeLinecap="round" />
+      <path d="M126 100 C124 106 126 110 129 110 C132 110 133 106 129 100 Z" fill="#cfe4ff" opacity={0.9} />
     </g>
   ),
 };

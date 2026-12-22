@@ -74,6 +74,12 @@ export function sanitizeContent(raw: unknown): Content {
     second: placement(a.second),
     third: placement(a.third),
     revealed: a.revealed === true,
+    seasons: Object.fromEntries(
+      SEASONS.map((sid) => {
+        const r = a.seasons?.[sid];
+        return [sid, { first: placement(r?.first), second: placement(r?.second), third: placement(r?.third), revealed: r?.revealed === true }];
+      }),
+    ) as Award['seasons'],
   }));
 
   const toty = { ...d.toty };
@@ -118,6 +124,7 @@ export function sanitizeContent(raw: unknown): Content {
         return [p.id, { headline: str(m.headline), body: str(m.body), signature: str(m.signature) }];
       }),
     ),
+    closing: { headline: str(c.closing?.headline), message: str(c.closing?.message), signoff: str(c.closing?.signoff) },
     pages,
   };
 }
