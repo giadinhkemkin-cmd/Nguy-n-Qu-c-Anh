@@ -44,7 +44,7 @@ export function DataTab() {
   const exportOff = saving || canSave === 'no';
   const noSaveNote = canSave === 'no' && <p className="adm-warn">Saving files isn&rsquo;t available in this view. Open the site directly to download.</p>;
 
-  const exportBackup = () => exportFile(JSON.stringify(draft, null, 2), `ballon-dlove-backup-${stamp()}.json`, 'Backup downloaded');
+  const exportBackup = () => exportFile(JSON.stringify(draft, null, 2), `ballon-dor-backup-${stamp()}.json`, 'Backup downloaded');
 
   const exportHosting = () => exportFile(JSON.stringify(toPublished(draft), null, 2), 'content.json', 'content.json downloaded');
 

@@ -2,7 +2,7 @@ import React, { type CSSProperties, type ReactNode } from 'react';
 import type { TrophyKind } from '../types';
 
 /* ============================================================================
- * BALLON D'LOVE trophy family — 21 original golden inline-SVG trophies.
+ * BALLON D'OR trophy family — 21 original golden inline-SVG trophies.
  *
  * Every trophy shares the same palette, highlights and ceremonial plinth
  * (gold disc → neck → knot → black-marble base with gold bands and an

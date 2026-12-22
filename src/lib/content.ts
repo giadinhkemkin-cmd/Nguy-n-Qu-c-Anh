@@ -5,6 +5,22 @@ import { SEASON_IDS, defaultContent, emptyResult } from '../data/defaults';
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/* ---- Version 1 → 2 (one-time, applied when stored content is older) -------
+ * The client renamed the night from "Ballon d'Love" to a plain "Ballon d'Or"
+ * and set the ceremony to 26 Dec 2026, 12:00 Chicago time. Content saved
+ * before that still holds the old defaults: replace them only where they are
+ * still the untouched old defaults, never over the organiser's own edits. */
+const OLD_TITLE = "BALLON D'LOVE 2026";
+const OLD_CONCEPT =
+  "BALLON D'LOVE is a football-style awards ceremony for the romantic careers of seven players. Every date is a match, every relationship a contract, and every heartbreak an injury.";
+function migrateEventV1(e: Content['event'], d: Content['event'], v1: boolean): Content['event'] {
+  if (!v1) return e;
+  const out = { ...e };
+  if (out.title === OLD_TITLE) out.title = d.title;
+  if (!out.date && !out.time) Object.assign(out, { date: d.date, time: d.time, timezone: d.timezone });
+  return out;
+}
+
 /** Merge a possibly partial / older content object onto the defaults so every
  *  field the UI expects exists. Unknown extra fields are dropped. */
 export function normalizeContent(input: unknown): Content {
@@ -39,12 +55,14 @@ export function normalizeContent(input: unknown): Content {
 
   const statDefs = Array.isArray(c.statDefs) && c.statDefs.length ? c.statDefs : d.statDefs;
 
+  const v1 = c.version !== 2;
   return {
-    version: 1,
-    event: { ...d.event, ...(isObj(c.event) ? c.event : {}) },
+    version: 2,
+    event: migrateEventV1({ ...d.event, ...(isObj(c.event) ? c.event : {}) }, d.event, v1),
     about: {
       ...d.about,
       ...(isObj(c.about) ? c.about : {}),
+      ...(v1 && isObj(c.about) && c.about.concept === OLD_CONCEPT ? { concept: d.about.concept } : {}),
       glossary: isObj(c.about) && Array.isArray(c.about.glossary) ? c.about.glossary : d.about.glossary,
     },
     players,

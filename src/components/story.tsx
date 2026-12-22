@@ -53,7 +53,7 @@ export function StoryShell({ ctx, section, background = 'spotlight', beams, deco
           <div className="brand">
             <BrandMark />
             <span>
-              BALLON D'LOVE
+              BALLON D'OR
               <small>2026 · AWARDS CEREMONY</small>
             </span>
           </div>

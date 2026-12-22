@@ -1,5 +1,5 @@
 /* ============================================================================
- * BALLON D'LOVE 2026 — content model
+ * BALLON D'OR 2026 — content model
  * Every piece of text, photo, statistic and result shown on the site lives in
  * a single `Content` object. The admin dashboard edits a *draft* copy; the
  * public viewer shows the *published* copy (see src/store/store.tsx).
@@ -36,7 +36,7 @@ export interface Player {
 }
 
 export interface EventInfo {
-  title: string; // "BALLON D'LOVE 2026"
+  title: string; // "BALLON D'OR 2026"
   tagline: string;
   welcome: string;
   /** 'YYYY-MM-DD' or '' (placeholder) */
@@ -178,7 +178,8 @@ export interface PageSetting {
 }
 
 export interface Content {
-  version: 1;
+  /** 2 = renamed to Ballon d'Or, ceremony set for 26 Dec 2026 12:00 Chicago (see migrateV1) */
+  version: 2;
   event: EventInfo;
   about: AboutContent;
   players: Player[];

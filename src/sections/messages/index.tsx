@@ -664,7 +664,7 @@ function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: num
         <div className="anim-zoom" style={d(200)}>
           <div className="msg-print__inner">
             <PlayerPhoto player={player} className="msg-print__photo" initialsSize={110} />
-            <div className="msg-print__cap">{caption || `Ballon d'Love ${year(content)}`}</div>
+            <div className="msg-print__cap">{caption || `Ballon d'Or ${year(content)}`}</div>
           </div>
           <PaperClip className="msg-print__clip" />
         </div>
@@ -678,7 +678,7 @@ function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: num
         <header className="msg-paper__head">
           <BrandMark size={40} />
           <div>
-            <b>Ballon d'Love</b>
+            <b>Ballon d'Or</b>
             <small>Official correspondence · Nº {pad2(n)}</small>
           </div>
         </header>

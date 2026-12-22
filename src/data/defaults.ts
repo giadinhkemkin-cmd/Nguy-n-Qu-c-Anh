@@ -122,14 +122,14 @@ export const TOTY_SLOTS: { slot: TotySlot; label: string; short: string }[] = [
 export const defaultContent = (): Content => {
   const players = defaultPlayers();
   return {
-    version: 1,
+    version: 2,
     event: {
-      title: "BALLON D'LOVE 2026",
+      title: "BALLON D'OR 2026",
       tagline: 'The Golden Heart, The Broken Contracts, The Untold Stories',
       welcome:
         'Players, legends and loyal fans, welcome to the red carpet. Tonight we honour four seasons of goals, transfers, heartbreaks and comebacks. Take your seat: the golden night begins.',
-      date: '',
-      time: '',
+      date: '2026-12-26',
+      time: '12:00',
       timezone: 'America/Chicago',
       location: 'Chicago, IL',
       venue: '',
@@ -137,7 +137,7 @@ export const defaultContent = (): Content => {
     },
     about: {
       concept:
-        "BALLON D'LOVE is a football-style awards ceremony for the romantic careers of seven players. Every date is a match, every relationship a contract, and every heartbreak an injury.",
+        "BALLON D'OR is a football-style awards ceremony for the romantic careers of seven players. Every date is a match, every relationship a contract, and every heartbreak an injury.",
       history:
         'Four seasons, from September 2022 to December 2026, hold too many stories to leave to memory. This night gathers them into statistics, nominations and trophies, so that every season gets the ceremony it deserves.',
       mission:

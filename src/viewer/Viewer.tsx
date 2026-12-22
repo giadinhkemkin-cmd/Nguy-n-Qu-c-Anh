@@ -137,7 +137,7 @@ function TopBar({ audience, current, stories, base, onPresent, data, story }: { 
       <a className="topbar__brand" href={`#${base}/${stories[0].id}`}>
         <BrandMark size={34} />
         <span>
-          BALLON D'LOVE <em>2026</em>
+          BALLON D'OR <em>2026</em>
         </span>
       </a>
       <nav className="topbar__nav" aria-label="Sections">
@@ -223,10 +223,10 @@ function ZipMenuInner({ data, story }: { data: Data; story: StoryDef }) {
             <button className={fmt === 'png' ? 'is-on' : ''} onClick={() => setFmt('png')}>PNG</button>
             <button className={fmt === 'jpeg' ? 'is-on' : ''} onClick={() => setFmt('jpeg')}>JPG</button>
           </div>
-          <button role="menuitem" onClick={() => zip(secStories, `ballon-dlove-2026-${sec.num}-${sec.id}`)}>
+          <button role="menuitem" onClick={() => zip(secStories, `ballon-dor-2026-${sec.num}-${sec.id}`)}>
             This section <small>{sec.label} · {secStories.length} page{secStories.length > 1 ? 's' : ''}</small>
           </button>
-          <button role="menuitem" onClick={() => zip(data.stories, 'ballon-dlove-2026-all-pages')}>
+          <button role="menuitem" onClick={() => zip(data.stories, 'ballon-dor-2026-all-pages')}>
             All pages <small>{data.stories.length} pages</small>
           </button>
         </div>
@@ -348,7 +348,7 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
         <a className="topbar__brand" href={`#${base}/${stories[0].id}`} onClick={() => scrollToStory(stories[0].id)}>
           <BrandMark size={28} />
           <span>
-            BALLON D'LOVE <em>2026</em>
+            BALLON D'OR <em>2026</em>
           </span>
         </a>
         <button className="feed__menu-btn" onClick={() => setMenu(true)} aria-label="Open sections menu">
@@ -399,7 +399,7 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
           ) : (
             <>
               <FormatToggle fmt={fmt} setFmt={setFmt} className="fmt-toggle--lg" />
-              <button className="btn btn--ghost" disabled={ex.busy} onClick={() => ex.downloadZip(stories.map(data.exportItem), fmt, 'ballon-dlove-2026-all-pages')}>
+              <button className="btn btn--ghost" disabled={ex.busy} onClick={() => ex.downloadZip(stories.map(data.exportItem), fmt, 'ballon-dor-2026-all-pages')}>
                 <DownloadIcon /> Download all {stories.length} pages ({fmt === 'png' ? 'PNG' : 'JPG'} · ZIP)
               </button>
             </>

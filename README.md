@@ -1,4 +1,4 @@
-# BALLON D'LOVE 2026
+# BALLON D'OR 2026
 
 *The Golden Heart, The Broken Contracts, The Untold Stories.*
 
@@ -12,8 +12,8 @@ This is an **awards presentation platform, not a voting platform**. It shows nom
 
 | # | Section | Pages |
 |---|---------|-------|
-| 01 | **Home**: Welcome to BALLON D'LOVE 2026 | Opening poster: trophy, tagline, welcome, date / time / location, live countdown |
-| 02 | **About**: What Is BALLON D'LOVE? | Concept and history, and the complete list of award categories |
+| 01 | **Home**: Welcome to BALLON D'OR 2026 | Opening poster: trophy, tagline, welcome, date / time / location, live countdown |
+| 02 | **About**: What Is BALLON D'OR? | Concept and history, and the complete list of award categories |
 | 03 | **Nominees**: Meet the Players | Squad line-up, plus one premium player card per player (profile, bio and nominations) |
 | 04 | **Statistics**: Four Seasons of Romance | Overview, league table, season leaders for every stat, one career stats card per player |
 | 05 | **Team of the Year**: The Ultimate Seven | Seven golden markers on a pitch (GK, 2 DEF, CM, 2 W, CF) |

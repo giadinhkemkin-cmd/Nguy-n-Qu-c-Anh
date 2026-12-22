@@ -38,12 +38,12 @@ export interface SectionDef {
   id: SectionId;
   num: string; // "01"
   label: string; // "Home"
-  title: string; // "Welcome to BALLON D'LOVE 2026"
+  title: string; // "Welcome to BALLON D'OR 2026"
 }
 
 export const SECTIONS: SectionDef[] = [
-  { id: 'home', num: '01', label: 'Home', title: "Welcome to BALLON D'LOVE 2026" },
-  { id: 'about', num: '02', label: 'About', title: "What Is BALLON D'LOVE?" },
+  { id: 'home', num: '01', label: 'Home', title: "Welcome to BALLON D'OR 2026" },
+  { id: 'about', num: '02', label: 'About', title: "What Is BALLON D'OR?" },
   { id: 'nominees', num: '03', label: 'Nominees', title: 'Meet the Players' },
   { id: 'stats', num: '04', label: 'Statistics', title: 'Four Seasons of Romance' },
   { id: 'toty', num: '05', label: 'Team of the Year', title: 'The Ultimate Seven' },

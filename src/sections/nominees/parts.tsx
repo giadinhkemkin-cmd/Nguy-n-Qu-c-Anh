@@ -36,7 +36,7 @@ export function nominationAwards(content: Content, player: Player): Award[] {
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** Circular "NOMINEE · BALLON D'LOVE 2026" seal (inline SVG, unique ids). */
+/** Circular "NOMINEE · BALLON D'OR 2026" seal (inline SVG, unique ids). */
 export function NomineeSeal({ size = 170, className, style }: { size?: number; className?: string; style?: React.CSSProperties }) {
   const uid = React.useId().replace(/:/g, '');
   const ring = `nmr${uid}`;
@@ -66,7 +66,7 @@ export function NomineeSeal({ size = 170, className, style }: { size?: number; c
       <circle cx="100" cy="100" r="58" fill="none" stroke={`url(#${gold})`} strokeWidth="1" opacity=".6" />
       <text fill={`url(#${gold})`} style={{ fontFamily: 'Cinzel, serif', fontWeight: 700, fontSize: 15.5, letterSpacing: '0.14em' }}>
         <textPath href={`#${ring}`} startOffset="0" textLength="458" lengthAdjust="spacing">
-          NOMINEE ✦ BALLON D'LOVE ✦ 2026 ✦ OFFICIAL ✦
+          NOMINEE ✦ BALLON D'OR ✦ 2026 ✦ OFFICIAL ✦
         </textPath>
       </text>
       <path

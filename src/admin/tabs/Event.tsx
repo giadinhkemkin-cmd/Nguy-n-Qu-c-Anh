@@ -39,7 +39,7 @@ export function EventTab() {
           <Card title="Headline">
             <div className="adm-form">
               <Field label="Event title" wide>
-                <TextInput value={e.title} onChange={(v) => edit.event({ title: v })} placeholder="BALLON D'LOVE 2026" />
+                <TextInput value={e.title} onChange={(v) => edit.event({ title: v })} placeholder="BALLON D'OR 2026" />
               </Field>
               <Field label="Tagline" wide>
                 <TextInput value={e.tagline} onChange={(v) => edit.event({ tagline: v })} placeholder="The Golden Heart, The Broken Contracts, The Untold Stories" />

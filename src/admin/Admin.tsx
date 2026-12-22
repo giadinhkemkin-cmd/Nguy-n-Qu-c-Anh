@@ -53,7 +53,7 @@ function AdminInner({ tab }: { tab?: string }) {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = "Control Room · BALLON D'LOVE 2026";
+    document.title = "Control Room · BALLON D'OR 2026";
     document.documentElement.classList.add('adm-root');
     return () => {
       document.title = prev;
@@ -94,7 +94,7 @@ function AdminInner({ tab }: { tab?: string }) {
         <span>
           <b>No login:</b> this dashboard edits the copy stored in this browser on this device. Visitors only see what you publish.
         </span>
-        <span>BALLON D'LOVE 2026 · Control Room</span>
+        <span>BALLON D'OR 2026 · Control Room</span>
       </footer>
     </div>
   );
@@ -131,7 +131,7 @@ function AdminHeader({ active }: { active: AdminTabId }) {
           <BrandMark size={34} />
           <span>
             <span>
-              BALLON D'LOVE <em>2026</em>
+              BALLON D'OR <em>2026</em>
             </span>
             <small>Control Room</small>
           </span>

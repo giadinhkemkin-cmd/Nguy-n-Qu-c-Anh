@@ -8,7 +8,7 @@ import { isMainAward } from '../../lib/content';
 import './about.css';
 
 /* ============================================================================
- * PAGE 2 — ABOUT. "What Is BALLON D'LOVE?"
+ * PAGE 2 — ABOUT. "What Is BALLON D'OR?"
  *   about-intro    concept + key facts (players / seasons / awards) + timeline + history
  *   about-awards   the complete list of award categories and how each is decided:
  *                  main awards → a podium every season; special awards → one winner
@@ -18,7 +18,7 @@ import './about.css';
 
 export function aboutStories(_content: Content): StoryDef[] {
   return [
-    { id: 'about-intro', section: 'about', title: "What Is Ballon d'Love?", render: (ctx) => <AboutIntro ctx={ctx} /> },
+    { id: 'about-intro', section: 'about', title: "What Is Ballon d'Or?", render: (ctx) => <AboutIntro ctx={ctx} /> },
     { id: 'about-awards', section: 'about', title: 'Award Categories', render: (ctx) => <AboutAwards ctx={ctx} /> },
   ];
 }
@@ -32,9 +32,9 @@ const tier = (len: number, steps: [number, number][], min: number) => {
 };
 const txt = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
-/** "BALLON D'LOVE 2026" → "BALLON D'LOVE" */
+/** "BALLON D'OR 2026" → "BALLON D'OR" */
 function brandName(content: Content) {
-  const t = txt(content.event.title) || "BALLON D'LOVE 2026";
+  const t = txt(content.event.title) || "BALLON D'OR 2026";
   return t.replace(/[\s·—-]+(?:19|20)\d{2}$/, '').trim() || t;
 }
 
@@ -343,7 +343,7 @@ function AboutAwards({ ctx }: { ctx: StoryCtx }) {
             {specialMore === 0 && specialShown.length % 2 === 1 && (
               <li className="ab-aw-item ab-aw-item--end" aria-hidden>
                 <BrandMark size={54} />
-                <span className="ab-aw-end-txt">{txt(ctx.content.event.title) || "BALLON D'LOVE 2026"}</span>
+                <span className="ab-aw-end-txt">{txt(ctx.content.event.title) || "BALLON D'OR 2026"}</span>
               </li>
             )}
             {specialMore > 0 && (

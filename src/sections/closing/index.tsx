@@ -251,7 +251,7 @@ function Finale({ ctx }: { ctx: StoryCtx }) {
   const headline = cl.headline?.trim() || 'Full Time';
   const message = cl.message?.trim() ?? '';
   const signoff = cl.signoff?.trim() ?? '';
-  const title = ev.title?.trim() || "BALLON D'LOVE 2026";
+  const title = ev.title?.trim() || "BALLON D'OR 2026";
   const date = fmtDate(ev.date);
   const location = ev.location?.trim() ?? '';
   const venue = ev.venue?.trim() ?? '';

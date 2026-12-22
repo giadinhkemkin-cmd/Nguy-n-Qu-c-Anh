@@ -1,7 +1,7 @@
 import React, { type CSSProperties } from 'react';
 
 /* ============================================================================
- * <HeroTrophy> — the original "Ballon d'Love" trophy, drawn as inline SVG.
+ * <HeroTrophy> — the original "Ballon d'Or" trophy, drawn as inline SVG.
  * A golden football whose central panel is a heart, held by a crown collar on
  * a fluted, flared gold stem, standing on a black lacquer plinth with an
  * engraved gold plate. Halo, light rays, specular highlights, rim light,
@@ -146,7 +146,7 @@ export function HeroTrophy({
   width = 480,
   className,
   style,
-  engraving = "BALLON D'LOVE",
+  engraving = "BALLON D'OR",
   subEngraving = 'THE GOLDEN HEART · MMXXVI',
   rays = true,
   halo = true,
@@ -158,7 +158,7 @@ export function HeroTrophy({
   const url = (n: string) => `url(#${id(n)})`;
   const height = (width * TROPHY_VB.h) / TROPHY_VB.w;
   // fit the engraving onto the 236px plate (Cinzel 900 caps ≈ 0.8em + tracking)
-  const engr = engraving.trim() || "BALLON D'LOVE";
+  const engr = engraving.trim() || "BALLON D'OR";
   const engrSize = Math.max(7, Math.min(19, Math.floor(222 / (engr.length * 0.92))));
   const engrTrack = engrSize >= 15 ? 2.2 : 1;
 

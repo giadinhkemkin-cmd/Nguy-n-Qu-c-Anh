@@ -39,7 +39,7 @@ export function useStories(audience: Audience, opts?: { includeHidden?: boolean 
       const p = position.get(story.id);
       const num = String((p?.global ?? 0) + 1).padStart(2, '0');
       const { still: _s, ...ctx } = ctxFor(story);
-      return { story, ctx, name: `ballon-dlove-2026-${num}-${slugify(story.title)}` };
+      return { story, ctx, name: `ballon-dor-2026-${num}-${slugify(story.title)}` };
     },
     [ctxFor, position],
   );
