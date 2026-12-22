@@ -2,6 +2,8 @@
  * IndexedDB is used instead of localStorage because uploaded photos are stored
  * as data URLs and quickly exceed localStorage's ~5 MB limit. */
 
+/* Storage id from the first version of the site. Never rename it: drafts and
+ * photos already saved on a device are found under this name. */
 const DB_NAME = 'ballon-dlove-2026';
 const STORE = 'kv';
 

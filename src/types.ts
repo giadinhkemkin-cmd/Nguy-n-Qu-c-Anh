@@ -178,8 +178,10 @@ export interface PageSetting {
 }
 
 export interface Content {
-  /** 2 = renamed to Ballon d'Or, ceremony set for 26 Dec 2026 12:00 Chicago (see migrateV1) */
-  version: 2;
+  /** Content format version (see the migrations in src/lib/content.ts):
+   *  2 = renamed to Ballon d'Or, ceremony set for 26 Dec 2026 12:00 Chicago;
+   *  3 = default copy rewritten in plain football language. */
+  version: 3;
   event: EventInfo;
   about: AboutContent;
   players: Player[];

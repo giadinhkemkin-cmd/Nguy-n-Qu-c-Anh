@@ -21,7 +21,7 @@ const portrait = (hue: number, label: string) =>
 
 export function fixtureContent(): Content {
   const c = defaultContent();
-  const nick = ['The Maestro', 'Cupid', 'The Wall', 'Golden Boy', 'El Mago', 'Captain Heart', 'The Phantom'];
+  const nick = ['The Maestro', 'The Engine', 'The Wall', 'Golden Boy', 'El Mago', 'The Captain', 'The Phantom'];
   const pos = ['Striker', 'Playmaker', 'Defender', 'Winger', 'Midfielder', 'Goalkeeper', 'Winger'];
   c.players.forEach((p, i) => {
     p.nickname = nick[i];

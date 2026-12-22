@@ -164,7 +164,7 @@ function HomeStory({ ctx }: { ctx: StoryCtx }) {
       {/* ---------- the trophy ---------- */}
       {/* static on purpose: the plinth must stay planted on the carpet */}
       <div className="hm-trophy anim-zoom" style={d(300)}>
-        <TrophyMemo width={540} engraving={(lead ? `${lead} ${hero}` : hero).toUpperCase()} subEngraving={`THE GOLDEN HEART${year ? ` · ${year}` : ''}`} />
+        <TrophyMemo width={540} engraving={(lead ? `${lead} ${hero}` : hero).toUpperCase()} subEngraving={`AWARDS CEREMONY${year ? ` · ${year}` : ''}`} />
       </div>
 
       {/* ---------- welcome + ticket: one column, top fixed under the plinth ---------- */}

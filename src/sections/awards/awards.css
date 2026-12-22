@@ -13,7 +13,7 @@
 .aw-chip--open { border: 1.5px solid var(--line); color: var(--gold-1); background: rgba(224, 183, 90, .12); }
 .aw-chip__wax {
   display: inline-block; flex: none; width: 13px; height: 13px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff9aa8, #c81d3a 45%, #5a0717 100%);
+  background: radial-gradient(circle at 35% 30%, #ec5b63, #c81d3a 45%, #5a0717 100%);
   box-shadow: 0 0 0 2px rgba(90, 7, 23, .6);
 }
 .aw-chip__star {
@@ -42,17 +42,17 @@
 .aw-ov__group em { font-style: normal; font-family: var(--f-cond); font-size: 24px; letter-spacing: .2em; color: var(--muted); }
 
 /* ---------- part I: main awards, season by season ---------- */
-.aw-ovm { width: 100%; display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
+.aw-ovm { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .aw-ovm__card {
-  position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; border-radius: 22px;
+  position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 14px; border-radius: 22px;
   border: 1.5px solid var(--line);
   background:
     radial-gradient(260px 140px at 70px 40px, rgba(246, 220, 138, .14), transparent 70%),
     linear-gradient(180deg, rgba(44, 16, 26, .82), rgba(14, 9, 15, .9));
   box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 244, 205, .14);
 }
-.aw-ovm__head { display: flex; align-items: center; gap: 16px; height: 98px; }
-.aw-ovm__trophy { flex: none; width: 70px; height: 98px; display: flex; align-items: flex-end; justify-content: center; }
+.aw-ovm__head { display: flex; align-items: center; gap: 16px; height: 90px; }
+.aw-ovm__trophy { flex: none; width: 70px; height: 90px; display: flex; align-items: flex-end; justify-content: center; }
 .aw-ovm__trophy svg { display: block; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .5)); }
 .aw-ovm__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .aw-ovm__name { font-family: var(--f-display); font-weight: 900; line-height: 1.05; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: .04em; }
@@ -60,7 +60,7 @@
 .aw-ovm__num { flex: none; align-self: flex-start; margin-top: 6px; font-style: normal; font-family: var(--f-cond); font-size: 22px; letter-spacing: .2em; color: var(--muted); }
 .aw-ovm__seasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .aw-ovm__cell {
-  min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 12px 8px 12px; border-radius: 14px;
+  min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 10px 8px 10px; border-radius: 14px;
   border: 1px solid var(--line-soft); background: rgba(7, 5, 10, .45);
 }
 .aw-ovm__cell.is-open { border-color: var(--line); background: linear-gradient(180deg, rgba(70, 48, 20, .55), rgba(20, 12, 12, .85)); }
@@ -77,7 +77,7 @@
 .aw-ovm__cell.is-open .aw-ovm__stat { color: var(--gold-2); }
 
 /* ---------- part II: special awards ---------- */
-.aw-ovs { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 18px; }
+.aw-ovs { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-top: 16px; }
 .aw-ovs__cell {
   min-width: 0; display: flex; align-items: center; gap: 12px; height: 106px; padding: 0 14px 0 10px; border-radius: 16px;
   border: 1px solid var(--line-soft);
@@ -136,6 +136,11 @@
 .aw-head > * { flex: none; }
 .aw-head > .aw-trophy { flex: 1 1 0; }
 .aw-trophy { position: relative; flex: 1 1 0; min-height: 200px; max-height: 372px; margin-top: 8px; display: flex; justify-content: center; }
+/* main awards have one page per season: a fixed trophy slot (shrinking only when a
+ * season's podium really needs the room) keeps the title at the same height on
+ * S1..S4, so swiping through the seasons doesn't make it jump. The spare height
+ * collects between the description and the podium instead. */
+.aw-award--main .aw-head > .aw-trophy { flex: 0 1 320px; }
 .aw-trophy svg { position: relative; display: block; height: 100%; width: auto; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .55)); }
 .aw-trophy__rays {
   position: absolute; left: 50%; top: 42%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; pointer-events: none;

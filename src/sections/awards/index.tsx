@@ -90,6 +90,35 @@ const isSealedFor = (ctx: StoryCtx, award: Award, key: ResultKey) => ctx.audienc
 
 /* ---------------------------------------------------------------- shared bits */
 
+/* A gold match ball, the emblem pressed into the wax (centred in a 100×100 seal):
+ * the central pentagon, its five seams and the outer pentagons clipped by the rim. */
+const BALL_R = 22;
+const ballAng = (k: number) => ((-90 + k * 72) * Math.PI) / 180;
+const ballPt = (cx: number, cy: number, r: number, a: number) => `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+const pentagon = (cx: number, cy: number, r: number, rot: number) => `M${[0, 1, 2, 3, 4].map((k) => ballPt(cx, cy, r, rot + ballAng(k))).join(' L')} Z`;
+const BALL_CORE = pentagon(50, 50, 7.6, 0);
+const BALL_EDGE = [0, 1, 2, 3, 4].map((k) => pentagon(50 + (BALL_R + 2.4) * Math.cos(ballAng(k)), 50 + (BALL_R + 2.4) * Math.sin(ballAng(k)), 7.6, Math.PI)).join(' ');
+const BALL_SEAMS = [0, 1, 2, 3, 4].map((k) => `M${ballPt(50, 50, 7.6, ballAng(k))} L${ballPt(50, 50, BALL_R + 2.4 - 7.6, ballAng(k))}`).join(' ');
+
+function SealBall({ id, fill, ink }: { id: string; fill: string; ink: string }) {
+  return (
+    <g>
+      <defs>
+        <clipPath id={id}>
+          <circle cx={50} cy={50} r={BALL_R} />
+        </clipPath>
+      </defs>
+      <circle cx={50} cy={50} r={BALL_R} fill={fill} />
+      <g clipPath={`url(#${id})`} fill={ink} stroke={ink} strokeWidth={0.9} strokeLinejoin="round">
+        <path d={BALL_CORE} />
+        <path d={BALL_EDGE} />
+        <path d={BALL_SEAMS} fill="none" />
+      </g>
+      <circle cx={50} cy={50} r={BALL_R} fill="none" stroke={ink} strokeWidth={1.4} />
+    </g>
+  );
+}
+
 function WaxSeal({ size = 120, label }: { size?: number; label?: string }) {
   const id = 'ws' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const bumps = Array.from({ length: 18 }, (_, k) => {
@@ -101,7 +130,7 @@ function WaxSeal({ size = 120, label }: { size?: number; label?: string }) {
     <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden className="aw-seal">
       <defs>
         <radialGradient id={`${id}r`} cx=".38" cy=".32" r=".75">
-          <stop offset="0" stopColor="#ff8c9c" />
+          <stop offset="0" stopColor="#ec5b63" />
           <stop offset=".35" stopColor="#c81d3a" />
           <stop offset=".8" stopColor="#7a0c20" />
           <stop offset="1" stopColor="#4a0612" />
@@ -114,13 +143,13 @@ function WaxSeal({ size = 120, label }: { size?: number; label?: string }) {
       </defs>
       <path d={`M${bumps.join(' L')} Z`} fill={`url(#${id}r)`} stroke="#4a0612" strokeWidth={1} strokeLinejoin="round" />
       <circle cx={50} cy={50} r={33} fill="none" stroke="#5a0717" strokeWidth={2.4} />
-      <circle cx={50} cy={50} r={33} fill="none" stroke="#ff9aa8" strokeOpacity=".35" strokeWidth={1} transform="translate(-.8 -.8)" />
+      <circle cx={50} cy={50} r={33} fill="none" stroke="#f08a80" strokeOpacity=".35" strokeWidth={1} transform="translate(-.8 -.8)" />
       {label ? (
         <text x={50} y={62} textAnchor="middle" fontFamily="Cinzel, serif" fontWeight={900} fontSize={34} fill={`url(#${id}g)`}>
           {label}
         </text>
       ) : (
-        <path d="M50 68 C36 58 30 50 30 42 a10 10 0 0 1 20 -3 a10 10 0 0 1 20 3 c0 8 -6 16 -20 26z" fill={`url(#${id}g)`} stroke="#5a0717" strokeWidth={1} />
+        <SealBall id={`${id}b`} fill={`url(#${id}g)`} ink="#5a0717" />
       )}
       <ellipse cx={34} cy={28} rx={12} ry={6} transform="rotate(-35 34 28)" fill="#fff" opacity=".22" />
     </svg>
@@ -213,7 +242,7 @@ function OverviewMain({ ctx }: { ctx: StoryCtx }) {
           <div key={aw.id} className={`aw-ovm__card ${a ? 'anim-in' : ''}`} style={d(320 + i * 120)}>
             <div className="aw-ovm__head">
               <div className="aw-ovm__trophy">
-                <Trophy kind={aw.trophy} size={70} halo={false} />
+                <Trophy kind={aw.trophy} size={64} halo={false} />
               </div>
               <div className="aw-ovm__titles">
                 <div className="aw-ovm__name" style={{ fontSize: tier(aw.name, [[20, 38], [26, 34]], 30) }}>

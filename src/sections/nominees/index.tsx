@@ -46,7 +46,7 @@ function Lineup({ ctx }: { ctx: StoryCtx }) {
         <div className="nm-l-meet anim-in" style={d(120)}>Meet the</div>
         <div className="nm-l-title display gold-text anim-zoom" style={d(220)}>Players</div>
         <div className="nm-l-sub anim-in" style={d(380)}>
-          {count === 7 ? 'Seven' : count} players <i>·</i> Four seasons <i>·</i> One golden heart
+          {count === 7 ? 'Seven' : count} players <i>·</i> Four seasons <i>·</i> One golden ball
         </div>
         <div className="nm-l-range anim-fade" style={d(460)}>Sep 2022 — Dec 2026</div>
       </div>
@@ -295,7 +295,7 @@ function Profile({ ctx, playerId, fallbackIndex }: { ctx: StoryCtx; playerId: st
             <PlayerPhoto player={player} className="nm-p-photo" initialsSize={190} />
             <div className="nm-p-shade" />
             <div className="nm-p-tag">
-              <span>Romantic Career · 2022 — 2026</span>
+              <span>Career · 2022 — 2026</span>
             </div>
           </div>
           <NomineeSeal className="nm-p-seal" size={160} />

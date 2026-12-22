@@ -82,7 +82,7 @@ export function StoryShell({ ctx, section, background = 'spotlight', beams, deco
   );
 }
 
-/** Golden heart-ball monogram used in the header. */
+/** Golden-ball monogram used in the header: the Ballon d'Or inside a gold ring. */
 export function BrandMark({ size = 46 }: { size?: number }) {
   const id = React.useId().replace(/:/g, '');
   return (
@@ -95,8 +95,12 @@ export function BrandMark({ size = 46 }: { size?: number }) {
         </radialGradient>
       </defs>
       <circle cx="32" cy="32" r="30" fill="none" stroke={`url(#bm${id})`} strokeWidth="2.5" />
-      <path d="M32 50 C17 40 13 31 13 24.5 a9.5 9.5 0 0 1 19-2.5 a9.5 9.5 0 0 1 19 2.5 c0 6.5-4 15.5-19 25.5z" fill={`url(#bm${id})`} />
-      <path d="M32 22 l5 3.6 -1.9 5.9 h-6.2 l-1.9-5.9z" fill="#3a0a14" opacity=".55" />
+      <circle cx="32" cy="32" r="21.5" fill={`url(#bm${id})`} />
+      <g fill="none" stroke="#3a2606" strokeOpacity=".55" strokeWidth="1.3" strokeLinejoin="round">
+        <path d="M32.0 24.8 L32.0 16.5 M38.8 29.8 L46.7 27.2 M36.2 37.8 L41.1 44.5 M27.8 37.8 L22.9 44.5 M25.2 29.8 L17.3 27.2 M32.0 16.5 L23.5 12.8 M32.0 16.5 L40.5 12.8 M46.7 27.2 L47.6 17.9 M46.7 27.2 L52.9 34.2 M41.1 44.5 L50.2 42.5 M41.1 44.5 L36.4 52.5 M22.9 44.5 L27.6 52.5 M22.9 44.5 L13.8 42.5 M17.3 27.2 L11.1 34.2 M17.3 27.2 L16.4 17.9" />
+      </g>
+      <path d="M32.0 24.8 L38.8 29.8 L36.2 37.8 L27.8 37.8 L25.2 29.8 Z" fill="#3a2606" opacity=".6" />
+      <ellipse cx="25" cy="23" rx="6" ry="3" transform="rotate(-38 25 23)" fill="#fffbe8" opacity=".55" />
     </svg>
   );
 }

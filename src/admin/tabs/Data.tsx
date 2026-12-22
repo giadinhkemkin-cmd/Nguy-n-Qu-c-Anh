@@ -65,7 +65,7 @@ export function DataTab() {
       }
       const o = parsed as Record<string, unknown> | null;
       if (!o || typeof o !== 'object' || Array.isArray(o) || !('players' in o || 'event' in o || 'awards' in o)) {
-        throw new Error(`“${file.name}” does not look like a BALLON D’LOVE backup (no players, event or awards found).`);
+        throw new Error(`“${file.name}” does not look like a BALLON D’OR backup (no players, event or awards found).`);
       }
       // Coerce every field to the expected type so a hand-edited file cannot crash the dashboard.
       const next = sanitizeContent(parsed);

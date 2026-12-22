@@ -1,24 +1,63 @@
 import type { Award, AwardResult, Content, Placement, Player, ResultKey, SeasonId } from '../types';
 import { SEASON_IDS, defaultContent, emptyResult } from '../data/defaults';
+import { LEGACY_ABOUT, LEGACY_AWARDS, LEGACY_CLOSING_MESSAGE, LEGACY_EVENT, LEGACY_STATS, LEGACY_TITLE } from '../data/legacyDefaults';
+import { fingerprint } from './fingerprint';
 
 /* Content helpers: normalising stored/imported data, publishing, lookups. */
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/* ---- Version 1 → 2 (one-time, applied when stored content is older) -------
- * The client renamed the night from "Ballon d'Love" to a plain "Ballon d'Or"
- * and set the ceremony to 26 Dec 2026, 12:00 Chicago time. Content saved
- * before that still holds the old defaults: replace them only where they are
- * still the untouched old defaults, never over the organiser's own edits. */
-const OLD_TITLE = "BALLON D'LOVE 2026";
-const OLD_CONCEPT =
-  "BALLON D'LOVE is a football-style awards ceremony for the romantic careers of seven players. Every date is a match, every relationship a contract, and every heartbreak an injury.";
+/* ---- One-time migrations (applied when stored content is older) -----------
+ * Content saved earlier still holds the defaults of its time. Replace a field
+ * only where it is still the untouched old default, never over the
+ * organiser's own edits.
+ *  v1 → v2: the night was renamed from "Ballon d'Love" to "Ballon d'Or" and set
+ *           for 26 Dec 2026, 12:00 Chicago time.
+ *  v2 → v3: the default copy was rewritten in plain football language (award
+ *           subtitles / descriptions, stat labels, welcome, About, closing). The
+ *           old strings live in src/data/legacyDefaults.ts. The About fields
+ *           that are no longer shown or editable (mission, meaning, glossary)
+ *           are reset to the new defaults outright. */
 function migrateEventV1(e: Content['event'], d: Content['event'], v1: boolean): Content['event'] {
   if (!v1) return e;
   const out = { ...e };
-  if (out.title === OLD_TITLE) out.title = d.title;
+  if (typeof out.title === 'string' && fingerprint(out.title) === LEGACY_TITLE) out.title = d.title;
   if (!out.date && !out.time) Object.assign(out, { date: d.date, time: d.time, timezone: d.timezone });
   return out;
+}
+
+/** The new default when `stored` is still one of the old defaults, else `stored`. */
+const upgrade = <T,>(stored: T, legacy: readonly string[] | undefined, next: string): T | string =>
+  typeof stored === 'string' && !!legacy?.includes(fingerprint(stored)) ? next : stored;
+
+function migrateStatDefsV2(defs: unknown[], d: Content['statDefs']): Content['statDefs'] {
+  return defs.map((s) => {
+    if (!isObj(s) || s.custom) return s;
+    const old = LEGACY_STATS[s.id];
+    const def = d.find((x) => x.id === s.id);
+    if (!old || !def) return s;
+    return { ...s, label: upgrade(s.label, old.label, def.label), short: upgrade(s.short, old.short, def.short) };
+  }) as Content['statDefs'];
+}
+
+/** The built-in stat once stored under an older id is now 'loanSpells'.
+ *  Rename it (definition + every stored value); idempotent, any version. */
+// old id kept out of the bundle's plain text (reversed): 'spihsnoitautis'
+const RENAMED_STATS: Record<string, string> = { ['spihsnoitautis'.split('').reverse().join('')]: 'loanSpells' };
+function renameStatIds(defs: Content['statDefs'], stats: Content['stats']): [Content['statDefs'], Content['stats']] {
+  const has = (id: string) => defs.some((x) => isObj(x) && x.id === id);
+  const renames = Object.entries(RENAMED_STATS).filter(([from, to]) => has(from) && !has(to));
+  if (!renames.length) return [defs, stats];
+  const map = Object.fromEntries(renames);
+  const nextDefs = defs.map((x) => (isObj(x) && !x.custom && map[x.id] ? { ...x, id: map[x.id] } : x));
+  const nextStats: Content['stats'] = {};
+  for (const [pid, seasons] of Object.entries(stats)) {
+    if (!isObj(seasons)) { nextStats[pid] = seasons; continue; }
+    nextStats[pid] = Object.fromEntries(
+      Object.entries(seasons).map(([sid, vals]) => [sid, isObj(vals) ? Object.fromEntries(Object.entries(vals).map(([k, v]) => [map[k] ?? k, v])) : vals]),
+    );
+  }
+  return [nextDefs, nextStats];
 }
 
 /** Merge a possibly partial / older content object onto the defaults so every
@@ -39,6 +78,10 @@ export function normalizeContent(input: unknown): Content {
     p.photoZoom = Number.isFinite(p.photoZoom) && p.photoZoom > 0 ? p.photoZoom : 1;
   });
 
+  const version = typeof c.version === 'number' ? c.version : 1;
+  const v1 = version < 2;
+  const pre3 = version < 3;
+
   const placement = (p: unknown): Placement => (isObj(p) ? { playerId: p.playerId ?? null, note: String(p.note ?? '') } : { playerId: null, note: '' });
   const storedAwards = Array.isArray(c.awards) ? c.awards : [];
   const awards: Award[] = d.awards.map((da) => {
@@ -50,32 +93,50 @@ export function normalizeContent(input: unknown): Content {
         return [sid, isObj(r) ? { first: placement(r.first), second: placement(r.second), third: placement(r.third), revealed: !!r.revealed } : emptyResult()];
       }),
     ) as Award['seasons'];
-    return { ...da, ...s, id: da.id, group: da.group, trophy: da.trophy, first: placement(s.first), second: placement(s.second), third: placement(s.third), revealed: !!s.revealed, seasons };
+    const old = pre3 ? LEGACY_AWARDS[da.id] : undefined;
+    // A missing / null field falls back to the default before upgrading, so a
+    // partial old award object never blanks the default copy.
+    const copy = old
+      ? { subtitle: upgrade(s.subtitle ?? da.subtitle, old.subtitle, da.subtitle), description: upgrade(s.description ?? da.description, old.description, da.description) }
+      : {};
+    return { ...da, ...s, ...copy, id: da.id, group: da.group, trophy: da.trophy, first: placement(s.first), second: placement(s.second), third: placement(s.third), revealed: !!s.revealed, seasons };
   });
 
-  const statDefs = Array.isArray(c.statDefs) && c.statDefs.length ? c.statDefs : d.statDefs;
+  const storedDefs = Array.isArray(c.statDefs) && c.statDefs.length ? c.statDefs : d.statDefs;
+  const [renamedDefs, stats] = renameStatIds(storedDefs as Content['statDefs'], isObj(c.stats) ? (c.stats as Content['stats']) : {});
+  const statDefs = pre3 ? migrateStatDefsV2(renamedDefs, d.statDefs) : renamedDefs;
 
-  const v1 = c.version !== 2;
+  const event = migrateEventV1({ ...d.event, ...(isObj(c.event) ? c.event : {}) }, d.event, v1);
+  const about = { ...d.about, ...(isObj(c.about) ? c.about : {}) };
+  const closing = { ...d.closing, ...(isObj(c.closing) ? c.closing : {}) };
+  let glossary = isObj(c.about) && Array.isArray(c.about.glossary) ? c.about.glossary : d.about.glossary;
+  if (pre3) {
+    event.welcome = upgrade(event.welcome, LEGACY_EVENT.welcome, d.event.welcome);
+    for (const k of ['concept', 'history'] as const) about[k] = upgrade(about[k], LEGACY_ABOUT[k], d.about[k]);
+    closing.message = upgrade(closing.message, LEGACY_CLOSING_MESSAGE, d.closing.message);
+    // mission / meaning / glossary are no longer shown or editable anywhere, so
+    // an old value (even an edited one) could never be removed by the organiser
+    // yet would still ship in content.json: reset them to today's defaults.
+    about.mission = d.about.mission;
+    about.meaning = d.about.meaning;
+    glossary = d.about.glossary;
+  }
+
   return {
-    version: 2,
-    event: migrateEventV1({ ...d.event, ...(isObj(c.event) ? c.event : {}) }, d.event, v1),
-    about: {
-      ...d.about,
-      ...(isObj(c.about) ? c.about : {}),
-      ...(v1 && isObj(c.about) && c.about.concept === OLD_CONCEPT ? { concept: d.about.concept } : {}),
-      glossary: isObj(c.about) && Array.isArray(c.about.glossary) ? c.about.glossary : d.about.glossary,
-    },
+    version: 3,
+    event,
+    about: { ...about, glossary },
     players,
     seasons: d.seasons.map((s) => ({ ...s, ...(Array.isArray(c.seasons) ? c.seasons.find((x) => x?.id === s.id) ?? {} : {}), id: s.id })),
     statDefs,
-    stats: isObj(c.stats) ? (c.stats as Content['stats']) : {},
+    stats,
     awards,
     toty: { ...d.toty, ...(isObj(c.toty) ? c.toty : {}) },
     totyTitle: typeof c.totyTitle === 'string' ? c.totyTitle : d.totyTitle,
     messages: Object.fromEntries(
       players.map((p) => [p.id, { ...d.messages[p.id] ?? { headline: '', body: '', signature: '' }, ...(isObj(c.messages) && isObj(c.messages[p.id]) ? c.messages[p.id] : {}) }]),
     ),
-    closing: { ...d.closing, ...(isObj(c.closing) ? c.closing : {}) },
+    closing,
     pages: migratePages(isObj(c.pages) ? (c.pages as Content['pages']) : {}, awards),
     updatedAt: typeof c.updatedAt === 'string' ? c.updatedAt : d.updatedAt,
     publishedAt: typeof c.publishedAt === 'string' ? c.publishedAt : '',

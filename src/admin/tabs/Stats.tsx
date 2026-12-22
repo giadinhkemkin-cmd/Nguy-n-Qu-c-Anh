@@ -4,6 +4,7 @@ import { useStore } from '../../store/store';
 import type { Content, SeasonId, StatAggregate, StatDef } from '../../types';
 import { careerValue, countStatsEntered, deleteStat, parseStat, statValue, useEdit } from '../edit';
 import { tablePages } from '../../sections/stats/compute';
+import { SECTIONS } from '../../stories/types';
 import { Card, Chip, Field, MiniPreview, PageHead, PlayerPills, RowTools, Segmented, Select, TextInput, Avatar, move, useToast } from '../ui';
 
 const AGG_OPTIONS: { value: StatAggregate; label: string }[] = [
@@ -25,7 +26,7 @@ export function StatsTab() {
 
   return (
     <div className="adm-page">
-      <PageHead kicker="04 · Player statistics" title="Four Seasons of Romance" actions={<Chip tone={entered ? 'gold' : 'muted'}>{entered} / {total} values entered</Chip>}>
+      <PageHead kicker="04 · Player statistics" title={SECTIONS.find((x) => x.id === 'stats')?.title ?? 'Player Statistics'} actions={<Chip tone={entered ? 'gold' : 'muted'}>{entered} / {total} values entered</Chip>}>
         Enter whole numbers only. Leave a cell empty when it is unknown (it shows as a placeholder); <b>0</b> is a real value. Nothing is ever estimated
         for you.
       </PageHead>

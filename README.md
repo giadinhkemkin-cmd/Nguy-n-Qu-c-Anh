@@ -2,7 +2,7 @@
 
 *The Golden Heart, The Broken Contracts, The Untold Stories.*
 
-A premium digital awards presentation for the romantic careers of seven players over four seasons, September 2022 to December 2026. Every page is a vertical **1080 × 1920 (9:16) Instagram Story** that can be downloaded as PNG or JPG, one at a time or all together as a ZIP.
+A premium digital awards presentation for the careers of seven players over four seasons, September 2022 to December 2026. Every page is a vertical **1080 × 1920 (9:16) Instagram Story** that can be downloaded as PNG or JPG, one at a time or all together as a ZIP.
 
 This is an **awards presentation platform, not a voting platform**. It shows nominees, statistics, award categories and officially approved results. All voting happens elsewhere.
 
@@ -15,7 +15,7 @@ This is an **awards presentation platform, not a voting platform**. It shows nom
 | 01 | **Home**: Welcome to BALLON D'OR 2026 | Opening poster: trophy, tagline, welcome, date / time / location, live countdown |
 | 02 | **About**: What Is BALLON D'OR? | Concept and history, and the complete list of award categories |
 | 03 | **Nominees**: Meet the Players | Squad line-up, plus one premium player card per player (profile, bio and nominations) |
-| 04 | **Statistics**: Four Seasons of Romance | Overview, league table, season leaders for every stat, one career stats card per player |
+| 04 | **Statistics**: Four Seasons in Numbers | Overview, league table (the ledger), one career stats card per player |
 | 05 | **Team of the Year**: The Ultimate Seven | Seven golden markers on a pitch (GK, 2 DEF, CM, 2 W, CF) |
 | 06 | **Awards**: The Golden Night | Ceremony programme. The 4 main awards are crowned every season: one page per award per season (16) with 1st / 2nd / 3rd. The 17 special awards cover all four seasons combined: one page each with the winner only |
 | 07 | **Messages**: A Message from the Players | Editorial cover, plus one personal letter page per player |

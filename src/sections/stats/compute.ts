@@ -161,7 +161,7 @@ export function shortRange(s: Season, i: number): string {
  * ------------------------------------------------------------------------- */
 
 /** Columns of the main league table, in this order when present. */
-export const OVERVIEW_STATS = ['goals', 'official', 'situationships', 'transfers', 'assists', 'injuryDays'];
+export const OVERVIEW_STATS = ['goals', 'official', 'loanSpells', 'transfers', 'assists', 'injuryDays'];
 /** Stat columns per league-table page. */
 export const TABLE_COLS = 6;
 

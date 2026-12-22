@@ -42,6 +42,7 @@ export function NomineeSeal({ size = 170, className, style }: { size?: number; c
   const ring = `nmr${uid}`;
   const gold = `nmg${uid}`;
   const disc = `nmd${uid}`;
+  const ball = `nmb${uid}`;
   return (
     <svg className={className} style={style} viewBox="0 0 200 200" width={size} height={size} aria-hidden>
       <defs>
@@ -59,6 +60,9 @@ export function NomineeSeal({ size = 170, className, style }: { size?: number; c
           <stop offset="1" stopColor="#0b0609" />
         </radialGradient>
         <path id={ring} d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" />
+        <clipPath id={ball}>
+          <circle cx="100" cy="104" r="24" />
+        </clipPath>
       </defs>
       <circle cx="100" cy="100" r="97" fill={`url(#${disc})`} />
       <circle cx="100" cy="100" r="95" fill="none" stroke={`url(#${gold})`} strokeWidth="3" />
@@ -69,10 +73,24 @@ export function NomineeSeal({ size = 170, className, style }: { size?: number; c
           NOMINEE ✦ BALLON D'OR ✦ 2026 ✦ OFFICIAL ✦
         </textPath>
       </text>
-      <path
-        d="M100 128 C80 115 74 103 74 94.5 a12.5 12.5 0 0 1 26-3.6 a12.5 12.5 0 0 1 26 3.6 c0 8.5-6 20.5-26 33.5z"
-        fill={`url(#${gold})`}
-      />
+      {/* golden match ball: gold leather, dark panels, seams (clipped to the ball) */}
+      <circle cx="100" cy="104" r="24" fill={`url(#${gold})`} />
+      <g clipPath={`url(#${ball})`} fill="#170a10">
+        <polygon points="100.00,95.50 108.08,101.37 105.00,110.88 95.00,110.88 91.92,101.37" />
+        <polygon points="100.00,88.00 93.34,83.16 95.89,75.34 104.11,75.34 106.66,83.16" />
+        <polygon points="115.22,99.06 117.76,91.23 125.99,91.23 128.53,99.06 121.87,103.89" />
+        <polygon points="109.40,116.94 117.63,116.94 120.18,124.77 113.52,129.61 106.86,124.77" />
+        <polygon points="90.60,116.94 93.14,124.77 86.48,129.61 79.82,124.77 82.37,116.94" />
+        <polygon points="84.78,99.06 78.13,103.89 71.47,99.06 74.01,91.23 82.24,91.23" />
+        <path
+          d="M100 95.5V88.5M108.08 101.37l6.66-2.16M105 110.88l4.11 5.66M95 110.88l-4.11 5.66M91.92 101.37l-6.66-2.16"
+          fill="none"
+          stroke="#170a10"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </g>
+      <circle cx="100" cy="104" r="24" fill="none" stroke="#fff4c6" strokeWidth="1" opacity=".55" />
       <text x="100" y="152" textAnchor="middle" fill={`url(#${gold})`} style={{ fontFamily: 'Oswald, sans-serif', fontWeight: 600, fontSize: 15, letterSpacing: '0.3em' }}>
         2026
       </text>

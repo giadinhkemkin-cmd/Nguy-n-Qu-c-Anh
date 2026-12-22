@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useStore } from '../../store/store';
 import { useEdit } from '../edit';
 import { Card, Field, MiniPreview, PageHead, Segmented, TextArea } from '../ui';
+import { SECTIONS } from '../../stories/types';
 
 type PreviewId = 'about-intro' | 'about-awards';
 
-/* Both story texts appear on the “What Is BALLON D’LOVE?” page. */
+/* Both story texts appear on the About story page (“What Is Ballon d’Or?”). */
 const TEXTS: { key: 'concept' | 'history'; label: string; hint: string }[] = [
-  { key: 'concept', label: 'Concept', hint: 'What BALLON D’LOVE is, in a few lines.' },
+  { key: 'concept', label: 'Concept', hint: 'What the Ballon d’Or night is, in a few lines.' },
   { key: 'history', label: 'History', hint: 'Why it was created, how it started. Shown under “Why it was created”.' },
 ];
 
@@ -19,7 +20,7 @@ export function AboutTab() {
 
   return (
     <div className="adm-page">
-      <PageHead kicker="02 · About" title="What Is BALLON D’LOVE?">
+      <PageHead kicker="02 · About" title={SECTIONS.find((x) => x.id === 'about')?.title ?? 'What Is Ballon d’Or?'}>
         The story behind the night: the concept and how it started. The award categories page lists every award from the Awards tab and explains the
         format: the four main awards crown a podium every season, the special awards go to one winner across all four seasons.
       </PageHead>

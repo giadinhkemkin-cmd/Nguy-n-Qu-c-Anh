@@ -16,7 +16,7 @@
 }
 .cl-wax {
   display: inline-block; flex: none; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff9aa8, #c81d3a 45%, #5a0717 100%);
+  background: radial-gradient(circle at 35% 30%, #ec5b63, #c81d3a 45%, #5a0717 100%);
   box-shadow: 0 0 0 2px rgba(90, 7, 23, .6), 0 4px 10px rgba(0, 0, 0, .4);
 }
 .cl-star {
@@ -90,7 +90,7 @@
 /* ============================================================================
  * SPECIAL HONOURS — one winner per award, four seasons combined
  * ========================================================================== */
-.cl-spec__grid { width: 100%; margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.cl-spec__grid { width: 100%; margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
 .cl-spec__cell {
   display: flex; align-items: center; gap: 12px; height: 118px; padding: 0 16px 0 10px; border-radius: 18px;
   border: 1px solid var(--line-soft);
