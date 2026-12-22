@@ -8,16 +8,19 @@ import './awards.css';
 
 /* ============================================================================
  * PAGE 6 — AWARDS & WINNERS · The Golden Night
- *  - awards-overview         : programme, part I: the 4 main awards × 4 seasons
+ *  - awards-overview         : programme, part I: the running order, season by
+ *                              season, each with its 4 main awards
  *  - awards-overview-special : programme, part II: the special awards
  *  - award-<id>-<seasonId>   : a main award, one season: 1st/2nd/3rd podium
  *                              (revealSteps: 3 → 3rd, 2nd, winner)
  *  - award-<id>              : a special award, all four seasons combined:
  *                              the winner only (revealSteps: 1)
  *
- * Page order: award by award (Ballon d'Or S1→S4, Golden Boot S1→S4, …), then
- * the special awards. Keeping each trophy together reads as one chapter per
- * award, and the four seasons of the same award build up to the latest one.
+ * Page order: season by season (Season 1: Ballon d'Or, Golden Boot, Cruyff,
+ * Sócrates; then Season 2, …), then the special awards. Each season is one
+ * chapter of the night, crowning its four main awards before the next season
+ * begins. The programme (awards-overview) and each main-award kicker
+ * ("SEASON 1 | MAIN AWARD 1 / 4") follow the same order.
  *
  * Visibility (every rule goes through src/lib/content.ts):
  *  - public audience + result not public (unrevealed or page hidden) → sealed
@@ -60,10 +63,14 @@ const playerOf = (c: Content, id: string | null | undefined): Player | undefined
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-function groupInfo(c: Content, award: Award) {
+/** The kicker above a trophy. A main award reads season first, in the order the
+ *  pages run (Season 1 → its four main awards, then Season 2, …):
+ *  "SEASON 1 | MAIN AWARD 1 / 4". A special award: "SPECIAL AWARD | 01 / 17". */
+function groupInfo(c: Content, award: Award, key: ResultKey) {
   const list = c.awards.filter((a) => a.group === award.group);
   const i = list.findIndex((a) => a.id === award.id);
-  return { label: isMainAward(award) ? 'Main Award' : 'Special Award', pos: `${pad2(i + 1)} / ${pad2(list.length)}` };
+  if (isMainAward(award)) return { season: seasonLabel(c, key), label: 'Main Award', pos: `Main Award ${i + 1} / ${list.length}` };
+  return { season: '', label: 'Special Award', pos: `${pad2(i + 1)} / ${pad2(list.length)}` };
 }
 
 /** The season behind a result key (undefined for a special award's 'all'). */
@@ -213,15 +220,15 @@ function OvFoot({ ctx, open, total, extra }: { ctx: StoryCtx; open: number; tota
   );
 }
 
-/** Programme, part I: the four main awards, each with its four seasons. */
+/** Programme, part I: the running order of the main awards, season by season
+ *  (Season 1: the four main awards, then Season 2, …), as the pages follow. */
 function OverviewMain({ ctx }: { ctx: StoryCtx }) {
   const { c, isOpen, winnerName } = programme(ctx);
   const main = c.awards.filter(isMainAward);
   const special = c.awards.filter((a) => !isMainAward(a));
-  const keys = main.flatMap((aw) => resultKeys(aw).map((k) => [aw, k] as const));
-  const open = keys.filter(([aw, k]) => isOpen(aw, k)).length;
+  const total = c.seasons.length * main.length;
+  const open = c.seasons.reduce((n, s) => n + main.filter((aw) => isOpen(aw, s.id)).length, 0);
   const a = !ctx.still;
-  const nSeasons = c.seasons.length;
   return (
     <StoryShell ctx={ctx} section="awards" background="carpet" beams className="aw-story aw-ov aw-ov--main" decor={<div className="aw-ov__glow" />}>
       <OvHead
@@ -229,54 +236,68 @@ function OverviewMain({ ctx }: { ctx: StoryCtx }) {
         kicker="The Ceremony Programme · Part I"
         the="The"
         title="Golden Night"
-        lede={`${main.length} main awards · ${nSeasons} seasons · one podium every season`}
+        lede={`Season by season · ${main.length} main awards crowned for each`}
       />
 
       <div className={`aw-ov__group ${a ? 'anim-fade' : ''}`} style={d(250)}>
-        <span>Main Awards</span>
+        <span>Running Order</span>
         <i />
-        <em>Crowned every season</em>
+        <em>{`${c.seasons.length} seasons · one podium each`}</em>
       </div>
       <div className="aw-ovm">
-        {main.map((aw, i) => (
-          <div key={aw.id} className={`aw-ovm__card ${a ? 'anim-in' : ''}`} style={d(320 + i * 120)}>
-            <div className="aw-ovm__head">
-              <div className="aw-ovm__trophy">
-                <Trophy kind={aw.trophy} size={64} halo={false} />
-              </div>
-              <div className="aw-ovm__titles">
-                <div className="aw-ovm__name" style={{ fontSize: tier(aw.name, [[20, 38], [26, 34]], 30) }}>
-                  {aw.name}
-                </div>
-                {!isEmpty(aw.subtitle) && <div className="aw-ovm__sub">{aw.subtitle}</div>}
-              </div>
-              <em className="aw-ovm__num">{pad2(i + 1)}</em>
-            </div>
-            <div className="aw-ovm__seasons">
-              {resultKeys(aw).map((k) => {
-                const s = seasonOf(c, k);
-                const o = isOpen(aw, k);
-                const w = winnerName(aw, k);
-                return (
-                  <div key={k} className={`aw-ovm__cell ${o ? 'is-open' : ''}`}>
-                    <div className="aw-ovm__season">{seasonLabel(c, k)}</div>
-                    <div className="aw-ovm__range">{s?.range.trim() || '\u00a0'}</div>
-                    <div className="aw-ovm__stat">
-                      {o ? <i className="aw-chip__star" /> : <i className="aw-chip__wax" />}
-                      <span className={w ? 'is-name' : ''}>{w ?? (o ? 'Revealed' : 'Sealed')}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+        {c.seasons.map((s, si) => {
+          const done = main.filter((aw) => isOpen(aw, s.id)).length;
+          return (
+            <section key={s.id} className={`aw-ovm__season ${a ? 'anim-in' : ''}`} style={d(320 + si * 140)}>
+              <header className="aw-ovm__shead">
+                <span className="aw-band__pips" aria-hidden>
+                  {c.seasons.map((x) => (
+                    <i key={x.id} className={x.id === s.id ? 'is-on' : ''} />
+                  ))}
+                </span>
+                <span className="aw-ovm__slabel" style={{ fontSize: tier(seasonLabel(c, s.id), [[10, 28], [13, 25], [16, 22], [18, 20]], 18) }}>
+                  {seasonLabel(c, s.id)}
+                </span>
+                {s.range.trim() && (
+                  <>
+                    <span className="aw-band__sep" />
+                    <span className="aw-ovm__srange">{s.range.trim()}</span>
+                  </>
+                )}
+                <em className={`aw-ovm__scount ${done ? 'is-open' : ''}`}>
+                  {done === main.length ? 'All revealed' : done ? `${done} / ${main.length} revealed` : 'Sealed'}
+                </em>
+              </header>
+              <ol className="aw-ovm__awards" style={{ gridTemplateColumns: `repeat(${Math.max(1, main.length)}, minmax(0, 1fr))` }}>
+                {main.map((aw, i) => {
+                  const o = isOpen(aw, s.id);
+                  const w = winnerName(aw, s.id);
+                  return (
+                    <li key={aw.id} className={`aw-ovm__cell ${o ? 'is-open' : ''}`}>
+                      <em className="aw-ovm__num">{i + 1}</em>
+                      <div className="aw-ovm__trophy">
+                        <Trophy kind={aw.trophy} size={43} halo={false} />
+                      </div>
+                      <div className="aw-ovm__name" style={{ fontSize: tier(aw.name, [[12, 24], [16, 23], [20, 22]], 20) }}>
+                        <span>{aw.name}</span>
+                      </div>
+                      <div className="aw-ovm__stat">
+                        {o ? <i className="aw-chip__star" /> : <i className="aw-chip__wax" />}
+                        <span className={w ? 'is-name' : ''}>{w ?? (o ? 'Revealed' : 'Sealed')}</span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })}
       </div>
 
       <OvFoot
         ctx={ctx}
         open={open}
-        total={keys.length}
+        total={total}
         extra={special.length ? `Then ${special.length} special awards · one winner across all four seasons` : undefined}
       />
     </StoryShell>
@@ -340,21 +361,25 @@ function OverviewSpecial({ ctx }: { ctx: StoryCtx }) {
 
 /* ---------------------------------------------------------------- award story */
 
-/** The season (main awards) or "All four seasons" (special awards) ribbon. */
+/** The season ribbon under the title. A main award's season already leads the
+ *  page in the kicker above the trophy ("SEASON 1 | MAIN AWARD 1 / 4"), so here
+ *  it shows where that season sits among the four (pips) and its dates; the
+ *  label only comes back when the season has no dates. A special award reads
+ *  "All Four Seasons" with the full range. */
 function SeasonBand({ ctx, award, rkey }: { ctx: StoryCtx; award: Award; rkey: ResultKey }) {
   const c = ctx.content;
   const all = rkey === 'all';
-  const label = all ? 'All Four Seasons' : seasonLabel(c, rkey);
   const range = all ? allSeasonsRange(c) : seasonOf(c, rkey)?.range.trim() ?? '';
+  const label = all ? 'All Four Seasons' : range ? '' : seasonLabel(c, rkey);
   const keys = isMainAward(award) ? resultKeys(award) : [];
   return (
-    <div className={`aw-band ${all ? 'aw-band--all' : ''}`}>
+    <div className={`aw-band ${all ? 'aw-band--all' : 'aw-band--season'}`}>
       <span className="aw-band__pips" aria-hidden>
         {all
           ? c.seasons.map((s) => <i key={s.id} className="is-on" />)
           : keys.map((k) => <i key={k} className={k === rkey ? 'is-on' : ''} />)}
       </span>
-      <span className="aw-band__label">{label}</span>
+      {label && <span className="aw-band__label">{label}</span>}
       {range && (
         <>
           <span className="aw-band__sep" />
@@ -366,15 +391,22 @@ function SeasonBand({ ctx, award, rkey }: { ctx: StoryCtx; award: Award; rkey: R
 }
 
 function AwardHeader({ ctx, award, rkey }: { ctx: StoryCtx; award: Award; rkey: ResultKey }) {
-  const g = groupInfo(ctx.content, award);
+  const g = groupInfo(ctx.content, award, rkey);
   const a = !ctx.still && ctx.revealStep === undefined;
   const nameSize = tier(award.name, [[10, 124], [14, 108], [18, 94], [22, 82], [28, 72]], 62);
   const descSize = tier(award.description, [[110, 27], [170, 25], [240, 23]], 21);
   return (
     <div className="aw-head">
-      <div className={`aw-group ${a ? 'anim-fade' : ''}`} style={d(0)}>
+      <div className={`aw-group ${g.season.length > 12 ? 'aw-group--long' : ''} ${a ? 'anim-fade' : ''}`} style={d(0)}>
         <i />
-        <span>{g.label}</span>
+        {g.season ? (
+          /* the season name in full (admin labels run to 20 characters): the size steps down, never an ellipsis */
+          <span className="aw-group__season" style={{ fontSize: tier(g.season, [[10, 30], [13, 27], [16, 24]], 21) }}>
+            {g.season}
+          </span>
+        ) : (
+          <span>{g.label}</span>
+        )}
         <b>{g.pos}</b>
         <i />
       </div>
@@ -644,7 +676,7 @@ function AwardStory({ ctx, awardId, rkey, fallback }: { ctx: StoryCtx; awardId: 
   );
 }
 
-const storyTitle = (c: Content, a: Award, key: ResultKey) => (key === 'all' ? a.name : `${a.name} · ${seasonLabel(c, key)}`);
+const storyTitle = (c: Content, a: Award, key: ResultKey) => (key === 'all' ? a.name : `${seasonLabel(c, key)} · ${a.name}`);
 
 export function awardStories(content: Content): StoryDef[] {
   const main = content.awards.filter(isMainAward);
@@ -658,8 +690,8 @@ export function awardStories(content: Content): StoryDef[] {
   });
   return [
     { id: 'awards-overview', section: 'awards', title: 'The Golden Night · Main Awards', render: (ctx) => <OverviewMain ctx={ctx} /> },
-    // award by award, each through its four seasons
-    ...main.flatMap((a) => resultKeys(a).map((k) => page(a, k))),
+    // season by season: Season 1 → all four main awards, then Season 2, …
+    ...content.seasons.flatMap((season) => main.map((a) => page(a, season.id))),
     { id: 'awards-overview-special', section: 'awards', title: 'The Special Awards', render: (ctx) => <OverviewSpecial ctx={ctx} /> },
     ...special.map((a) => page(a, 'all')),
   ];

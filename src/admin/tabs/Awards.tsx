@@ -1,7 +1,7 @@
 import { confirmDialog } from '../../components/Dialogs';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '../../store/store';
-import type { Award, AwardResult, Content, Placement, ResultKey } from '../../types';
+import type { Award, AwardResult, Content, Placement, ResultKey, SeasonId } from '../../types';
 import { getResult, isMainAward, placesOf, resultKeys, resultStoryId, withResult } from '../../lib/content';
 import { useEdit } from '../edit';
 import { Avatar, Chip, Field, MiniPreview, PageHead, PlayerSelect, Segmented, TextArea, TextInput, Toggle, useToast } from '../ui';
@@ -12,6 +12,9 @@ import { Avatar, Chip, Field, MiniPreview, PageHead, PlayerSelect, Segmented, Te
  *    1st/2nd/3rd podium with its own Reveal switch and its own page;
  *  - a SPECIAL award has one result set for all four seasons combined: the
  *    winner only, with one Reveal switch and one page.
+ * The night runs the main awards season by season (Season 1: all four main
+ * awards, then Season 2, …), so the main block has a season switch that sets
+ * every main award card to that season; each card can still switch on its own.
  * ========================================================================== */
 
 type Place = 'first' | 'second' | 'third';
@@ -65,6 +68,9 @@ export function AwardsTab() {
   const edit = useEdit();
   const toast = useToast();
   const [open, setOpen] = useState<string | null>(null);
+  /* the season every main award card shows; n re-applies it when the same season is picked again */
+  const [season, setSeason] = useState<{ id: SeasonId; n: number }>({ id: draft.seasons[0]?.id ?? 's1', n: 0 });
+  const pickSeason = (id: SeasonId) => setSeason((cur) => ({ id, n: cur.n + 1 }));
   const sets = resultSets(draft);
   const revealed = sets.filter((s) => s.status === 'revealed').length;
   const sealed = sets.filter((s) => s.status === 'sealed').length;
@@ -132,15 +138,57 @@ export function AwardsTab() {
             {g === 'main' ? 'Main awards · one podium per season' : 'Special awards · one winner for all four seasons'}
             <small>{draft.awards.filter((a) => a.group === g).length}</small>
           </h2>
+          {g === 'main' && <SeasonSwitch value={season.id} onChange={pickSeason} />}
           <div className="adm-awards">
             {draft.awards
               .filter((a) => a.group === g)
               .map((a) => (
-                <AwardCard key={a.id} award={a} open={open === a.id} onToggle={() => setOpen(open === a.id ? null : a.id)} />
+                <AwardCard
+                  key={a.id}
+                  award={a}
+                  open={open === a.id}
+                  onToggle={() => setOpen(open === a.id ? null : a.id)}
+                  season={g === 'main' ? season : undefined}
+                />
               ))}
           </div>
         </section>
       ))}
+    </div>
+  );
+}
+
+/** Season-first editing: the running order of the night is Season 1 (its four
+ *  main awards), then Season 2, … Picking a season sets every main award card. */
+function SeasonSwitch({ value, onChange }: { value: SeasonId; onChange: (id: SeasonId) => void }) {
+  const { draft } = useStore();
+  const main = draft.awards.filter(isMainAward);
+  return (
+    <div style={{ margin: '0 0 14px' }}>
+      <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
+        <Segmented
+        value={value}
+        onChange={onChange}
+        ariaLabel="Season for every main award"
+        options={draft.seasons.map((s) => {
+          const st = main.map((a) => resultStatus(a, getResult(a, s.id)));
+          const rev = st.filter((x) => x === 'revealed').length;
+          const entered = st.filter((x) => x !== 'none').length;
+          return {
+            value: s.id,
+            label: (
+              <span title={`${rev} of ${main.length} revealed · ${entered} of ${main.length} with results`}>
+                {seasonName(draft, s.id)} · {entered}/{main.length} entered · {rev} ★
+              </span>
+            ),
+          };
+        })}
+        />
+      </div>
+      <p className="adm-muted" style={{ margin: '6px 0 0', fontSize: 12.5 }}>
+        The night runs season by season: {seasonName(draft, draft.seasons[0]?.id ?? 's1')} crowns all {main.length} main awards (in the order below),
+        then the next season, and so on. Pick a season here to show it on every main award card. Each season shows how many of its awards have a podium entered, and ★ how many of those are revealed.
+      </p>
     </div>
   );
 }
@@ -189,14 +237,19 @@ function LegacyNotice() {
   );
 }
 
-function AwardCard({ award: a, open, onToggle }: { award: Award; open: boolean; onToggle: () => void }) {
+function AwardCard({ award: a, open, onToggle, season }: { award: Award; open: boolean; onToggle: () => void; season?: { id: SeasonId; n: number } }) {
   const { draft } = useStore();
   const edit = useEdit();
   const set = (patch: Partial<Award>) => edit.award(a.id, patch);
   const num = draft.awards.indexOf(a) + 1;
   const main = isMainAward(a);
   const keys = resultKeys(a);
-  const [key, setKey] = useState<ResultKey>(keys[0]);
+  const [key, setKey] = useState<ResultKey>(season && keys.includes(season.id) ? season.id : keys[0]);
+  /* follow the season switch above the main awards (the card's own tabs still work) */
+  useEffect(() => {
+    if (season && keys.includes(season.id)) setKey(season.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [season?.id, season?.n]);
   const active = keys.includes(key) ? key : keys[0];
   const mark = (k: ResultKey) => ({ revealed: '★', sealed: '●', none: '○' })[resultStatus(a, getResult(a, k))];
 
@@ -214,7 +267,13 @@ function AwardCard({ award: a, open, onToggle }: { award: Award; open: boolean; 
             const p = draft.players.find((x) => x.id === r.first.playerId);
             const where = main ? seasonName(draft, k) : 'Winner';
             return (
-              <span key={k} className="adm-award__medal adm-award__medal--first" title={`${where}: ${p?.name ?? '—'} (${resultStatus(a, r)})`}>
+              <span
+                key={k}
+                className="adm-award__medal adm-award__medal--first"
+                title={`${where}: ${p?.name ?? '—'} (${resultStatus(a, r)})`}
+                /* the season this card is on (follows the season switch) */
+                style={main && k === active ? { boxShadow: '0 0 0 2px var(--gold-2)', borderRadius: '50%' } : undefined}
+              >
                 {p ? <Avatar player={p} size={26} /> : <i>{main ? `S${i + 1}` : '1'}</i>}
               </span>
             );

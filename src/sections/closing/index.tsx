@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Award, Content, Player, ResultKey, Season } from '../../types';
 import type { StoryCtx, StoryDef } from '../../stories/types';
-import { StoryShell, PlayerPhoto, DiamondRule, Sparkles, d, isEmpty } from '../../components/story';
+import { StoryShell, PlayerPhoto, DiamondRule, Sparkles, d } from '../../components/story';
 import { Trophy } from '../../components/trophies';
 import { HeroTrophy } from '../home/HeroTrophy';
 import { fitSize } from '../home/fit';
@@ -10,7 +10,8 @@ import './closing.css';
 
 /* ============================================================================
  * PAGE 8 — FULL TIME · Until Next Season
- *  - closing-honours         : Roll of Honour, the 4 main awards × 4 seasons
+ *  - closing-honours         : Roll of Honour, season by season: each of the
+ *                              4 seasons with its 4 main-award winners
  *  - closing-honours-special : the special awards' four-season winners
  *  - closing-finale          : the final whistle / curtain call
  *
@@ -95,35 +96,42 @@ function HonoursFoot({ ctx, shown, total, allLine, someLine, noneLine }: { ctx: 
 
 /* ---------------------------------------------------------------- roll of honour (main) */
 
+/* Season by season, in the ceremony's running order: each season block holds
+ * that season's four main-award winners (Ballon d'Or, Golden Boot, …). */
 function HonoursMain({ ctx }: { ctx: StoryCtx }) {
   const c = ctx.content;
   const main = c.awards.filter(isMainAward);
   const seasons = c.seasons;
   const a = !ctx.still;
+  const crowns = seasons.map((s) => main.map((aw) => crownOf(ctx, aw, s.id)));
   const total = main.length * seasons.length;
-  const named = main.reduce((n, aw) => n + seasons.filter((s) => crownOf(ctx, aw, s.id).state === 'winner').length, 0);
-  const sealed = main.reduce((n, aw) => n + seasons.filter((s) => crownOf(ctx, aw, s.id).state === 'sealed').length, 0);
+  const named = crowns.flat().filter((x) => x.state === 'winner').length;
+  const sealed = crowns.flat().filter((x) => x.state === 'sealed').length;
   return (
     <StoryShell ctx={ctx} section="closing" background="carpet" beams className="cl-story cl-roll" decor={<div className="cl-glow" />}>
-      <RecordsHead ctx={ctx} title="Roll of Honour" lede={`The ${word(main.length).toLowerCase()} main awards · crowned every season`} />
+      <RecordsHead ctx={ctx} title="Roll of Honour" lede={`Season by season · the ${word(main.length).toLowerCase()} main awards`} />
       <div className="cl-roll__list">
-        {main.map((aw, i) => (
-          <section key={aw.id} className={`cl-award ${a ? 'anim-in' : ''}`} style={d(200 + i * 140)}>
-            <header className="cl-award__head">
-              <Trophy kind={aw.trophy} size={46} halo={false} />
-              <div className="cl-award__names">
-                <h2 style={{ fontSize: tier(aw.name, [[18, 36], [24, 32]], 28) }}>{aw.name}</h2>
-                {!isEmpty(aw.subtitle) && <span>{aw.subtitle}</span>}
+        {seasons.map((s, i) => {
+          const years = seasonYears(s);
+          const label = s.label?.trim() || `Season ${i + 1}`;
+          return (
+            <section key={s.id} className={`cl-season ${a ? 'anim-in' : ''}`} style={d(200 + i * 140)}>
+              <header className="cl-season__head">
+                <span className="cl-season__num" aria-hidden>
+                  {i + 1}
+                </span>
+                <h2 style={{ fontSize: tier(label, [[12, 38], [18, 34]], 30) }}>{label}</h2>
+                {years && <span className="cl-season__years">{years}</span>}
+                <i className="cl-season__rule" />
+              </header>
+              <div className="cl-season__awards">
+                {main.map((aw, j) => (
+                  <AwardCell key={aw.id} award={aw} crown={crowns[i][j]} />
+                ))}
               </div>
-              <i className="cl-award__rule" />
-            </header>
-            <div className="cl-award__seasons">
-              {seasons.map((s) => (
-                <SeasonCell key={s.id} season={s} crown={crownOf(ctx, aw, s.id)} />
-              ))}
-            </div>
-          </section>
-        ))}
+            </section>
+          );
+        })}
       </div>
       <HonoursFoot
         ctx={ctx}
@@ -138,22 +146,21 @@ function HonoursMain({ ctx }: { ctx: StoryCtx }) {
   );
 }
 
-function SeasonCell({ season, crown }: { season: Season; crown: Crown }) {
-  const years = seasonYears(season);
+function AwardCell({ award, crown }: { award: Award; crown: Crown }) {
   const name = crown.state === 'winner' ? crown.player.name : '';
   return (
     <div className={`cl-cell cl-cell--${crown.state}`}>
-      <div className="cl-cell__season">
-        <b>{season.label || 'Season'}</b>
-        {years && <span>{years}</span>}
+      <div className="cl-cell__award">
+        <Trophy kind={award.trophy} size={30} halo={false} />
+        <b style={{ fontSize: tier(award.name, [[14, 17], [18, 16]], 14) }}>{award.name}</b>
       </div>
       <div className="cl-cell__por">
         {crown.state === 'winner' ? (
-          <PlayerPhoto player={crown.player} initialsSize={40} className="cl-cell__img" />
+          <PlayerPhoto player={crown.player} initialsSize={38} className="cl-cell__img" />
         ) : crown.state === 'sealed' ? (
           <div className="cl-cell__sealed">
             <span>?</span>
-            <WaxDot size={30} />
+            <WaxDot size={28} />
           </div>
         ) : (
           <div className="cl-cell__empty">
