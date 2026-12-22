@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SECTIONS, type StoryDef } from '../stories/types';
+import { SECTIONS, type Orientation, type StoryDef } from '../stories/types';
 import type { SectionId } from '../types';
 import { ScaledStory } from './ScaledStory';
 import { useCanSave, useExporter } from './Exporter';
@@ -10,6 +10,7 @@ import { useStore } from '../store/store';
 import type { ImageFormat } from '../lib/export';
 import { enterFullscreen } from './Presentation';
 import { Chevron, DownloadIcon, Gear } from '../components/icons';
+import { ORIENT_KEYS, ORIENT_LABEL, OrientationToggle, useOrientationPref } from './orientation';
 
 /* ============================================================================
  * Main viewer.
@@ -17,6 +18,9 @@ import { Chevron, DownloadIcon, Gear } from '../components/icons';
  *    prev/next, section tabs, filmstrip and download menu.
  *  - Mobile: a vertical feed of full-width stories with a download button
  *    under each one.
+ * Both show every page in the chosen orientation (Portrait 9:16 / Landscape
+ * 16:9, remembered in localStorage, portrait by default); downloads and ZIPs
+ * use that orientation. On screen, stories are interactive (ctx.interactive).
  * ========================================================================== */
 
 const decodeURIComponentSafe = (v: string) => {
@@ -44,6 +48,7 @@ export function Viewer({ audience, storyId }: { audience: Audience; storyId?: st
   const data = useStories(audience);
   const mobile = useIsMobile();
   const base = audience === 'admin' ? '/preview' : '/view';
+  const [orientation, setOrientation] = useOrientationPref(ORIENT_KEYS.viewer, 'portrait');
 
   if (!ready) return <div className="loading"><BrandMark size={64} /><span>Rolling out the red carpet…</span></div>;
   if (!data.stories.length)
@@ -53,14 +58,20 @@ export function Viewer({ audience, storyId }: { audience: Audience; storyId?: st
         <span>No pages are published yet.</span>
       </div>
     );
-  return mobile ? <MobileFeed audience={audience} storyId={storyId} base={base} data={data} /> : <DesktopViewer audience={audience} storyId={storyId} base={base} data={data} />;
+  const o = { orientation, setOrientation };
+  return mobile ? <MobileFeed audience={audience} storyId={storyId} base={base} data={data} {...o} /> : <DesktopViewer audience={audience} storyId={storyId} base={base} data={data} {...o} />;
+}
+
+interface OrientProps {
+  orientation: Orientation;
+  setOrientation: (o: Orientation) => void;
 }
 
 type Data = ReturnType<typeof useStories>;
 
 /* ------------------------------------------------------------------ desktop */
 
-function DesktopViewer({ audience, storyId, base, data }: { audience: Audience; storyId?: string; base: string; data: Data }) {
+function DesktopViewer({ audience, storyId, base, data, orientation, setOrientation }: { audience: Audience; storyId?: string; base: string; data: Data } & OrientProps) {
   const { stories, ctxFor, content } = data;
   const idx = Math.max(0, stories.findIndex((s) => s.id === storyId));
   const story = stories[idx];
@@ -82,6 +93,7 @@ function DesktopViewer({ audience, storyId, base, data }: { audience: Audience; 
       if (e.key === 'ArrowRight' || e.key === 'PageDown') goTo(idx + 1);
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') goTo(idx - 1);
       else if (e.key.toLowerCase() === 'f') startPresentation();
+      else if (e.key.toLowerCase() === 'o' && !e.metaKey && !e.ctrlKey && !e.altKey) setOrientation(orientation === 'landscape' ? 'portrait' : 'landscape');
     };
     window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
@@ -96,8 +108,8 @@ function DesktopViewer({ audience, storyId, base, data }: { audience: Audience; 
   const hidden = !!content.pages[story.id]?.hidden;
 
   return (
-    <div className={`viewer ${audience === 'admin' ? 'viewer--preview' : ''}`}>
-      <TopBar audience={audience} current={story.section} stories={stories} base={base} onPresent={startPresentation} data={data} story={story} />
+    <div className={`viewer viewer--${orientation} ${audience === 'admin' ? 'viewer--preview' : ''}`}>
+      <TopBar audience={audience} current={story.section} stories={stories} base={base} onPresent={startPresentation} data={data} story={story} orientation={orientation} />
       {audience === 'admin' && (
         <div className="preview-banner">
           <b>Preview</b> Draft content, including hidden pages and unrevealed results. The public site shows only what you publish.
@@ -109,8 +121,8 @@ function DesktopViewer({ audience, storyId, base, data }: { audience: Audience; 
           <Chevron dir="left" />
         </button>
         <div className="stage__frame">
-          <div key={story.id} className={`stage__story stage__story--${dir > 0 ? 'next' : 'prev'}`}>
-            <ScaledStory story={story} ctx={ctxFor(story)} />
+          <div key={`${story.id}:${orientation}`} className={`stage__story stage__story--${dir > 0 ? 'next' : 'prev'}`}>
+            <ScaledStory story={story} ctx={ctxFor(story, { orientation, interactive: true })} />
           </div>
           {hidden && <div className="hidden-badge">Hidden page: not visible on the public site</div>}
         </div>
@@ -122,15 +134,19 @@ function DesktopViewer({ audience, storyId, base, data }: { audience: Audience; 
             <span>{String(idx + 1).padStart(2, '0')}</span> / {String(stories.length).padStart(2, '0')}
           </div>
           <div className="stage__title">{story.title}</div>
-          <DownloadButtons story={story} data={data} />
+          <div className="stage__orient">
+            <span>Page format</span>
+            <OrientationToggle value={orientation} onChange={setOrientation} />
+          </div>
+          <DownloadButtons story={story} data={data} orientation={orientation} />
         </aside>
       </main>
-      <Filmstrip stories={sectionStories} current={story.id} base={base} data={data} />
+      <Filmstrip stories={sectionStories} current={story.id} base={base} data={data} orientation={orientation} />
     </div>
   );
 }
 
-function TopBar({ audience, current, stories, base, onPresent, data, story }: { audience: Audience; current: SectionId; stories: StoryDef[]; base: string; onPresent: () => void; data: Data; story: StoryDef }) {
+function TopBar({ audience, current, stories, base, onPresent, data, story, orientation }: { audience: Audience; current: SectionId; stories: StoryDef[]; base: string; onPresent: () => void; data: Data; story: StoryDef; orientation: Orientation }) {
   const firstOf = (sec: SectionId) => stories.find((s) => s.section === sec);
   return (
     <header className="topbar">
@@ -153,7 +169,7 @@ function TopBar({ audience, current, stories, base, onPresent, data, story }: { 
         })}
       </nav>
       <div className="topbar__actions">
-        <ZipMenu data={data} story={story} />
+        <ZipMenu data={data} story={story} orientation={orientation} />
         <button className="btn btn--gold" onClick={onPresent} title="Full-screen presentation (F)">
           {audience === 'admin' ? 'Ceremony mode' : 'Present'}
         </button>
@@ -169,10 +185,10 @@ function TopBar({ audience, current, stories, base, onPresent, data, story }: { 
 
 const NoSaveNote = () => <p className="dl__hint dl__hint--off">Image downloads aren't available in this view. Open the site directly to save images.</p>;
 
-function DownloadButtons({ story, data }: { story: StoryDef; data: Data }) {
+function DownloadButtons({ story, data, orientation }: { story: StoryDef; data: Data; orientation: Orientation }) {
   const ex = useExporter();
   const canSave = useCanSave();
-  const dl = (f: ImageFormat) => ex.downloadOne(data.exportItem(story), f);
+  const dl = (f: ImageFormat) => ex.downloadOne(data.exportItem(story, orientation), f);
   if (canSave === 'no') return <NoSaveNote />;
   return (
     <div className="dl">
@@ -183,21 +199,32 @@ function DownloadButtons({ story, data }: { story: StoryDef; data: Data }) {
         <button className="btn btn--ghost" disabled={ex.busy} onClick={() => dl('png')}>PNG</button>
         <button className="btn btn--ghost" disabled={ex.busy} onClick={() => dl('jpeg')}>JPG</button>
       </div>
-      <p className="dl__hint">1080 × 1920 px · Instagram Story ready</p>
+      <p className="dl__hint">
+        {orientation === 'landscape' ? '1920 × 1080 px · 16:9 slideshow ready' : '1080 × 1920 px · Instagram Story ready'}
+      </p>
     </div>
   );
 }
 
-function ZipMenu({ data, story }: { data: Data; story: StoryDef }) {
+function ZipMenu({ data, story, orientation }: { data: Data; story: StoryDef; orientation: Orientation }) {
   const canSave = useCanSave();
   if (canSave === 'no') return null;
-  return <ZipMenuInner data={data} story={story} />;
+  return <ZipMenuInner data={data} story={story} orientation={orientation} />;
 }
 
-function ZipMenuInner({ data, story }: { data: Data; story: StoryDef }) {
+type ZipOrient = Orientation | 'both';
+
+/** Export items for stories in one orientation, or both (portrait then landscape per page). */
+const zipItems = (data: Data, items: StoryDef[], o: ZipOrient) =>
+  o === 'both' ? items.flatMap((s) => [data.exportItem(s, 'portrait'), data.exportItem(s, 'landscape')]) : items.map((s) => data.exportItem(s, o));
+const zipSuffix = (o: ZipOrient) => (o === 'both' ? '-both' : o === 'landscape' ? '-landscape' : '');
+
+function ZipMenuInner({ data, story, orientation }: { data: Data; story: StoryDef; orientation: Orientation }) {
   const ex = useExporter();
   const [open, setOpen] = useState(false);
   const [fmt, setFmt] = useState<ImageFormat>('png');
+  const [zo, setZo] = useState<ZipOrient>(orientation);
+  useEffect(() => setZo(orientation), [orientation]);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -209,8 +236,9 @@ function ZipMenuInner({ data, story }: { data: Data; story: StoryDef }) {
   const secStories = data.stories.filter((s) => s.section === story.section);
   const zip = (items: StoryDef[], name: string) => {
     setOpen(false);
-    ex.downloadZip(items.map(data.exportItem), fmt, name);
+    ex.downloadZip(zipItems(data, items, zo), fmt, name + zipSuffix(zo));
   };
+  const mult = zo === 'both' ? 2 : 1;
   return (
     <div className="menu" ref={ref}>
       <button className="btn btn--ghost" onClick={() => setOpen((o) => !o)} disabled={ex.busy} aria-expanded={open}>
@@ -223,11 +251,19 @@ function ZipMenuInner({ data, story }: { data: Data; story: StoryDef }) {
             <button className={fmt === 'png' ? 'is-on' : ''} onClick={() => setFmt('png')}>PNG</button>
             <button className={fmt === 'jpeg' ? 'is-on' : ''} onClick={() => setFmt('jpeg')}>JPG</button>
           </div>
+          <div className="menu__fmt">
+            Pages
+            {(['portrait', 'landscape', 'both'] as const).map((o) => (
+              <button key={o} className={zo === o ? 'is-on' : ''} onClick={() => setZo(o)} title={o === 'both' ? 'Every page in 9:16 and 16:9' : ORIENT_LABEL[o].size}>
+                {o === 'both' ? 'Both' : ORIENT_LABEL[o].short}
+              </button>
+            ))}
+          </div>
           <button role="menuitem" onClick={() => zip(secStories, `ballon-dor-2026-${sec.num}-${sec.id}`)}>
-            This section <small>{sec.label} · {secStories.length} page{secStories.length > 1 ? 's' : ''}</small>
+            This section <small>{sec.label} · {secStories.length * mult} image{secStories.length * mult > 1 ? 's' : ''}</small>
           </button>
           <button role="menuitem" onClick={() => zip(data.stories, 'ballon-dor-2026-all-pages')}>
-            All pages <small>{data.stories.length} pages</small>
+            All pages <small>{data.stories.length * mult} images</small>
           </button>
         </div>
       )}
@@ -235,7 +271,7 @@ function ZipMenuInner({ data, story }: { data: Data; story: StoryDef }) {
   );
 }
 
-function Filmstrip({ stories, current, base, data }: { stories: StoryDef[]; current: string; base: string; data: Data }) {
+function Filmstrip({ stories, current, base, data, orientation }: { stories: StoryDef[]; current: string; base: string; data: Data; orientation: Orientation }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -245,7 +281,7 @@ function Filmstrip({ stories, current, base, data }: { stories: StoryDef[]; curr
     <div className="filmstrip" ref={ref}>
       {stories.map((s) => (
         <a key={s.id} href={`#${base}/${s.id}`} className={`filmstrip__item ${s.id === current ? 'is-current' : ''}`} title={s.title}>
-          <ScaledStory story={s} ctx={data.ctxFor(s, { still: true })} fit={54} lazy />
+          <ScaledStory story={s} ctx={data.ctxFor(s, { still: true, orientation, concealWinners: true })} fit={orientation === 'landscape' ? 128 : 54} lazy />
         </a>
       ))}
     </div>
@@ -288,8 +324,9 @@ function FormatToggle({ fmt, setFmt, className }: { fmt: ImageFormat; setFmt: (f
   );
 }
 
-function MobileFeed({ audience, storyId, base, data }: { audience: Audience; storyId?: string; base: string; data: Data }) {
+function MobileFeed({ audience, storyId, base, data, orientation, setOrientation }: { audience: Audience; storyId?: string; base: string; data: Data } & OrientProps) {
   const { stories, ctxFor } = data;
+  const tagline = data.content.event.tagline?.trim() ?? '';
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState<string>(storyId ?? stories[0].id);
   const [width, setWidth] = useState(() => Math.min(window.innerWidth, 560));
@@ -322,6 +359,16 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
     [scrollToStory],
   );
 
+  // Switching orientation changes every page's height: keep the current page in view.
+  const firstOrient = useRef(true);
+  useEffect(() => {
+    if (firstOrient.current) {
+      firstOrient.current = false;
+      return;
+    }
+    scrollToStory(active);
+  }, [orientation]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Track which story is on screen
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -343,7 +390,7 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
   const activeSection = SECTIONS.find((s) => s.id === activeStory.section)!;
 
   return (
-    <div className={`feed ${audience === 'admin' ? 'viewer--preview' : ''}`}>
+    <div className={`feed feed--${orientation} ${audience === 'admin' ? 'viewer--preview' : ''}`}>
       <header className="feed__bar">
         <a className="topbar__brand" href={`#${base}/${stories[0].id}`} onClick={() => scrollToStory(stories[0].id)}>
           <BrandMark size={28} />
@@ -351,6 +398,7 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
             BALLON D'OR <em>2026</em>
           </span>
         </a>
+        <OrientationToggle value={orientation} onChange={setOrientation} compact className="feed__orient" />
         <button className="feed__menu-btn" onClick={() => setMenu(true)} aria-label="Open sections menu">
           <small>{activeSection.num}</small>
           <span>{activeSection.label}</span>
@@ -375,13 +423,13 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
                 </div>
               )}
               <article className="feed__item" id={`feed-${s.id}`} data-id={s.id}>
-                <ScaledStory story={s} ctx={ctxFor(s)} fit={width} lazy />
+                <ScaledStory story={s} ctx={ctxFor(s, { orientation, interactive: true })} fit={width} lazy />
                 <div className="feed__actions">
                   <span className="feed__title">{s.title}</span>
                   {canSave !== 'no' && (
                     <>
                       <FormatToggle fmt={fmt} setFmt={setFmt} />
-                      <button className="btn btn--gold btn--sm" disabled={ex.busy} onClick={() => ex.downloadOne(data.exportItem(s), fmt)}>
+                      <button className="btn btn--gold btn--sm" disabled={ex.busy} onClick={() => ex.downloadOne(data.exportItem(s, orientation), fmt)}>
                         <DownloadIcon /> Download as Image
                       </button>
                     </>
@@ -393,14 +441,19 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
         })}
         <footer className="feed__end">
           <BrandMark size={40} />
-          <p>The Golden Heart, The Broken Contracts, The Untold Stories</p>
+          {tagline && <p>{tagline}</p>}
           {canSave === 'no' ? (
             <NoSaveNote />
           ) : (
             <>
               <FormatToggle fmt={fmt} setFmt={setFmt} className="fmt-toggle--lg" />
-              <button className="btn btn--ghost" disabled={ex.busy} onClick={() => ex.downloadZip(stories.map(data.exportItem), fmt, 'ballon-dor-2026-all-pages')}>
-                <DownloadIcon /> Download all {stories.length} pages ({fmt === 'png' ? 'PNG' : 'JPG'} · ZIP)
+              <OrientationToggle value={orientation} onChange={setOrientation} className="orient-toggle--lg" />
+              <button
+                className="btn btn--ghost"
+                disabled={ex.busy}
+                onClick={() => ex.downloadZip(zipItems(data, stories, orientation), fmt, `ballon-dor-2026-all-pages${zipSuffix(orientation)}`)}
+              >
+                <DownloadIcon /> Download all {stories.length} pages ({ORIENT_LABEL[orientation].short} · {fmt === 'png' ? 'PNG' : 'JPG'} · ZIP)
               </button>
             </>
           )}
@@ -434,6 +487,9 @@ function MobileFeed({ audience, storyId, base, data }: { audience: Audience; sto
             })}
             <div className="sheet__fmt">
               Image format <FormatToggle fmt={fmt} setFmt={setFmt} className="fmt-toggle--lg" />
+            </div>
+            <div className="sheet__fmt">
+              Page format <OrientationToggle value={orientation} onChange={setOrientation} compact className="orient-toggle--lg" />
             </div>
             <button
               className="btn btn--gold btn--block"

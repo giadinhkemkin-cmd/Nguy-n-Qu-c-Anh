@@ -1,18 +1,26 @@
+import type { CSSProperties } from 'react';
 import type { Content, Player, TotySlot } from '../../types';
 import type { StoryCtx, StoryDef } from '../../stories/types';
+import { isLandscape } from '../../stories/types';
 import { StoryShell, PlayerPhoto, Ph, Silhouette, isEmpty, d } from '../../components/story';
-import { TOTY_SLOTS } from '../../data/defaults';
-import { StadiumPitch, SLOT_SPOTS } from './pitch';
+import { StadiumPitch, FlatPitch } from './pitch';
+import { formationText, positionLabel, totyPositions, type TotyPosition } from './formation';
+import { markerSpots } from './layout';
 import './toty.css';
 
 /* ============================================================================
  * PAGE 5 — TEAM OF THE YEAR · The Ultimate Seven
- * One story: a floodlit stadium, a perspective pitch and seven golden markers
- * (GK · 2 defenders · CM · 2 wingers · CF). Empty slots show a dashed "TBA".
+ * One story. Portrait: a floodlit stadium seen from behind the goal, the
+ * keeper at the bottom and the attack at the top. Landscape: the title panel
+ * on the left and a flat pitch on the right (keeper left, attack right).
+ * The formation (content.totyFormation) decides where the seven golden
+ * markers stand; each shows the player's photo (or initials), shirt number,
+ * name, nickname and position label (content.totyLabels or the default).
+ * Empty slots show a dashed "To Be Announced" marker.
  * ========================================================================== */
 
-/** Entrance order: from the keeper up to the striker. */
-const ORDER: TotySlot[] = ['gk', 'defL', 'defR', 'cm', 'lw', 'rw', 'cf'];
+/** Inner text width of a name plate at --pw 286 (padding 12, border 1.5). */
+const PLATE_INNER = 259;
 
 /** Name size (px, before marker scale) from total length and longest word, so names fit instead of being cut. */
 function nameSize(name: string): number {
@@ -22,8 +30,44 @@ function nameSize(name: string): number {
   const byWord = Math.floor(PLATE_INNER / (0.62 * word)); // a single word must fit on one line
   return Math.max(18, Math.min(byLen, byWord));
 }
-/** Inner text width of a name plate, px. Keep in sync with .toty-mk__plate (width 286, padding 12, border 1.5). */
-const PLATE_INNER = 259;
+
+/** Position label size (px at marker scale 1): one line when it fits, else it may wrap to two. */
+function posSize(label: string, fs: number): { size: number; wrap: boolean } {
+  const want = 20 / fs; // counter-scaled so small markers stay legible
+  const em = 0.84; // Cinzel 700 caps + .1em tracking, per character
+  const fit = PLATE_INNER / (Math.max(1, label.length) * em);
+  if (fit >= want) return { size: want, wrap: false };
+  if (fit >= want * 0.8) return { size: fit, wrap: false };
+  // two lines, sized from the longest word (a word never breaks unless it alone is too long)
+  const word = Math.max(1, ...label.split(/[\s-]+/).map((w) => w.length));
+  return { size: Math.max(15, Math.min(want, PLATE_INNER / (word * em))), wrap: true };
+}
+
+const NICK_PX: Record<string, number> = { l: 25, m: 23, s: 21, xs: 20 };
+const nickTier = (nick: string) => (nick.length <= 18 ? 'l' : nick.length <= 28 ? 'm' : nick.length <= 40 ? 's' : 'xs');
+const lines = (chars: number, em: number, px: number) => Math.max(1, Math.ceil((chars * em * px) / PLATE_INNER));
+
+/** Estimated height (px, scale 1) of the name + nickname block. */
+function idHeight(player: Player | undefined, fs: number): number {
+  if (!player) return 30;
+  const name = player.name?.trim() ?? '';
+  const nick = player.nickname?.trim() ?? '';
+  const ns = name ? nameSize(name) : 30;
+  let h = lines(name.length || 8, 0.58, ns) * ns * 1.08;
+  if (nick) {
+    const px = NICK_PX[nickTier(nick)] / fs;
+    h += 3 + lines(nick.length + 2, 0.52, px) * px * 1.2;
+  }
+  return h;
+}
+
+/** Estimated plate height (px, scale 1): padding + identity (or its twin's) + position label. */
+function plateHeight(player: Player | undefined, twin: Player | 'none' | undefined, label: string, fs: number): number {
+  const ps = posSize(label.toUpperCase(), fs);
+  const posH = 15 + (ps.wrap ? Math.max(2, lines(label.length, 0.84, ps.size)) * ps.size * 1.14 : ps.size * 1.2);
+  const id = Math.max(idHeight(player, fs), twin && twin !== 'none' ? idHeight(twin, fs) : 0);
+  return 26 + id + posH + 14;
+}
 
 function titleTier(t: string): string {
   const n = t.length;
@@ -32,9 +76,6 @@ function titleTier(t: string): string {
   if (n <= 44) return 's';
   return 'xs';
 }
-
-/** Mirrored pairs share one plate height (an invisible copy of the twin's text), so the formation stays symmetric. */
-const TWIN: Partial<Record<TotySlot, TotySlot>> = { lw: 'rw', rw: 'lw', defL: 'defR', defR: 'defL' };
 
 function PlateId({ player }: { player?: Player }) {
   if (!player) return <div className="toty-mk__name toty-mk__name--tba">To Be Announced</div>;
@@ -45,22 +86,35 @@ function PlateId({ player }: { player?: Player }) {
       <div className="toty-mk__name" style={{ fontSize: name ? nameSize(name) : 30 }}>
         <Ph value={name} fallback="Name TBA" />
       </div>
-      {nick && <div className={`toty-mk__nick toty-mk__nick--${nick.length <= 18 ? 'l' : nick.length <= 28 ? 'm' : nick.length <= 40 ? 's' : 'xs'}`}>“{nick}”</div>}
+      {nick && <div className={`toty-mk__nick toty-mk__nick--${nickTier(nick)}`}>“{nick}”</div>}
     </>
   );
 }
 
-function Marker({ slot, player, twin, delay }: { slot: TotySlot; player?: Player; twin?: Player | 'none'; delay: number }) {
-  const meta = TOTY_SLOTS.find((s) => s.slot === slot)!;
-  const spot = SLOT_SPOTS[slot];
-  const { x, y } = spot;
+interface MarkerProps {
+  pos: TotyPosition;
+  label: string;
+  player?: Player;
+  /** mirrored partner (same line, other side): an invisible copy of its text keeps both plates the same height */
+  twin?: Player | 'none';
+  spot: { x: number; y: number; s: number };
+  delay: number;
+}
+
+function Marker({ pos, label, player, twin, spot, delay }: MarkerProps) {
   const filled = !!player;
+  // Small text is counter-scaled by --fs so it stays legible, but never more than ×1.25.
+  const fs = Math.max(spot.s, 0.8);
+  const ps = posSize(label.toUpperCase(), fs);
+  const style: CSSProperties & Record<string, string | number> = {
+    left: Math.round(spot.x),
+    top: Math.round(spot.y),
+    transform: `translate(-50%, -100%) scale(${spot.s.toFixed(3)})`,
+    zIndex: Math.round(spot.y),
+    '--s': fs,
+  };
   return (
-    <div
-      className={`toty-mk ${filled ? 'toty-mk--on' : 'toty-mk--tba'}`}
-      data-slot={slot}
-      style={{ left: Math.round(x), top: Math.round(y), transform: `translate(-50%, -100%) scale(${spot.s})`, ['--s' as string]: spot.s }}
-    >
+    <div className={`toty-mk ${filled ? 'toty-mk--on' : 'toty-mk--tba'}`} data-slot={pos.slot} style={style}>
       <div className="toty-mk__in anim-zoom" style={d(delay)}>
         <div className="toty-mk__ring">
           {filled ? (
@@ -70,7 +124,7 @@ function Marker({ slot, player, twin, delay }: { slot: TotySlot; player?: Player
               <Silhouette />
             </div>
           )}
-          <span className="toty-mk__code">{meta.short}</span>
+          {pos.short && <span className="toty-mk__code">{pos.short}</span>}
           {filled && (
             <span className={`toty-mk__num ${isEmpty(player.number) ? 'is-empty' : ''}`}>
               {isEmpty(player.number) ? '#' : player.number.trim().slice(0, 3)}
@@ -82,13 +136,15 @@ function Marker({ slot, player, twin, delay }: { slot: TotySlot; player?: Player
             <div className="toty-mk__idv">
               <PlateId player={player} />
             </div>
-            {twin !== 'none' && (
+            {twin !== undefined && twin !== 'none' && (
               <div className="toty-mk__idv toty-mk__ghost" aria-hidden>
                 <PlateId player={twin} />
               </div>
             )}
           </div>
-          <div className="toty-mk__pos">{meta.label}</div>
+          <div className={`toty-mk__pos ${ps.wrap ? 'is-wrap' : ''}`} style={{ fontSize: Math.round(ps.size * 10) / 10 }}>
+            {label}
+          </div>
         </div>
         <div className="toty-mk__spot" />
       </div>
@@ -98,53 +154,91 @@ function Marker({ slot, player, twin, delay }: { slot: TotySlot; player?: Player
 
 function TotyStory({ ctx }: { ctx: StoryCtx }) {
   const c = ctx.content;
+  const land = isLandscape(ctx);
   const byId = new Map(c.players.map((p) => [p.id, p]));
   const title = (c.totyTitle ?? '').trim();
+  const positions = totyPositions(c.totyFormation);
   const playerAt = (slot: TotySlot) => {
     const id = c.toty?.[slot];
     return id ? byId.get(id) : undefined;
   };
-  const filledIds = ORDER.map((s) => playerAt(s)?.id).filter(Boolean);
+  const filledIds = positions.map((p) => playerAt(p.slot)?.id).filter(Boolean);
   const picked = new Set(filledIds).size; // distinct players, not filled slots
   const hasDuplicate = filledIds.length !== picked;
+  const twinOf = (p: TotyPosition): Player | 'none' | undefined => {
+    if (p.count < 2 || p.index === (p.count - 1) / 2) return 'none';
+    const mate = positions.find((q) => q.line === p.line && q.index === p.count - 1 - p.index);
+    return mate ? playerAt(mate.slot) : 'none';
+  };
+  const plateH = Object.fromEntries(positions.map((p) => [p.slot, plateHeight(playerAt(p.slot), twinOf(p), positionLabel(c, p), 0.8)]));
+  const spots = markerSpots(c.totyFormation, ctx.orientation, plateH);
+  const status = picked === 7 ? 'Squad confirmed' : picked === 0 ? 'Selection pending' : hasDuplicate ? 'One star, two shirts' : 'Selection in progress';
+
+  const chips = (
+    <>
+      <div className="toty-chip toty-chip--l anim-fade" style={d(1700)}>
+        <small>Formation</small>
+        <b>{formationText(c.totyFormation)}</b>
+        <span>+ Goalkeeper</span>
+      </div>
+      <div className="toty-chip toty-chip--r anim-fade" style={d(1800)}>
+        <small>Line-up</small>
+        <b>
+          {picked}
+          <em>/7</em>
+        </b>
+        <span>{status}</span>
+      </div>
+    </>
+  );
 
   return (
-    <StoryShell ctx={ctx} section="toty" background="none" safe={false} decor={<div className="toty-bg anim-fade"><StadiumPitch /></div>}>
+    <StoryShell
+      ctx={ctx}
+      section="toty"
+      background="none"
+      safe={false}
+      className="toty-story"
+      decor={<div className="toty-bg anim-fade">{land ? <FlatPitch /> : <StadiumPitch />}</div>}
+    >
       <div className="toty-head">
         <div className="toty-kicker anim-in" style={d(100)}>
           <i />
-          Official Selection · Seasons 2022–2026
-          <i />
+          {land ? (
+            <span>
+              Official Selection
+              <br />
+              Seasons 2022–2026
+            </span>
+          ) : (
+            'Official Selection · Seasons 2022–2026'
+          )}
+          {!land && <i />}
         </div>
         <h1 className="toty-title display gold-text anim-in" style={d(220)}>
-          Team of the Year
+          {land ? (
+            <>
+              Team of
+              <br />
+              the Year
+            </>
+          ) : (
+            'Team of the Year'
+          )}
         </h1>
         <div className={`toty-sub toty-sub--${titleTier(title || 'The Ultimate Seven')} anim-in`} style={d(360)}>
           <span className="toty-sub__rule" />
           <Ph value={title} fallback="The Ultimate Seven" className="toty-sub__t" />
           <span className="toty-sub__rule" />
         </div>
+        {land && <div className="toty-chips">{chips}</div>}
       </div>
 
       <div className="toty-field">
-        {ORDER.map((slot, i) => {
-          const twinSlot = TWIN[slot];
-          return <Marker key={slot} slot={slot} player={playerAt(slot)} twin={twinSlot ? playerAt(twinSlot) : 'none'} delay={600 + i * 140} />;
-        })}
-
-        <div className="toty-chip toty-chip--l anim-fade" style={d(1700)}>
-          <small>Formation</small>
-          <b>2-1-3</b>
-          <span>+ Goalkeeper</span>
-        </div>
-        <div className="toty-chip toty-chip--r anim-fade" style={d(1800)}>
-          <small>Line-up</small>
-          <b>
-            {picked}
-            <em>/7</em>
-          </b>
-          <span>{picked === 7 ? 'Squad confirmed' : picked === 0 ? 'Selection pending' : hasDuplicate ? 'One star, two shirts' : 'Selection in progress'}</span>
-        </div>
+        {positions.map((p, i) => (
+          <Marker key={p.slot} pos={p} label={positionLabel(c, p)} player={playerAt(p.slot)} twin={twinOf(p)} spot={spots[p.slot]} delay={600 + i * 140} />
+        ))}
+        {!land && chips}
       </div>
     </StoryShell>
   );

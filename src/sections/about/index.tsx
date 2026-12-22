@@ -1,19 +1,22 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { Award, Content } from '../../types';
+import type { Award, Content, Season } from '../../types';
 import type { StoryCtx, StoryDef } from '../../stories/types';
+import { isLandscape } from '../../stories/types';
 import { StoryShell, BrandMark, d } from '../../components/story';
-import { HeroTrophy } from '../home/HeroTrophy';
+import { Trophy } from '../../components/trophies';
 import { balance2, displayEm, fitSize } from '../home/fit';
-import { isMainAward } from '../../lib/content';
+import { awardCounts, mainAwards, specialAwards } from '../../lib/content';
 import './about.css';
 
 /* ============================================================================
  * PAGE 2 — ABOUT. "What Is BALLON D'OR?"
  *   about-intro    concept + key facts (players / seasons / awards) + timeline + history
- *   about-awards   the complete list of award categories and how each is decided:
- *                  main awards → a podium every season; special awards → one winner
- *                  across all four seasons combined.
- * All copy comes from content (admin-editable); sizes adapt to text length.
+ *   about-awards   the complete list of ENABLED award categories and how each is decided:
+ *                  main awards → a podium every season, in ceremony order;
+ *                  special awards → one winner across all four seasons combined.
+ * Both pages have a portrait (1080×1920) and a landscape (1920×1080) layout.
+ * All copy comes from content (admin-editable); every count is computed from the
+ * enabled awards (awardCounts / mainAwards / specialAwards); sizes adapt to text length.
  * ========================================================================== */
 
 export function aboutStories(_content: Content): StoryDef[] {
@@ -31,6 +34,7 @@ const tier = (len: number, steps: [number, number][], min: number) => {
   return min;
 };
 const txt = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 /** "BALLON D'OR 2026" → "BALLON D'OR" */
 function brandName(content: Content) {
@@ -43,12 +47,30 @@ function splitRange(range: string): [string, string] {
   return [parts[0] ?? '', parts.length > 1 ? parts[parts.length - 1] : ''];
 }
 
+/** Big nowrap display title fitted to `width`; long names break onto two balanced lines. */
+function fitTitle(full: string, width: number, max: number): { title: ReactNode; size: number } {
+  const one = fitSize(full, width, max);
+  const [l1, l2] = one < 64 ? balance2(full) : [full, ''];
+  if (!l2) return { title: full, size: one };
+  const size = Math.max(36, Math.min(Math.round(max * 0.82), Math.floor(width / Math.max(displayEm(l1), displayEm(l2)))));
+  return {
+    title: (
+      <>
+        {l1}
+        <br />
+        {l2}
+      </>
+    ),
+    size,
+  };
+}
+
 /** Shared page heading: kicker, title (+ optional italic pre-line). */
-function AbHead({ kicker, pre, title, titleSize = 104, delay = 0 }: { kicker: string; pre?: ReactNode; title: ReactNode; titleSize?: number; delay?: number }) {
+function AbHead({ kicker, pre, title, titleSize = 104, delay = 0, align = 'center' }: { kicker: string; pre?: ReactNode; title: ReactNode; titleSize?: number; delay?: number; align?: 'center' | 'left' }) {
   return (
-    <header className="ab-head">
+    <header className={`ab-head ab-head--${align}`}>
       <div className="ab-kicker anim-in" style={d(delay)}>
-        <i />
+        {align === 'center' && <i />}
         <span>{kicker}</span>
         <i />
       </div>
@@ -64,9 +86,9 @@ function AbHead({ kicker, pre, title, titleSize = 104, delay = 0 }: { kicker: st
   );
 }
 
-function SubHead({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+function SubHead({ children, style, left }: { children: ReactNode; style?: CSSProperties; left?: boolean }) {
   return (
-    <div className="ab-sub" style={style}>
+    <div className={`ab-sub ${left ? 'ab-sub--left' : ''}`} style={style}>
       <span>{children}</span>
     </div>
   );
@@ -76,35 +98,53 @@ function SubHead({ children, style }: { children: ReactNode; style?: CSSProperti
 
 function AboutIntro({ ctx }: { ctx: StoryCtx }) {
   const c = ctx.content;
+  const land = isLandscape(ctx);
   const brand = brandName(c);
   const concept = txt(c.about.concept);
   const history = txt(c.about.history);
   const seasons = c.seasons ?? [];
-  const first = seasons[0] ? splitRange(seasons[0].range)[0] : '';
-  const last = seasons.length ? splitRange(seasons[seasons.length - 1].range)[1] : '';
-
-  // the title is nowrap: size it from its estimated width; long names break onto two balanced lines
-  const full = `${brand}?`;
-  const one = fitSize(full, 900, 112);
-  const [l1, l2] = one < 64 ? balance2(full) : [full, ''];
-  const titleSize = l2 ? Math.max(36, Math.min(92, Math.floor(900 / Math.max(displayEm(l1), displayEm(l2))))) : one;
-  const title = l2 ? (
-    <>
-      {l1}
-      <br />
-      {l2}
-    </>
-  ) : (
-    full
-  );
-  const conceptSize = tier(concept.length, [[120, 42], [180, 38], [240, 34], [320, 30], [420, 27]], 24);
-  const historySize = tier(history.length, [[160, 32], [240, 30], [320, 28], [420, 25], [540, 23]], 21);
+  const counts = awardCounts(c);
 
   const facts: [number, string][] = [
-    [c.players.length, c.players.length === 1 ? 'Player' : 'Players'],
-    [seasons.length, seasons.length === 1 ? 'Season' : 'Seasons'],
-    [c.awards.length, c.awards.length === 1 ? 'Award' : 'Awards'],
+    [c.players.length, plural(c.players.length, 'Player', 'Players')],
+    [seasons.length, plural(seasons.length, 'Season', 'Seasons')],
+    [counts.total, plural(counts.total, 'Award', 'Awards')],
   ];
+
+  const conceptPh = 'The concept of the ceremony will be written here.';
+  const historyPh = 'The story of how it all started will be written here.';
+
+  if (land) {
+    // landscape: text column left (title, concept, history) · career card right
+    const { title, size } = fitTitle(`${brand}?`, 860, 116);
+    const conceptSize = tier(concept.length, [[120, 42], [180, 40], [240, 36], [320, 32], [420, 28]], 24);
+    const historySize = tier(history.length, [[160, 28], [240, 27], [320, 25], [420, 23], [540, 21]], 19);
+    return (
+      <StoryShell ctx={ctx} section="about" background="editorial" beams decor={<IntroDecor />}>
+        <div className="ab-il">
+          <div className="ab-il-text">
+            <AbHead align="left" kicker="The Concept" pre="What is" title={title} titleSize={size} />
+            <p className={`ab-lead ab-lead--left anim-in ${concept ? '' : 'ph'}`} style={{ ...d(380), fontSize: concept ? conceptSize : 32 }}>
+              {concept || conceptPh}
+            </p>
+            <div className="ab-history ab-history--left anim-in" style={d(780)}>
+              <SubHead left>Why it was created</SubHead>
+              <p className={history ? '' : 'ph'} style={{ fontSize: history ? historySize : 24 }}>
+                {history || historyPh}
+              </p>
+            </div>
+          </div>
+          <div className="ab-il-card anim-in" style={d(520)}>
+            <CareerCard facts={facts} seasons={seasons} />
+          </div>
+        </div>
+      </StoryShell>
+    );
+  }
+
+  const { title, size: titleSize } = fitTitle(`${brand}?`, 900, 112);
+  const conceptSize = tier(concept.length, [[120, 42], [180, 38], [240, 34], [320, 30], [420, 27]], 24);
+  const historySize = tier(history.length, [[160, 32], [240, 30], [320, 28], [420, 25], [540, 23]], 21);
 
   return (
     <StoryShell ctx={ctx} section="about" background="editorial" beams decor={<IntroDecor />}>
@@ -112,64 +152,75 @@ function AboutIntro({ ctx }: { ctx: StoryCtx }) {
 
       <div className="ab-intro-body">
         <p className={`ab-lead anim-in ${concept ? '' : 'ph'}`} style={{ ...d(380), fontSize: concept ? conceptSize : 34 }}>
-          {concept || 'The concept of the ceremony will be written here.'}
+          {concept || conceptPh}
         </p>
 
-        <div className="ab-career anim-in" style={d(520)}>
-        <div className="ab-facts">
-          {facts.map(([n, label], i) => (
-            <div className="ab-fact" key={label}>
-              <b className="gold-text">{n}</b>
-              <span>{label}</span>
-              {i < facts.length - 1 && <i className="ab-fact-sep" />}
-            </div>
-          ))}
-        </div>
-
-        <div className="ab-timeline">
-          <div className="ab-tl-span">
-            <Ph0 v={first} f="Start TBA" />
-            <span className="ab-tl-arrow">
-              <i />
-            </span>
-            <Ph0 v={last} f="Finale TBA" />
-          </div>
-          <div className="ab-tl-track">
-            <div className="ab-tl-line" />
-            {seasons.map((s, i) => {
-              const [a, b] = splitRange(s.range);
-              return (
-                <div className="ab-tl-node" key={s.id}>
-                  <div className="ab-tl-dot">
-                    <span>S{i + 1}</span>
-                  </div>
-                  <div className="ab-tl-label">{txt(s.label) || `Season ${i + 1}`}</div>
-                  <div className="ab-tl-range">
-                    {a || b ? (
-                      <>
-                        {a}
-                        {b && <br />}
-                        {b}
-                      </>
-                    ) : (
-                      <span className="ph">Dates TBA</span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <div className="anim-in" style={d(520)}>
+          <CareerCard facts={facts} seasons={seasons} />
         </div>
 
         <div className="ab-history anim-in" style={d(780)}>
           <SubHead>Why it was created</SubHead>
           <p className={history ? '' : 'ph'} style={{ fontSize: history ? historySize : 28 }}>
-            {history || 'The story of how it all started will be written here.'}
+            {history || historyPh}
           </p>
         </div>
       </div>
     </StoryShell>
+  );
+}
+
+/** Gold-framed card: players / seasons / awards + the four-season timeline. */
+function CareerCard({ facts, seasons }: { facts: [number, string][]; seasons: Season[] }) {
+  const first = seasons[0] ? splitRange(seasons[0].range)[0] : '';
+  const last = seasons.length ? splitRange(seasons[seasons.length - 1].range)[1] : '';
+  return (
+    <div className="ab-career">
+      <div className="ab-facts">
+        {facts.map(([n, label], i) => (
+          <div className="ab-fact" key={i}>
+            <b className="gold-text">{n}</b>
+            <span>{label}</span>
+            {i < facts.length - 1 && <i className="ab-fact-sep" />}
+          </div>
+        ))}
+      </div>
+
+      <div className="ab-timeline">
+        <div className="ab-tl-span">
+          <Ph0 v={first} f="Start TBA" />
+          <span className="ab-tl-arrow">
+            <i />
+          </span>
+          <Ph0 v={last} f="Finale TBA" />
+        </div>
+        <div className="ab-tl-track">
+          {seasons.length > 1 && <div className="ab-tl-line" style={{ left: `${50 / seasons.length}%`, right: `${50 / seasons.length}%` }} />}
+          {seasons.map((s, i) => {
+            const [a, b] = splitRange(s.range);
+            return (
+              <div className="ab-tl-node" key={s.id}>
+                <div className="ab-tl-dot">
+                  <span>S{i + 1}</span>
+                </div>
+                <div className="ab-tl-label">{txt(s.label) || `Season ${i + 1}`}</div>
+                <div className="ab-tl-range">
+                  {a || b ? (
+                    <>
+                      {a}
+                      {b && <br />}
+                      {b}
+                    </>
+                  ) : (
+                    <span className="ph">Dates TBA</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -186,7 +237,7 @@ function IntroDecor() {
 
 /* ========================================================== about-awards == */
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const NUM_WORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
 /** Mini podium: 2nd · 1st · 3rd bars. */
@@ -245,85 +296,171 @@ function AwardFormat({ kind, seasons, delay }: { kind: 'main' | 'special'; seaso
   );
 }
 
-function AboutAwards({ ctx }: { ctx: StoryCtx }) {
-  const awards = ctx.content.awards ?? [];
-  const main = awards.filter(isMainAward);
-  const special = awards.filter((a) => !isMainAward(a));
-  const seasonCount = (ctx.content.seasons ?? []).length || 4;
-  const [hero, ...rest] = main;
-  const restShown = rest.slice(0, 3);
-  const restMore = rest.length - restShown.length;
+/** Group heading: portrait = centred rule + pill below; landscape = label · rule · pill on one line. */
+function GroupHead({ label, kind, seasons, delay, land, style }: { label: string; kind: 'main' | 'special'; seasons: number; delay: number; land: boolean; style?: CSSProperties }) {
+  if (land)
+    return (
+      <div className="ab-gh anim-in" style={{ ...d(delay), ...style }}>
+        <span className="ab-gh-label">{label}</span>
+        <i className="ab-gh-rule" />
+        <AwardFormat kind={kind} seasons={seasons} delay={delay} />
+      </div>
+    );
+  return (
+    <>
+      <SubHead style={style}>{label}</SubHead>
+      <AwardFormat kind={kind} seasons={seasons} delay={delay} />
+    </>
+  );
+}
 
-  // special list: two columns, tiers by row count; overflow → "+N more"
-  const MAX_SPECIAL = 24;
+const nameOf = (a: Award) => txt(a.name);
+
+/**
+ * The main awards in ceremony order, as a "trophy shelf".
+ * Portrait: one column per award (trophy on top, name below).
+ * Landscape: one horizontal card per award (trophy left, name right).
+ */
+function MainShelf({ main, land, delay }: { main: Award[]; land: boolean; delay: number }) {
+  const MAX = 6;
+  const shown = main.length > MAX ? main.slice(0, MAX - 1) : main;
+  const more = main.length - shown.length;
+  const n = shown.length;
+  const tSize = land ? (n >= 6 ? 44 : n === 5 ? 50 : 56) : n >= 6 ? 72 : n === 5 ? 84 : n === 4 ? 96 : 108;
+  const colW = land ? (1720 - (n - 1) * 18) / Math.max(1, n) - 28 : (900 - (n - 1) * 14) / Math.max(1, n) - 24;
+  const base = land ? (n >= 6 ? 24 : 28) : n >= 6 ? 22 : n === 5 ? 25 : n === 4 ? 28 : 32;
+  // landscape: one size for every card, fitted so the longest name stays on one line
+  const longestName = shown.reduce((m, a) => Math.max(m, (nameOf(a) || 'Award TBA').length), 0);
+  const landSize = Math.max(20, Math.min(base, Math.floor(colW / Math.max(1, longestName * 0.52))));
+  const nameSize = (s: string) => {
+    if (land) return landSize;
+    // portrait columns wrap to two balanced lines: the longest word must fit on a line
+    const longest = s.split(/\s+/).reduce((m, w) => Math.max(m, w.length), 0);
+    const fit = Math.floor(colW / Math.max(1, longest * 0.56));
+    return Math.max(18, Math.min(base, fit));
+  };
+  return (
+    <>
+      <ol
+        className={`ab-shelf anim-in ${land ? 'ab-shelf--land' : ''}`}
+        style={{ ...d(delay), gridTemplateColumns: `repeat(${Math.max(1, n)}, minmax(0, 1fr))` }}
+      >
+        {shown.map((a, i) => {
+          const name = nameOf(a);
+          const sub = txt(a.subtitle);
+          const top = a.trophy === 'ballon' || a.trophy === 'ballonWomen';
+          return (
+            <li className={`ab-shelf-item ${top ? 'is-top' : ''}`} key={a.id}>
+              <span className="ab-shelf-trophy">
+                <Trophy kind={a.trophy} size={tSize} halo={false} />
+              </span>
+              <span className="ab-shelf-txt">
+                <span className="ab-shelf-num">{ROMAN[i] ?? i + 1}</span>
+                <span className={`ab-shelf-name ${name ? '' : 'ph'}`} style={{ fontSize: nameSize(name || 'Award TBA') }}>
+                  {name || 'Award TBA'}
+                </span>
+                {sub && (
+                  <span className="ab-shelf-sub" style={{ letterSpacing: sub.length <= 16 ? '.16em' : '.08em' }}>
+                    {sub}
+                  </span>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {more > 0 && <div className="ab-aw-more">+{more} more main {plural(more, 'award', 'awards')}</div>}
+    </>
+  );
+}
+
+/** Landscape special-award columns: at most 6 rows, fewest empty cells (then fewer columns). */
+function landCols(n: number): number {
+  if (n <= 4) return Math.max(1, Math.min(2, n));
+  let best = 4;
+  let bestEmpty = Infinity;
+  for (const c of [2, 3, 4]) {
+    const rows = Math.ceil(n / c);
+    if (rows > 6) continue;
+    const empty = rows * c - n;
+    if (empty < bestEmpty) {
+      best = c;
+      bestEmpty = empty;
+    }
+  }
+  return best;
+}
+
+function AboutAwards({ ctx }: { ctx: StoryCtx }) {
+  const c = ctx.content;
+  const land = isLandscape(ctx);
+  const main = mainAwards(c);
+  const special = specialAwards(c);
+  const { total } = awardCounts(c);
+  const seasonCount = (c.seasons ?? []).length || 4;
+
+  // special list: portrait 2 columns / landscape 3–4 columns, tiers by row count; overflow → "+N more"
+  const cols = land ? landCols(special.length) : 2;
+  const MAX_SPECIAL = land ? cols * 6 : 24;
   const specialShown = special.slice(0, special.length > MAX_SPECIAL ? MAX_SPECIAL - 1 : MAX_SPECIAL);
   const specialMore = special.length - specialShown.length;
-  const rows = Math.ceil((specialShown.length + (specialMore > 0 ? 1 : 0)) / 2);
-  const sp = rows <= 6 ? { name: 30, sub: 21, gap: 22 } : rows <= 9 ? { name: 27, sub: 20, gap: 10 } : { name: 23, sub: 20, gap: 4 };
+  const cells = specialShown.length + (specialMore > 0 ? 1 : 0);
+  const rows = Math.max(1, Math.ceil(cells / cols));
+  const sp = land
+    ? rows <= 4
+      ? { name: 28, sub: 18, gap: 18 }
+      : rows <= 5
+        ? { name: 26, sub: 17, gap: 12 }
+        : { name: 24, sub: 16, gap: 7 }
+    : rows <= 6
+      ? { name: 30, sub: 21, gap: 22 }
+      : rows <= 9
+        ? { name: 27, sub: 20, gap: 10 }
+        : { name: 23, sub: 20, gap: 4 };
   // special names: one line up to ~22 chars, then smaller, then two lines
   const spName = (s: string) => (s.length <= 22 ? sp.name : s.length <= 27 ? Math.round(sp.name * 0.88) : Math.round(sp.name * 0.8));
   const spTrack = (s: string) => (s.length <= 24 ? '.2em' : s.length <= 32 ? '.12em' : '.06em');
+  // the brand tile fills the last empty cell of the grid
+  const filler = specialMore === 0 && cells % cols !== 0;
 
-  const nameOf = (a: Award) => txt(a.name);
-  const sizeFor = (s: string, base: number) => (s.length > 26 ? Math.round(base * 0.8) : s.length > 20 ? Math.round(base * 0.9) : base);
+  const kicker = `${total} ${plural(total, 'Category', 'Categories')} · One Golden Night`;
 
   return (
-    <StoryShell ctx={ctx} section="about" background="spotlight" beams className={special.length > 0 && rows < 7 ? 'ab-compact' : undefined}>
-      <AbHead kicker={`${awards.length} Categories · One Golden Night`} title="The Awards" titleSize={112} />
+    <StoryShell
+      ctx={ctx}
+      section="about"
+      background="spotlight"
+      beams
+      className={`${land ? 'ab-aw-land' : ''} ${!land && special.length > 0 && rows < 7 ? 'ab-compact' : ''}`}
+    >
+      <AbHead kicker={kicker} title="The Awards" titleSize={land ? 84 : 112} />
 
       <div className="ab-aw">
-        <SubHead style={{ marginTop: 6 }}>Main awards</SubHead>
-        <AwardFormat kind="main" seasons={seasonCount} delay={320} />
+        <GroupHead label={`${main.length} Main ${plural(main.length, 'Award', 'Awards')}`} kind="main" seasons={seasonCount} delay={320} land={land} style={land ? undefined : { marginTop: 6 }} />
 
-        {hero ? (
-          <div className="ab-aw-hero anim-in" style={d(380)}>
-            <div className="ab-aw-hero-trophy">
-              <HeroTrophy width={118} rays={false} reflection={false} sparkles={false} />
-            </div>
-            <div className="ab-aw-hero-txt">
-              <span className="ab-aw-num">{ROMAN[0]}</span>
-              <div className={`ab-aw-hero-name ${nameOf(hero) ? 'gold-text' : 'ph'}`} style={{ fontSize: sizeFor(nameOf(hero), 54) }}>
-                {nameOf(hero) || 'Award TBA'}
-              </div>
-              {txt(hero.subtitle) && (
-                <div className="ab-aw-hero-sub" style={{ letterSpacing: txt(hero.subtitle).length <= 30 ? '.3em' : '.12em' }}>
-                  {txt(hero.subtitle)}
-                </div>
-              )}
-            </div>
-          </div>
+        {main.length > 0 ? (
+          <MainShelf main={main} land={land} delay={380} />
         ) : (
           <div className="ph-box ab-aw-hero-ph">Main awards to be announced</div>
         )}
 
-        {restShown.length > 0 && (
-          <div className="ab-aw-main anim-in" style={{ ...d(480), gridTemplateColumns: `repeat(${restShown.length}, 1fr)` }}>
-            {restShown.map((a, i) => (
-              <div className="ab-aw-card" key={a.id}>
-                <span className="ab-aw-num">{ROMAN[i + 1]}</span>
-                <div className={`ab-aw-card-name ${nameOf(a) ? '' : 'ph'}`} style={{ fontSize: sizeFor(nameOf(a), 30) }}>
-                  {nameOf(a) || 'Award TBA'}
-                </div>
-                {txt(a.subtitle) && (
-                  <div className="ab-aw-card-sub" style={{ letterSpacing: txt(a.subtitle).length <= 20 ? '.16em' : '.08em' }}>
-                    {txt(a.subtitle)}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-        {restMore > 0 && <div className="ab-aw-more">+{restMore} more main awards</div>}
-
-        <SubHead style={{ marginTop: 34 }}>Special awards</SubHead>
-        <AwardFormat kind="special" seasons={seasonCount} delay={560} />
+        <GroupHead label={`${special.length} Special ${plural(special.length, 'Award', 'Awards')}`} kind="special" seasons={seasonCount} delay={560} land={land} style={{ marginTop: land ? 24 : 34 }} />
 
         {special.length === 0 ? (
           <div className="ph-box ab-aw-sp-ph">Special awards to be announced</div>
         ) : (
           <ol
             className="ab-aw-sp anim-in"
-            style={{ ...d(600), gridTemplateRows: `repeat(${rows}, ${rows >= 7 ? '1fr' : 'auto'})`, ['--sp-name' as string]: `${sp.name}px`, ['--sp-sub' as string]: `${sp.sub}px`, ['--sp-gap' as string]: `${sp.gap}px` } as CSSProperties}
+            style={
+              {
+                ...d(600),
+                gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+                gridTemplateRows: `repeat(${rows}, ${!land && rows >= 7 ? '1fr' : 'auto'})`,
+                ['--sp-name' as string]: `${sp.name}px`,
+                ['--sp-sub' as string]: `${sp.sub}px`,
+                ['--sp-gap' as string]: `${sp.gap}px`,
+              } as CSSProperties
+            }
           >
             {specialShown.map((a, i) => (
               <li className="ab-aw-item" key={a.id}>
@@ -340,10 +477,10 @@ function AboutAwards({ ctx }: { ctx: StoryCtx }) {
                 </span>
               </li>
             ))}
-            {specialMore === 0 && specialShown.length % 2 === 1 && (
+            {filler && (
               <li className="ab-aw-item ab-aw-item--end" aria-hidden>
-                <BrandMark size={54} />
-                <span className="ab-aw-end-txt">{txt(ctx.content.event.title) || "BALLON D'OR 2026"}</span>
+                <BrandMark size={land ? 46 : 54} />
+                <span className="ab-aw-end-txt">{txt(c.event.title) || "BALLON D'OR 2026"}</span>
               </li>
             )}
             {specialMore > 0 && (
@@ -360,4 +497,3 @@ function AboutAwards({ ctx }: { ctx: StoryCtx }) {
     </StoryShell>
   );
 }
-

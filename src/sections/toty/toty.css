@@ -109,7 +109,6 @@
   box-shadow: 0 14px 34px rgba(0, 0, 0, .65);
   text-align: center;
 }
-.toty-mk[data-slot='cm'] .toty-mk__plate { width: 316px; } /* "CENTRAL MIDFIELDER" on one line */
 .toty-mk__plate::before {
   content: ''; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; background: var(--gold-line);
 }
@@ -139,6 +138,8 @@
   line-height: 1.2; text-transform: uppercase; white-space: nowrap;
   color: var(--gold-2);
 }
+/* long custom labels (font size set inline from the length) */
+.toty-mk__pos.is-wrap { white-space: normal; text-wrap: balance; overflow-wrap: anywhere; line-height: 1.14; }
 
 /* ground glow where the player "stands" */
 .toty-mk__spot {
@@ -189,3 +190,27 @@
 .toty-chip span {
   font-family: var(--f-display); font-style: italic; font-size: 21px; color: var(--cream-2); line-height: 1.2;
 }
+
+/* ===================================================================== */
+/* LANDSCAPE 1920×1080: title panel left (x 100–560), pitch right        */
+/* ===================================================================== */
+.story--landscape .toty-stage { width: 1920px; height: 1080px; }
+.story--landscape .toty-head {
+  left: 100px; right: auto; top: 150px; height: 800px; width: 452px;
+  align-items: flex-start; justify-content: center; text-align: left;
+}
+.story--landscape .toty-kicker { gap: 18px; font-size: 20px; letter-spacing: .32em; line-height: 1.5; align-items: center; }
+.story--landscape .toty-kicker i { width: 46px; flex: none; }
+.story--landscape .toty-title {
+  margin-top: 22px; font-size: 118px; line-height: .98; white-space: normal; padding: 0 8px 12px 0;
+}
+.story--landscape .toty-sub { justify-content: flex-start; margin-top: 8px; }
+.story--landscape .toty-sub__rule { display: none; }
+.story--landscape .toty-sub__t { text-align: left; max-width: 452px; padding-left: 0; }
+.story--landscape .toty-sub--l .toty-sub__t { font-size: 50px; }
+.story--landscape .toty-sub--m .toty-sub__t { font-size: 42px; }
+.story--landscape .toty-sub--s .toty-sub__t { font-size: 36px; }
+.story--landscape .toty-sub--xs .toty-sub__t { font-size: 30px; }
+.toty-chips { display: flex; gap: 18px; margin-top: 44px; width: 100%; }
+.story--landscape .toty-chip { position: relative; top: auto; left: auto; right: auto; flex: 1 1 0; width: auto; min-width: 0; }
+.story--landscape .toty-chip--r { text-align: left; align-items: flex-start; }

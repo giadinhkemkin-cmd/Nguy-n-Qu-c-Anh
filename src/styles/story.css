@@ -1,11 +1,16 @@
 /* ============================================================================
- * STORY DESIGN SYSTEM — everything inside a 1080×1920 story canvas.
- * All sizes are in real pixels of the 1080×1920 canvas: the viewer scales the
- * whole canvas with a CSS transform, exports render it 1:1.
+ * STORY DESIGN SYSTEM — everything inside a story canvas, in two orientations:
+ *   .story--portrait  1080×1920 (9:16 Instagram Story, the default)
+ *   .story--landscape 1920×1080 (16:9 slideshow / presentation)
+ * All sizes are in real pixels of the canvas: the viewer scales the whole
+ * canvas with a CSS transform, exports render it 1:1.
  *
- * Safe zone (Instagram UI overlays the top and bottom of a story):
- *   key content lives between y=250 and y=1670, x=90..990.
- *   The brand header (y≈90–190) and footer (y≈1740–1830) are decorative.
+ * Safe zones (see src/components/story.tsx for the full map):
+ *   portrait:  key content between y=250 and y=1670, x=90..990
+ *              (Instagram UI overlays the top and bottom of a story).
+ *              Brand header y≈92–162, footer y≈1774–1834.
+ *   landscape: key content between y=150 and y=950, x=100..1820.
+ *              Brand header y≈50–120, footer y≈970–1030.
  *
  * IMPORTANT for image export (html-to-image):
  *   - do not use backdrop-filter (not captured)
@@ -70,6 +75,7 @@
   isolation: isolate;
   box-sizing: border-box;
 }
+.story--landscape { width: 1920px; height: 1080px; }
 .story *, .story *::before, .story *::after { box-sizing: border-box; }
 .story p, .story h1, .story h2, .story h3, .story h4, .story ul, .story ol, .story figure { margin: 0; padding: 0; }
 .story ul, .story ol { list-style: none; }
@@ -160,6 +166,60 @@
 
 /* content safe area */
 .safe { position: absolute; left: 90px; right: 90px; top: 250px; bottom: 250px; z-index: 5; display: flex; flex-direction: column; }
+
+/* ---------- landscape 1920×1080: the same chrome re-laid for 16:9 ----------
+ * header row across the top (brand · gold rule · section), footer row across
+ * the bottom, safe area x 100–1820 / y 150–950 (1720 × 800). */
+.story--landscape {
+  --t-hero: 132px;
+  --t-title: 96px;
+  --t-sub: 46px;
+}
+.story--landscape .frame { inset: 26px; }
+.story--landscape .s-head { left: 100px; right: 100px; top: 50px; height: 70px; gap: 36px; }
+.story--landscape .s-head .rule { flex: 1; height: 1px; background: var(--gold-line); opacity: .55; }
+.story--landscape .s-foot { left: 100px; right: 100px; bottom: 50px; height: 60px; }
+.story--landscape .safe { left: 100px; right: 100px; top: 150px; bottom: 130px; }
+.story--landscape .beams i { top: -260px; width: 460px; height: 1400px; }
+.story--landscape .beams i:nth-child(1) { left: 120px; transform: rotate(-30deg); }
+.story--landscape .beams i:nth-child(2) { left: 730px; }
+.story--landscape .beams i:nth-child(3) { right: 120px; transform: rotate(30deg); }
+.story--landscape .bg--carpet {
+  background:
+    radial-gradient(1700px 520px at 50% 112%, rgba(211, 34, 63, 0.55), transparent 62%),
+    radial-gradient(1300px 380px at 50% 104%, rgba(109, 11, 29, 0.9), transparent 70%),
+    radial-gradient(1200px 700px at 50% -16%, rgba(246, 220, 138, 0.16), transparent 60%),
+    linear-gradient(180deg, #0a0710 0%, #120a12 40%, #2a0711 78%, #3d0814 100%);
+}
+.story--landscape .bg--spotlight {
+  background:
+    radial-gradient(760px 900px at 50% -10%, rgba(255, 240, 190, 0.22), transparent 70%),
+    radial-gradient(1300px 520px at 50% 48%, rgba(224, 183, 90, 0.10), transparent 70%),
+    radial-gradient(1600px 420px at 50% 112%, rgba(165, 19, 45, 0.45), transparent 70%),
+    linear-gradient(180deg, #08060b 0%, #0f0a13 50%, #1a0a10 100%);
+}
+.story--landscape .bg--velvet {
+  background:
+    radial-gradient(1200px 700px at 10% 10%, rgba(165, 19, 45, 0.35), transparent 65%),
+    radial-gradient(1200px 700px at 92% 90%, rgba(109, 11, 29, 0.55), transparent 65%),
+    linear-gradient(160deg, #12070c 0%, #1d0a12 50%, #0c060a 100%);
+}
+.story--landscape .bg--editorial {
+  background:
+    radial-gradient(1400px 600px at 82% 0%, rgba(224, 183, 90, 0.12), transparent 60%),
+    radial-gradient(1300px 800px at 0% 100%, rgba(109, 11, 29, 0.45), transparent 65%),
+    linear-gradient(180deg, #100b0f 0%, #0b080c 100%);
+}
+.story--landscape .bg--stadium {
+  background:
+    radial-gradient(700px 260px at 8% 4%, rgba(255, 250, 225, 0.32), transparent 70%),
+    radial-gradient(700px 260px at 92% 4%, rgba(255, 250, 225, 0.32), transparent 70%),
+    radial-gradient(1800px 700px at 50% 66%, rgba(30, 90, 50, 0.35), transparent 70%),
+    linear-gradient(180deg, #07080a 0%, #0b120d 40%, #08100b 100%);
+}
+
+/* clickable story elements (ctx.interactive): the viewer ignores their clicks */
+.story-interactive, .story [data-interactive] { cursor: pointer; }
 
 /* ---------- typography ---------- */
 .gold-text {

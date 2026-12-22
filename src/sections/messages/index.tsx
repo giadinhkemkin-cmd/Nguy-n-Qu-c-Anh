@@ -1,6 +1,7 @@
 import React, { type CSSProperties } from 'react';
 import type { Content, Message, Player } from '../../types';
 import type { StoryCtx, StoryDef } from '../../stories/types';
+import { isLandscape } from '../../stories/types';
 import { StoryShell, PlayerPhoto, Ph, BrandMark, Sparkles, isEmpty, d } from '../../components/story';
 import './messages.css';
 
@@ -172,6 +173,88 @@ function IntroStory({ ctx }: { ctx: StoryCtx }) {
   const written = players.filter((p) => !isEmpty(content.messages[p.id]?.body)).length;
   const writtenWord = WORDS[written] ?? String(written);
   const seasonWord = season(content);
+  const land = isLandscape(ctx);
+
+  const mast = (
+    <div className="msg-cover__mast anim-fade" style={d(0)}>
+      <span>Special Issue</span>
+      <i />
+      <span>
+        Nº 07 · {seasonWord ? `${seasonWord} ` : ''}
+        {year(content)}
+      </span>
+    </div>
+  );
+
+  const title = (
+    <div className="msg-cover__title">
+      <div className="msg-cover__a anim-in" style={d(120)}>
+        <span className="gold-text">A Message</span>
+      </div>
+      <div className="msg-cover__from anim-in" style={d(260)}>
+        <span className="msg-cover__line" />
+        <span>from the Players</span>
+        <span className="msg-cover__line" />
+      </div>
+    </div>
+  );
+
+  const mosaic = (
+    <div className="msg-mosaic">
+      {cols.map((col, ci) => (
+        <div key={ci} className={`msg-mosaic__col msg-mosaic__col--${ci}`}>
+          {col.map(({ p, n }) => (
+            <CoverTile key={p.id} player={p} n={n} delay={380 + n * 90} />
+          ))}
+          {col.length === 0 && <div className="msg-tile ph-box">Portraits to be announced</div>}
+        </div>
+      ))}
+      <div className="msg-cover__badge anim-fade" style={d(900)}>
+        <b>Exclusive</b>
+        <span>In their own words</span>
+      </div>
+      <div className="msg-cover__seal">
+        <div className="anim-zoom" style={d(1200)}>
+          <WaxSeal size={150} />
+        </div>
+      </div>
+    </div>
+  );
+
+  const sub = (
+    <div className="msg-cover__sub anim-in" style={d(1100)}>
+      <div className="msg-cover__subline">
+        {written > 0 ? (
+          <>
+            <em>
+              {writtenWord} {written === 1 ? 'letter' : 'letters'}
+            </em>{' '}
+            to the fans
+          </>
+        ) : (
+          <>
+            <em>Messages</em> to the fans
+          </>
+        )}
+      </div>
+      <div className="msg-cover__tags">
+        <span>Portrait</span>
+        <b />
+        <span>Name</span>
+        <b />
+        <span>Message</span>
+      </div>
+      <div className="msg-cover__count">
+        {written > 0 ? (
+          <>
+            {written} of {players.length} messages published
+          </>
+        ) : (
+          <>Messages to be announced</>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <StoryShell
@@ -184,91 +267,44 @@ function IntroStory({ ctx }: { ctx: StoryCtx }) {
         <div className="msg-cover__decor">
           <div className="msg-cover__glow" />
           <Sparkles
-            points={[
-              [132, 330, 0.8],
-              [940, 300, 1.1],
-              [1004, 1610, 0.7],
-              [62, 1560, 0.8],
-              [560, 1700, 0.6],
-            ]}
+            points={
+              land
+                ? [
+                    [150, 196, 0.8],
+                    [720, 222, 1.1],
+                    [1850, 950, 0.7],
+                    [62, 900, 0.8],
+                    [700, 930, 0.6],
+                  ]
+                : [
+                    [132, 330, 0.8],
+                    [940, 300, 1.1],
+                    [1004, 1610, 0.7],
+                    [62, 1560, 0.8],
+                    [560, 1700, 0.6],
+                  ]
+            }
           />
         </div>
       }
-      footLeft={`${city(content)} · ${year(content)}`}
-      footRight="Special Issue"
     >
-      <div className="msg-cover__mast anim-fade" style={d(0)}>
-        <span>Special Issue</span>
-        <i />
-        <span>
-          Nº 07 · {seasonWord ? `${seasonWord} ` : ''}
-          {year(content)}
-        </span>
-      </div>
-
-      <div className="msg-cover__title">
-        <div className="msg-cover__a anim-in" style={d(120)}>
-          <span className="gold-text">A Message</span>
-        </div>
-        <div className="msg-cover__from anim-in" style={d(260)}>
-          <span className="msg-cover__line" />
-          <span>from the Players</span>
-          <span className="msg-cover__line" />
-        </div>
-      </div>
-
-      <div className="msg-mosaic">
-        {cols.map((col, ci) => (
-          <div key={ci} className={`msg-mosaic__col msg-mosaic__col--${ci}`}>
-            {col.map(({ p, n }) => (
-              <CoverTile key={p.id} player={p} n={n} delay={380 + n * 90} />
-            ))}
-            {col.length === 0 && <div className="msg-tile ph-box">Portraits to be announced</div>}
+      {land ? (
+        <div className="msg-cover__land">
+          <div className="msg-cover__side">
+            {mast}
+            {title}
+            {sub}
           </div>
-        ))}
-        <div className="msg-cover__badge anim-fade" style={d(900)}>
-          <b>Exclusive</b>
-          <span>In their own words</span>
+          {mosaic}
         </div>
-        <div className="msg-cover__seal">
-          <div className="anim-zoom" style={d(1200)}>
-            <WaxSeal size={150} />
-          </div>
-        </div>
-      </div>
-
-      <div className="msg-cover__sub anim-in" style={d(1100)}>
-        <div className="msg-cover__subline">
-          {written > 0 ? (
-            <>
-              <em>
-                {writtenWord} {written === 1 ? 'letter' : 'letters'}
-              </em>{' '}
-              to the fans
-            </>
-          ) : (
-            <>
-              <em>Messages</em> to the fans
-            </>
-          )}
-        </div>
-        <div className="msg-cover__tags">
-          <span>Portrait</span>
-          <b />
-          <span>Name</span>
-          <b />
-          <span>Message</span>
-        </div>
-        <div className="msg-cover__count">
-          {written > 0 ? (
-            <>
-              {written} of {players.length} messages published
-            </>
-          ) : (
-            <>Messages to be announced</>
-          )}
-        </div>
-      </div>
+      ) : (
+        <>
+          {mast}
+          {title}
+          {mosaic}
+          {sub}
+        </>
+      )}
     </StoryShell>
   );
 }
@@ -308,6 +344,9 @@ const TIERS: Tier[] = [
 /** Text area of the letter (see .msg-flow): 1080 − 2·90 − 2·58 wide, ≈780 tall. */
 const FLOW_W = 784;
 const FLOW_H = 760;
+/** Landscape letter text area (see .story--landscape .msg-paper): 1120 − 2·58 wide, ≈510 tall. */
+const FLOW_W_LAND = 1004;
+const FLOW_H_LAND = 510;
 
 function headlineSize(h: string) {
   const caps = h.replace(/[^A-Z]/g, '').length > h.length * 0.5;
@@ -335,9 +374,9 @@ function textEm(s: string) {
 }
 
 /** Fallback estimate, used only when the story is not laid out (e.g. hidden). */
-function estimateHeight(paras: string[], headline: string, t: Tier, drop: boolean, compact: boolean) {
+function estimateHeight(paras: string[], headline: string, t: Tier, drop: boolean, compact: boolean, flowW = FLOW_W) {
   const em = t.size * (t.italic ? 0.95 : 1);
-  const width = FLOW_W - (t.italic ? 20 : 0);
+  const width = flowW - (t.italic ? 20 : 0);
   let lines = 0;
   paras.forEach((p, i) => {
     const w = textEm(p) * em + (drop && i === 0 ? t.size * 4 * 3 : 0);
@@ -348,7 +387,7 @@ function estimateHeight(paras: string[], headline: string, t: Tier, drop: boolea
   if (t.italic) h += 40 + (72 + 18) * 2; // padding + open/close quote marks
   if (headline) {
     const hs = headlinePx(headline, t.italic);
-    const hl = Math.min(2, Math.ceil((textEm(headline) * hs * 0.95) / FLOW_W));
+    const hl = Math.min(2, Math.ceil((textEm(headline) * hs * 0.95) / flowW));
     h += hl * hs * 1.12 + 26 + 24;
   }
   return h;
@@ -398,7 +437,7 @@ function splitParas(body: string) {
 }
 
 /** Drop cap only for letter tiers, when the first paragraph is long enough to wrap around it (3+ lines). */
-const hasDrop = (first: string, t: Tier) => !t.italic && /^[A-Za-zÀ-ỹ]/.test(first) && textEm(first) * t.size > FLOW_W * 3.4;
+const hasDrop = (first: string, t: Tier, flowW = FLOW_W) => !t.italic && /^[A-Za-zÀ-ỹ]/.test(first) && textEm(first) * t.size > flowW * 3.4;
 
 interface FlowState {
   /** tier index */
@@ -413,7 +452,9 @@ interface FlowState {
   runin: boolean;
 }
 
-function MessageFlow({ body, headline }: { body: string; headline: string }) {
+function MessageFlow({ body, headline, land }: { body: string; headline: string; land?: boolean }) {
+  const flowW = land ? FLOW_W_LAND : FLOW_W;
+  const flowH = land ? FLOW_H_LAND : FLOW_H;
   const paras0 = React.useMemo(() => splitParas(body), [body]);
   const chars = paras0.join(' ').length;
   const compact = paras0.length > 5;
@@ -437,7 +478,7 @@ function MessageFlow({ body, headline }: { body: string; headline: string }) {
   const short = tier.italic;
   const paras = st.budget >= chars ? paras0 : clampParas(paras0, st.budget);
   const first = paras[0] ?? '';
-  const drop = hasDrop(first, tier);
+  const drop = hasDrop(first, tier, flowW);
 
   // Measure → step down the tiers → clamp. Each step is a synchronous re-render
   // inside the layout phase, so only the final layout is ever painted/exported.
@@ -449,7 +490,7 @@ function MessageFlow({ body, headline }: { body: string; headline: string }) {
     const avail = flow.clientHeight;
     if (avail < 100) {
       // not laid out (hidden): fall back to the estimate
-      let idx = TIERS.findIndex((t, i) => i >= firstIdx && estimateHeight(paras0, headline, t, hasDrop(paras0[0] ?? '', t), compact) <= FLOW_H);
+      let idx = TIERS.findIndex((t, i) => i >= firstIdx && estimateHeight(paras0, headline, t, hasDrop(paras0[0] ?? '', t, flowW), compact, flowW) <= flowH);
       if (idx < 0) idx = TIERS.length - 1;
       setSt({ ...st, idx, stage: 'done' });
       return;
@@ -613,7 +654,6 @@ function nameSize(lines: [string, string]): { size: number; wrap: boolean } {
 
 function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: number }) {
   const { content } = ctx;
-  const total = content.players.length;
   const msg: Message = content.messages[player.id] ?? {
     headline: '',
     body: '',
@@ -637,6 +677,7 @@ function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: num
   const nm = nameSize(lines);
   const sig = (msg.signature || '').trim();
   const caption = [player.number ? `Nº ${player.number}` : '', player.position].filter((s) => !isEmpty(s)).join(' · ');
+  const land = isLandscape(ctx);
 
   return (
     <StoryShell
@@ -650,8 +691,6 @@ function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: num
           <QuoteMark className="msg-letter__ghostq" />
         </div>
       }
-      footLeft={`${city(content)} · ${year(content)}`}
-      footRight={`Letter ${pad2(n)} / ${pad2(total)}`}
     >
       {/* ---- Name block ---- */}
       <div className="msg-id">
@@ -703,7 +742,7 @@ function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: num
         </header>
 
         {hasBody ? (
-          <MessageFlow key={`${headline}\u0000${body}`} body={body} headline={headline} />
+          <MessageFlow key={`${headline}\u0000${body}\u0000${land ? 'l' : 'p'}`} body={body} headline={headline} land={land} />
         ) : (
           <div className="msg-flow is-empty">
             <div className="msg-empty">

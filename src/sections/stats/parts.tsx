@@ -2,12 +2,6 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Player } from '../../types';
 import { PlayerPhoto, d } from '../../components/story';
 
-/** Pick a font size from length tiers: [[maxLen, size], ...] (ascending maxLen). */
-export function tier(len: number, tiers: [number, number][], fallback: number): number {
-  for (const [max, size] of tiers) if (len <= max) return size;
-  return fallback;
-}
-
 /** Section title block shared by the stats stories. */
 export function StTitle({ kicker, title, italic, delay = 0 }: { kicker: ReactNode; title: ReactNode; italic: ReactNode; delay?: number }) {
   return (
@@ -50,43 +44,11 @@ export function AwaitSeal({ title = 'Awaiting official data', sub, className, st
   );
 }
 
-/** Small five-point star (gold). */
-export function Star({ size = 18, className }: { size?: number; className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" width={size} height={size} aria-hidden>
-      <path d="M12 1.8l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9l7.1-.6z" fill="#f6dc8a" />
-    </svg>
-  );
-}
-
 /** Split "Sep 2022 – Aug 2023" into its two ends (falls back to the whole range). */
 export function splitRange(range: string): [string, string] {
   const parts = range.split(/\s*[–—-]\s*/).filter(Boolean);
   if (parts.length >= 2) return [parts[0], parts.slice(1).join(' – ')];
   return [range, ''];
-}
-
-/** A name that fits a narrow cell: the full name when short, else the first word. */
-export function shortName(name: string, max = 13): string {
-  const n = name.trim();
-  if (n.length <= max) return n;
-  const first = n.split(/\s+/)[0];
-  return first || n;
-}
-
-/** Span of the season list: "Sep 2022 – Dec 2026" (from the first and last ranges). */
-export function seasonSpan(ranges: string[]): string {
-  if (!ranges.length) return '';
-  return [splitRange(ranges[0])[0], splitRange(ranges[ranges.length - 1])[1]].filter(Boolean).join(' – ');
-}
-
-/** "2022 – 2026" from the first and last season ranges ('' when no years). */
-export function seasonYears(ranges: string[]): string {
-  const ys = ranges.flatMap((r) => r.match(/\d{4}/g) ?? []);
-  if (!ys.length) return '';
-  const a = ys[0];
-  const b = ys[ys.length - 1];
-  return a === b ? a : `${a} – ${b}`;
 }
 
 /* Oswald 500 advance widths (em, measured in Chromium) — used to size table
@@ -105,3 +67,24 @@ export function oswaldW(text: string, fs: number, ls = 0, bold = false): number 
   return em * fs * (bold ? 1.04 : 1);
 }
 
+/** Lines `text` needs when wrapped at spaces into `w` px (Oswald at `fs`, letter-spacing `ls` em). */
+export function oswaldLines(text: string, fs: number, w: number, ls = 0): number {
+  let lines = 1;
+  let cur = 0;
+  const sp = oswaldW(' ', fs, ls);
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const ww = oswaldW(word, fs, ls);
+    if (ww > w) {
+      // a single over-long word breaks anywhere
+      const extra = Math.ceil(ww / w) - 1;
+      lines += (cur ? 1 : 0) + extra;
+      cur = ww - extra * w;
+      continue;
+    }
+    if (cur && cur + sp + ww > w) {
+      lines++;
+      cur = ww;
+    } else cur = cur ? cur + sp + ww : ww;
+  }
+  return lines;
+}

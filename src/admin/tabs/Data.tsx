@@ -22,7 +22,8 @@ export function DataTab() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [importErr, setImportErr] = useState('');
   const [importing, setImporting] = useState(false);
-  /* sealed result sets: a main award's season podium or a special award's winner */
+  /* sealed result sets of the enabled awards: a main award's season podium or a
+   * special award's winner (a switched-off award publishes no results at all) */
   const sealed = resultSets(draft).filter((s) => s.status === 'sealed').length;
   const backupSize = new Blob([JSON.stringify(draft)]).size;
 
@@ -119,7 +120,7 @@ export function DataTab() {
         <Card tone="gold" title="Download content.json for hosting" sub="Publish for everyone, on every device." className="adm-grid__wide">
           <ol className="adm-steps">
             <li>
-              Download <code>content.json</code> below. It is the public copy of your draft: unrevealed award results are stripped automatically
+              Download <code>content.json</code> below. It is the public copy of your draft: unrevealed award results (and every result of a switched-off award) are stripped automatically
               {sealed ? ` (${sealed} sealed result${sealed > 1 ? 's' : ''}, season podiums or special-award winners, will be left empty)` : ''}, and hidden pages stay hidden.
             </li>
             <li>

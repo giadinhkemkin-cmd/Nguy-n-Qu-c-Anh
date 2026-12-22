@@ -8,6 +8,32 @@ import type { SectionId } from '../types';
  * Shared story building blocks. Every story should be wrapped in <StoryShell>
  * so the brand header, footer, gold frame, grain and safe area stay identical
  * across every section.
+ *
+ * TWO ORIENTATIONS. Every story renders for ctx.orientation:
+ *
+ *  PORTRAIT  1080 × 1920 (9:16, Instagram Story)       root: .story.story--portrait
+ *    header  y ≈ 92–162  (brand left, section right)
+ *    SAFE    x 90–990,  y 250–1670   (.safe = left/right 90, top/bottom 250)
+ *    footer  y ≈ 1774–1834
+ *    Instagram's own UI covers the top ~220 px and bottom ~240 px.
+ *
+ *  LANDSCAPE 1920 × 1080 (16:9, slideshow / presentation) root: .story.story--landscape
+ *    header  y ≈ 50–120  across the top (brand left, section right)
+ *    SAFE    x 100–1820, y 150–950   (.safe = left/right 100, top/bottom 130 → 1720 × 800)
+ *    footer  y ≈ 970–1030 across the bottom
+ *    Lay landscape pages out horizontally (columns, side-by-side photo + text,
+ *    rows of cards): never a portrait page letterboxed into the middle.
+ *
+ *  Branch in TSX with isLandscape(ctx) / pick(ctx, portraitValue, landscapeValue)
+ *  (src/stories/types.ts), or in CSS with `.story--landscape .my-class { … }`.
+ *  Title-size tokens (--t-hero, --t-title, --t-sub) are slightly smaller in
+ *  landscape automatically.
+ *
+ *  INTERACTION. ctx.interactive is true only on screen (viewer, presentation).
+ *  Give clickable story elements the class `story-interactive` (or the
+ *  attribute data-interactive): the viewer then never treats their clicks,
+ *  touches or Enter/Space as navigation. Exports always render
+ *  interactive = false: show the final state there.
  * ========================================================================== */
 
 export type Background = 'carpet' | 'spotlight' | 'velvet' | 'editorial' | 'stadium' | 'none';
@@ -28,7 +54,8 @@ interface ShellProps {
   footRight?: ReactNode;
   /** Hide the header/footer chrome (rarely needed) */
   bare?: boolean;
-  /** Put children in the 250..1670 safe area flex column (default true) */
+  /** Put children in the safe area flex column (default true): portrait
+   *  x 90–990 / y 250–1670, landscape x 100–1820 / y 150–950. */
   safe?: boolean;
   className?: string;
   children: ReactNode;
@@ -37,8 +64,13 @@ interface ShellProps {
 export function StoryShell({ ctx, section, background = 'spotlight', beams, decor, bare, safe = true, className, children }: ShellProps) {
   const sec = sectionById(section);
   const pad = (n: number) => String(n).padStart(2, '0');
+  const orientation = ctx.orientation === 'landscape' ? 'landscape' : 'portrait';
   return (
-    <div className={`story ${ctx.still ? 'story--still' : ''} ${className ?? ''}`} data-section={section}>
+    <div
+      className={`story story--${orientation} ${ctx.still ? 'story--still' : ''} ${ctx.interactive ? 'story--interactive' : ''} ${className ?? ''}`}
+      data-section={section}
+      data-orientation={orientation}
+    >
       {background !== 'none' && <div className={`bg bg--${background}`} />}
       {beams && (
         <div className="beams">
@@ -57,6 +89,7 @@ export function StoryShell({ ctx, section, background = 'spotlight', beams, deco
               <small>2026 · AWARDS CEREMONY</small>
             </span>
           </div>
+          {orientation === 'landscape' && <span className="rule" />}
           <div className="sec">
             {sec.num} · {sec.label.toUpperCase()}
             <small>{sec.title.toUpperCase()}</small>

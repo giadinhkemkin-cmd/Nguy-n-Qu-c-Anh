@@ -3,7 +3,7 @@ import { alertDialog } from '../components/Dialogs';
 import React, { createContext, useCallback, useContext, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useStore } from '../store/store';
 import { buildStories } from '../stories/registry';
-import type { StoryDef } from '../stories/types';
+import type { Orientation, StoryDef } from '../stories/types';
 import { ScaledStory } from '../viewer/ScaledStory';
 import type { Content, Player } from '../types';
 
@@ -321,28 +321,58 @@ export function useDraftStories(): StoryDef[] {
   }, [draft]);
 }
 
-export function StoryThumb({ story, content, fit, lazy }: { story: StoryDef; content: Content; fit: number; lazy?: boolean }) {
+export function StoryThumb({ story, content, fit, lazy, orientation = 'portrait' }: { story: StoryDef; content: Content; fit: number; lazy?: boolean; orientation?: Orientation }) {
   return (
     <PreviewBoundary resetKey={content.updatedAt}>
-      <ScaledStory story={story} fit={fit} lazy={lazy} className="adm-thumb" ctx={{ content, still: true, audience: 'admin', index: 1, total: 1 }} />
+      <ScaledStory story={story} fit={fit} lazy={lazy} className="adm-thumb" ctx={{ content, still: true, audience: 'admin', orientation, index: 1, total: 1 }} />
     </PreviewBoundary>
   );
 }
 
-/** Live mini preview of one story of the draft. */
-export function MiniPreview({ storyId, fit = 240, label = 'Live preview' }: { storyId: string; fit?: number; label?: string }) {
+/** Live mini preview of one story of the draft. `fit` is the width; the
+ *  small P / L switch shows the portrait 9:16 or landscape 16:9 page. */
+export function MiniPreview({ storyId, fit = 240, label = 'Live preview', orientation: initial = 'portrait' }: { storyId: string; fit?: number; label?: string; orientation?: Orientation }) {
   const { draft } = useStore();
   const stories = useDraftStories();
   const story = stories.find((s) => s.id === storyId);
   const hidden = !!draft.pages[storyId]?.hidden;
+  const [orientation, setOrientation] = useState<Orientation>(initial);
+  const land = orientation === 'landscape';
   return (
     <figure className="adm-mini" style={{ width: fit }}>
       <figcaption className="adm-mini__cap">
         <span>{label}</span>
-        <a href={`#/preview/${encodeURIComponent(storyId)}`}>Open ↗</a>
+        <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+          <span role="radiogroup" aria-label="Preview orientation" style={{ display: 'inline-flex', border: '1px solid var(--line)', borderRadius: 999, padding: 1 }}>
+            {(['portrait', 'landscape'] as const).map((o) => (
+              <button
+                key={o}
+                type="button"
+                role="radio"
+                aria-checked={orientation === o}
+                title={o === 'portrait' ? 'Portrait 9:16' : 'Landscape 16:9'}
+                onClick={() => setOrientation(o)}
+                style={{
+                  border: 0,
+                  borderRadius: 999,
+                  padding: '1px 7px',
+                  cursor: 'pointer',
+                  font: 'inherit',
+                  fontSize: 10.5,
+                  letterSpacing: '.1em',
+                  background: orientation === o ? 'var(--gold-2)' : 'transparent',
+                  color: orientation === o ? '#1d1206' : 'var(--muted)',
+                }}
+              >
+                {o === 'portrait' ? 'P' : 'L'}
+              </button>
+            ))}
+          </span>
+          <a href={`#/preview/${encodeURIComponent(storyId)}`}>Open ↗</a>
+        </span>
       </figcaption>
-      <div className="adm-mini__frame" style={{ width: fit, height: (fit * 16) / 9 }}>
-        {story ? <StoryThumb story={story} content={draft} fit={fit} /> : <div className="adm-mini__err">Page not found</div>}
+      <div className="adm-mini__frame" style={{ width: fit, height: land ? (fit * 9) / 16 : (fit * 16) / 9 }}>
+        {story ? <StoryThumb key={orientation} story={story} content={draft} fit={fit} orientation={orientation} /> : <div className="adm-mini__err">Page not found</div>}
         {hidden && <span className="adm-mini__hidden">Hidden page</span>}
       </div>
     </figure>

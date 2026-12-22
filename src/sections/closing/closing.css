@@ -39,7 +39,7 @@
 .cl-story .cl-foot p { font-family: var(--f-cond); font-size: 21px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); text-align: center; line-height: 1.3; }
 
 /* ============================================================================
- * ROLL OF HONOUR — season by season, the four main awards in each
+ * ROLL OF HONOUR — season by season, the main awards in each (portrait: a row of cells)
  * ========================================================================== */
 .cl-roll__list { width: 100%; margin-top: 22px; display: flex; flex-direction: column; gap: 16px; }
 .cl-season { width: 100%; }
@@ -54,9 +54,9 @@
 .cl-season__years { flex: none; font-family: var(--f-cond); font-size: 21px; letter-spacing: .16em; color: var(--gold-2); padding-top: 4px; }
 .cl-season__rule { flex: 1; min-width: 40px; height: 2px; align-self: center; background: linear-gradient(90deg, #a77d24, #fff1b8 30%, transparent); opacity: .6; }
 
-.cl-season__awards { margin-top: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cl-season__awards { margin-top: 8px; display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 10px; }
 .cl-cell {
-  position: relative; height: 200px; padding: 8px 10px 10px; border-radius: 18px; overflow: hidden;
+  position: relative; height: 200px; padding: 8px 8px 10px; border-radius: 18px; overflow: hidden;
   display: flex; flex-direction: column; align-items: center;
   border: 1px solid var(--line-soft);
   background:
@@ -66,40 +66,49 @@
 }
 .cl-cell--winner { border-color: var(--line); background: radial-gradient(150px 110px at 50% 46%, rgba(246, 220, 138, .18), transparent 70%), linear-gradient(180deg, rgba(64, 40, 22, .7), rgba(18, 11, 12, .88)); }
 .cl-cell--sealed { border-color: rgba(211, 34, 63, .32); background: radial-gradient(150px 110px at 50% 46%, rgba(211, 34, 63, .16), transparent 70%), linear-gradient(180deg, rgba(44, 10, 20, .78), rgba(14, 8, 12, .88)); }
-.cl-cell__award { width: 100%; height: 38px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 2px; }
+.cl-cell__award { width: 100%; height: 38px; flex: none; display: flex; align-items: center; gap: 5px; padding: 0 2px; }
 .cl-cell__award svg { flex: none; margin-top: -4px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)); }
 .cl-cell__award b {
-  min-width: 0; font-family: var(--f-cond); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-2); line-height: 1.12;
+  min-width: 0; font-family: var(--f-cond); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-2); line-height: 1.12;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
 }
-.cl-cell__por { margin-top: 8px; width: 92px; height: 92px; flex: none; position: relative; }
-.cl-cell__img { width: 100%; height: 100%; border-radius: 50%; }
-.cl-cell--winner .cl-cell__img { box-shadow: 0 0 0 3px #d9ad48, 0 0 0 6px rgba(246, 220, 138, .18), 0 10px 24px rgba(0, 0, 0, .5); }
-.cl-cell__empty {
-  width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  border: 2px dashed rgba(224, 183, 90, .32); background: radial-gradient(circle at 50% 40%, rgba(246, 220, 138, .07), transparent 70%);
-}
-.cl-cell__empty .cl-star { opacity: .45; }
-.cl-cell__sealed {
-  width: 100%; height: 100%; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 50% 40%, #3a1420, #140810 72%); box-shadow: 0 0 0 1.5px rgba(211, 34, 63, .45);
-}
-.cl-cell__sealed > span { font-family: var(--f-display); font-weight: 900; font-style: italic; font-size: 52px; line-height: 1; color: rgba(246, 220, 138, .35); }
-.cl-cell__sealed .cl-wax { position: absolute; right: -4px; bottom: 0; }
+.cl-cell__por { margin-top: 8px; width: 90px; height: 90px; flex: none; position: relative; }
 .cl-cell__name {
   flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; text-align: center;
   font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 22px; line-height: 1.1; overflow-wrap: anywhere; text-wrap: balance;
 }
 .cl-cell__name .gold-text { padding: .06em .08em .12em; }
 .cl-cell__name .cl-sealed-label { font-style: normal; font-size: 18px; }
-.cl-cell__name .ph { font-size: 20px; font-weight: 400; }
+.cl-cell__name .ph { font-size: 19px; font-weight: 400; }
+
+/* the round portrait slot (cells and rows): winner photo · sealed · to be announced */
+.cl-img { width: 100%; height: 100%; border-radius: 50%; }
+.cl-cell--winner .cl-img, .cl-row--winner .cl-img { box-shadow: 0 0 0 3px #d9ad48, 0 0 0 6px rgba(246, 220, 138, .18), 0 10px 24px rgba(0, 0, 0, .5); }
+.cl-tba {
+  width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 2px dashed rgba(224, 183, 90, .32); background: radial-gradient(circle at 50% 40%, rgba(246, 220, 138, .07), transparent 70%);
+}
+.cl-tba .cl-star { opacity: .45; }
+.cl-sealed {
+  width: 100%; height: 100%; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #3a1420, #140810 72%); box-shadow: 0 0 0 1.5px rgba(211, 34, 63, .45);
+}
+.cl-sealed > span { font-family: var(--f-display); font-weight: 900; font-style: italic; font-size: 52px; line-height: 1; color: rgba(246, 220, 138, .35); }
+.cl-sealed .cl-wax { position: absolute; right: -4px; bottom: 0; }
+
+/* no enabled awards in a group */
+.cl-empty {
+  width: 100%; flex: 1; margin: 24px 0; display: flex; align-items: center; justify-content: center; gap: 16px;
+  border: 1.5px dashed rgba(224, 183, 90, .3); border-radius: 22px;
+  font-family: var(--f-display); font-style: italic; font-size: 30px; color: var(--muted);
+}
 
 /* ============================================================================
  * SPECIAL HONOURS — one winner per award, four seasons combined
  * ========================================================================== */
-.cl-spec__grid { width: 100%; margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
+.cl-spec__grid { width: 100%; flex: 1 1 auto; min-height: 0; margin: 18px 0 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; align-content: center; }
 .cl-spec__cell {
-  display: flex; align-items: center; gap: 12px; height: 118px; padding: 0 16px 0 10px; border-radius: 18px;
+  min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 10px; border-radius: 18px;
   border: 1px solid var(--line-soft);
   background: linear-gradient(180deg, rgba(36, 18, 26, .74), rgba(14, 9, 15, .84));
 }
@@ -175,6 +184,9 @@
   font-family: var(--f-caps); font-weight: 700; font-size: 25px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-1); line-height: 1.3;
 }
 .cl-fin__names span { white-space: nowrap; }
+/* each diamond travels with the name after it; hidden when that name starts a line (CurtainNames) */
+.cl-fin__name { display: inline-flex; align-items: center; gap: 16px; }
+.cl-fin__name.is-linestart .cl-dot { display: none; }
 
 .cl-fin__sign { flex: none; margin-top: 14px; line-height: 1.1; }
 .cl-fin__sign .script { display: inline-block; padding: .05em .2em .18em; filter: drop-shadow(0 4px 16px rgba(0, 0, 0, .5)); }
@@ -186,3 +198,75 @@
 .cl-fin__event-title { color: var(--gold-2); letter-spacing: .3em; margin-right: -.3em; }
 .cl-fin__event-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 16px; row-gap: 2px; max-width: 900px; }
 .cl-fin__event .ph { font-style: normal; }
+
+/* ============================================================================
+ * LANDSCAPE 1920×1080 — safe area x 100–1820 / y 150–950 (1720 × 800)
+ * ========================================================================== */
+.story--landscape .cl-glow {
+  background:
+    radial-gradient(760px 300px at 50% 230px, rgba(246, 220, 138, .14), transparent 70%),
+    radial-gradient(1100px 460px at 50% 760px, rgba(246, 220, 138, .06), transparent 70%);
+}
+.story--landscape.cl-story .cl-head__title { margin-top: 2px; font-size: 80px; }
+.story--landscape.cl-story .cl-head__lede { margin-top: 0; font-size: 25px; }
+.story--landscape .cl-foot { padding-top: 8px; gap: 8px; }
+.story--landscape .cl-foot .diamond-rule { width: 50%; }
+.story--landscape.cl-story .cl-foot p { font-size: 19px; }
+
+/* Roll of Honour: the four seasons side by side, one column of award rows each */
+.story--landscape .cl-roll__list { margin-top: 16px; flex-direction: row; gap: 22px; }
+.story--landscape .cl-season { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.story--landscape .cl-season__head { height: 50px; gap: 10px; }
+.story--landscape .cl-season__num { width: 40px; height: 40px; font-size: 23px; }
+.story--landscape.cl-story .cl-season__head h2 { flex: 0 1 auto; min-width: 0; max-width: none; }
+.story--landscape .cl-season__years { font-size: 18px; letter-spacing: .12em; }
+.story--landscape .cl-season__rule { min-width: 16px; }
+.story--landscape .cl-season__awards { display: flex; flex-direction: column; gap: 8px; }
+
+.cl-row {
+  flex: none; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 12px; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--line-soft);
+  background:
+    radial-gradient(120px 90px at 50px 50%, rgba(246, 220, 138, .10), transparent 70%),
+    linear-gradient(180deg, rgba(40, 18, 28, .78), rgba(14, 9, 15, .86));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 244, 205, .1);
+}
+.cl-row--winner { border-color: var(--line); background: radial-gradient(120px 90px at 50px 50%, rgba(246, 220, 138, .18), transparent 70%), linear-gradient(180deg, rgba(64, 40, 22, .7), rgba(18, 11, 12, .88)); }
+.cl-row--sealed { border-color: rgba(211, 34, 63, .32); background: radial-gradient(120px 90px at 50px 50%, rgba(211, 34, 63, .16), transparent 70%), linear-gradient(180deg, rgba(44, 10, 20, .78), rgba(14, 8, 12, .88)); }
+.cl-row__por { flex: none; position: relative; }
+.cl-row__por .cl-sealed > span { font-size: 40px; }
+.cl-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cl-row__award { display: flex; align-items: center; gap: 7px; min-width: 0; height: 26px; }
+.cl-row__award svg { flex: none; margin-top: -3px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)); }
+.cl-row__award b {
+  min-width: 0; font-family: var(--f-cond); font-weight: 500; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cl-row__name {
+  min-width: 0; font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 24px; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cl-row__name .gold-text { padding: .04em .08em .1em 0; }
+.cl-row__name .cl-sealed-label { font-style: normal; font-size: 17px; }
+.cl-row__name .ph { font-size: 20px; font-weight: 400; }
+
+/* Special Honours: 2–4 columns (set inline by count) */
+.story--landscape .cl-spec__grid { margin: 16px 0 6px; }
+
+/* Finale: trophy on the left, the words on the right */
+.cl-fin__land { flex: 1; width: 100%; min-height: 0; display: flex; align-items: stretch; gap: 30px; }
+.story--landscape .cl-fin__trophy { flex: 0 0 620px; min-height: 0; }
+.story--landscape .cl-fin__rays { width: 760px; height: 760px; margin: -380px 0 0 -380px; top: 50%; }
+.cl-fin__col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.story--landscape .cl-fin__msg { max-width: 1040px; margin-top: 18px; }
+.story--landscape.cl-story .cl-fin__msg p { -webkit-line-clamp: 6; }
+.story--landscape .cl-fin__call { margin-top: 18px; }
+.story--landscape .cl-fin__names { max-width: 1040px; font-size: 23px; }
+.story--landscape .cl-fin__sign { margin-top: 8px; }
+.story--landscape .cl-fin__event { margin-top: 6px; font-size: 18px; }
+.story--landscape .cl-fin__event-row { max-width: 1040px; }
+.story--landscape .cl-glow--fin {
+  background:
+    radial-gradient(560px 520px at 510px 560px, rgba(246, 220, 138, .2), transparent 70%),
+    radial-gradient(900px 520px at 1300px 900px, rgba(211, 34, 63, .18), transparent 70%);
+}

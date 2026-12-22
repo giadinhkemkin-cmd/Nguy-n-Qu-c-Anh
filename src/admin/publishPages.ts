@@ -1,4 +1,4 @@
-import { EMPTY_LETTER, getResult, isMessagePublic, parseResultStoryId, publicResult, withResult } from '../lib/content';
+import { EMPTY_LETTER, getResult, isAwardEnabled, isMessagePublic, parseResultStoryId, publicAward, publicResult, resultKeys, resultStoryId, withResult } from '../lib/content';
 import type { Award, Content, Message } from '../types';
 import { setPagesHidden } from './edit';
 
@@ -11,7 +11,8 @@ import { setPagesHidden } from './edit';
  *   - a message page (message-<playerId>): also that player's letter;
  *   - an award page (award-<awardId>-<seasonId> for a main award's season,
  *     award-<awardId> for a special award): also that result set (only if
- *     revealed) and the award's texts, exactly as toPublished() would.
+ *     revealed and the award is switched on) and the award's texts and on/off
+ *     switch, exactly as toPublished() would.
  * Other pages (home, about, nominee, stats, TOTY) show data shared with other
  * pages, so for them only the visibility changes.
  *
@@ -31,8 +32,9 @@ const stable = (v: unknown): string =>
 const publicLetter = (draft: Content, pid: string): Message =>
   isMessagePublic(draft, pid) ? { ...EMPTY_LETTER, ...draft.messages[pid] } : { ...EMPTY_LETTER };
 
-/** The award's own texts, which every page of the award shows. */
-const awardTexts = (a: Award) => ({ name: a.name, subtitle: a.subtitle, description: a.description });
+/** The award's own texts, which every page of the award shows, and its on/off
+ *  switch (a switched-off award has no public pages and no public results). */
+const awardTexts = (a: Award) => ({ name: a.name, subtitle: a.subtitle, description: a.description, enabled: a.enabled !== false });
 
 export interface PageChange {
   /** Visible/hidden differs between the draft and the published copy */
@@ -66,6 +68,20 @@ export const pendingPages = (draft: Content, published: Content, ids: string[]) 
     return c.visibility || c.content;
   });
 
+/** Awards switched off in the draft but still on in the published copy. They
+ *  have no draft pages, so they never show up among the pages; their page ids
+ *  (every season of a main award) can still be published here, which switches
+ *  the award off on the public site and seals its results (publishedWithPages). */
+export function switchedOffLive(draft: Content, published: Content): { award: Award; ids: string[] }[] {
+  return draft.awards
+    .filter((a) => !isAwardEnabled(a))
+    .filter((a) => {
+      const pa = published.awards.find((x) => x.id === a.id);
+      return !!pa && isAwardEnabled(pa);
+    })
+    .map((award) => ({ award, ids: resultKeys(award).map((k) => resultStoryId(award, k)) }));
+}
+
 /** The published copy with only these pages brought up to date with the draft. */
 export function publishedWithPages(draft: Content, published: Content, ids: string[]): Content {
   const hide = ids.filter((id) => pageHiddenIn(draft, id));
@@ -84,7 +100,11 @@ export function publishedWithPages(draft: Content, published: Content, ids: stri
       const hit = parseResultStoryId(draft, id);
       if (hit)
         next.awards = next.awards.map((a) =>
-          a.id === hit.award.id ? withResult({ ...a, ...awardTexts(hit.award) }, hit.key, publicResult(draft, hit.award, hit.key)) : a,
+          a.id !== hit.award.id
+            ? a
+            : isAwardEnabled(hit.award)
+              ? withResult({ ...a, ...awardTexts(hit.award) }, hit.key, publicResult(draft, hit.award, hit.key))
+              : publicAward(draft, hit.award), // switched off: every result of the award is sealed
         );
     }
   }

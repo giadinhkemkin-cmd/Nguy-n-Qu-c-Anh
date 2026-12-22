@@ -1,5 +1,5 @@
 import { useStore } from '../../store/store';
-import { isMainAward } from '../../lib/content';
+import { awardCounts } from '../../lib/content';
 import { resultSetHasEntries, resultSets } from './Awards';
 import { Card, Chip, PageHead, Progress, fmtDateTime, relTime, hasText, useDraftStories } from '../ui';
 import { countStatsEntered } from '../edit';
@@ -10,13 +10,15 @@ export function OverviewTab() {
   const c = draft;
   const nPlayers = c.players.length;
   const withPhoto = c.players.filter((p) => p.photo).length;
-  const statCells = c.players.length * c.seasons.length * c.statDefs.length;
+  /* career statistics: one value per player × statistic (no seasons) */
+  const statCells = c.players.length * c.statDefs.length;
   const statsEntered = countStatsEntered(c);
-  /* result sets: one podium per season for each main award + one winner per special award */
+  /* result sets of the ENABLED awards: one podium per season for each main award + one winner per special award */
   const sets = resultSets(c);
   const nSets = sets.length;
-  const nMain = c.awards.filter(isMainAward).length;
-  const setsNote = `${nMain} main × ${c.seasons.length} seasons + ${c.awards.length - nMain} special`;
+  const counts = awardCounts(c);
+  const nOff = c.awards.length - counts.total;
+  const setsNote = `${counts.main} main × ${c.seasons.length} seasons + ${counts.special} special${nOff ? ` · ${nOff} award${nOff > 1 ? 's' : ''} switched off` : ''}`;
   const withResults = sets.filter((s) => resultSetHasEntries(s.award, s.result)).length;
   const revealed = sets.filter((s) => s.status === 'revealed').length;
   const sealed = sets.filter((s) => s.status === 'sealed').length;
@@ -29,9 +31,10 @@ export function OverviewTab() {
 
   const stats: { label: string; value: number; max: number; href: string; note?: string }[] = [
     { label: 'Players with photo', value: withPhoto, max: nPlayers, href: '#/admin/players' },
-    { label: 'Stats entered', value: statsEntered, max: statCells, href: '#/admin/stats', note: `${c.statDefs.length} stats × ${c.seasons.length} seasons × ${nPlayers} players` },
+    { label: 'Stats entered', value: statsEntered, max: statCells, href: '#/admin/stats', note: `${c.statDefs.length} stats × ${nPlayers} players (career totals)` },
     { label: 'Results entered', value: withResults, max: nSets, href: '#/admin/awards', note: sealed ? `${sealed} sealed, waiting for the ceremony · ${setsNote}` : setsNote },
     { label: 'Revealed results', value: revealed, max: nSets, href: '#/admin/awards', note: 'Only revealed results are ever published' },
+    { label: 'Awards in the ceremony', value: counts.total, max: c.awards.length, href: '#/admin/awards', note: `${counts.main} main (every season) + ${counts.special} special${nOff ? ` · ${nOff} switched off` : ''}` },
     { label: 'Messages written', value: messages, max: nPlayers, href: '#/admin/messages' },
     { label: 'Team of the Year', value: totyFilled, max: 7, href: '#/admin/toty', note: 'Positions filled' },
   ];
@@ -107,13 +110,14 @@ export function OverviewTab() {
         <Card tone="wine" className="adm-ceremony" title="Ceremony mode" sub="For the live night, on the big screen.">
           <p>
             Ceremony mode is a full-screen presentation that shows the <b>draft results stored on this device</b>, including sealed awards that
-            are not public yet. On every main award page (one per season) the podium is revealed step by step: <b>third place</b>, then{' '}
-            <b>second</b>, then the <b>winner</b>. On every special award page (all four seasons combined) one click reveals the <b>winner</b>; there
-            is no 2nd or 3rd place.
+            are not public yet. It runs season by season: Season 1 crowns its {counts.main} main awards (Sócrates Award → Johan Cruyff Trophy →
+            Golden Boot → Men&rsquo;s Ballon d&rsquo;Or → Women&rsquo;s Ballon d&rsquo;Or), then Season 2, 3 and 4, then the {counts.special} special
+            awards. Every award page opens on a <b>sealed envelope</b>; each step (or a tap on the seal) reveals the next place: <b>third</b>, then{' '}
+            <b>second</b>, then the <b>winner</b>. A special award (all four seasons combined) reveals the <b>winner</b> only.
           </p>
           <ul className="adm-keys">
             <li>
-              <kbd>→</kbd> / <kbd>Space</kbd> / click: next reveal
+              <kbd>→</kbd> / <kbd>Space</kbd> / click / tap the seal: next reveal
             </li>
             <li>
               <kbd>←</kbd>: back
@@ -147,9 +151,9 @@ export function OverviewTab() {
       <Card title="Quick links">
         <div className="adm-quick">
           {[
-            ['#/admin/players', 'Player profiles', 'Photos, bios, nominations'],
-            ['#/admin/stats', 'Statistics', 'Four seasons of numbers'],
-            ['#/admin/awards', 'Award results', 'Season podiums, special winners'],
+            ['#/admin/players', 'Player profiles', 'Photos, numbers, positions'],
+            ['#/admin/stats', 'Statistics', 'Career numbers per player'],
+            ['#/admin/awards', 'Award results', 'Season podiums, special winners, on/off'],
             ['#/admin/messages', 'Messages', 'Letters to the fans'],
             ['#/admin/pages', 'Pages', 'Show or hide stories'],
             ['#/admin/data', 'Backup & hosting', 'Export, import, content.json'],

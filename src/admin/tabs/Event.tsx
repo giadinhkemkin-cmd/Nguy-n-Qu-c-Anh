@@ -30,8 +30,8 @@ export function EventTab() {
   return (
     <div className="adm-page">
       <PageHead kicker="01 · Home page" title="The Event">
-        Title, welcome message and the when &amp; where shown on the opening poster. The countdown uses the date, time and time zone below. Leave a field
-        empty to show an elegant “TBA” placeholder.
+        Title, welcome message and the when &amp; where shown on the opening poster (portrait 9:16 and landscape 16:9: use the P / L switch under the
+        preview). The countdown uses the date, time and time zone below. Leave a field empty to show an elegant “TBA” placeholder.
       </PageHead>
 
       <div className="adm-split">
@@ -42,7 +42,7 @@ export function EventTab() {
                 <TextInput value={e.title} onChange={(v) => edit.event({ title: v })} placeholder="BALLON D'OR 2026" />
               </Field>
               <Field label="Tagline" wide>
-                <TextInput value={e.tagline} onChange={(v) => edit.event({ tagline: v })} placeholder="The Golden Heart, The Broken Contracts, The Untold Stories" />
+                <TextInput value={e.tagline} onChange={(v) => edit.event({ tagline: v })} placeholder="The Golden Ball, The Broken Contracts, The Untold Stories" />
               </Field>
               <Field label="Welcome message" wide hint="Shown on the home poster for all players and guests. Recommended ≤ 200 characters; a long venue, location or dress code leaves less room.">
                 <TextArea value={e.welcome} onChange={(v) => edit.event({ welcome: v })} rows={4} recommended={200} />

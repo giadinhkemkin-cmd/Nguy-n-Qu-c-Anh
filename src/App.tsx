@@ -18,7 +18,7 @@ function Routes() {
     case 'present':
       return <Presentation audience="public" storyId={r.storyId} />;
     case 'render':
-      return <RenderOne storyId={r.storyId} source={r.source} still={r.still} step={r.step} />;
+      return <RenderOne storyId={r.storyId} source={r.source} still={r.still} step={r.step} orientation={r.orientation} interactive={r.interactive} />;
     case 'ceremony':
       return <Presentation audience="admin" storyId={r.storyId} />;
     default:

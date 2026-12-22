@@ -2,7 +2,7 @@ import React, { type CSSProperties, type ReactNode } from 'react';
 import type { TrophyKind } from '../types';
 
 /* ============================================================================
- * BALLON D'OR trophy family — 21 original golden inline-SVG trophies.
+ * BALLON D'OR trophy family — 22 original golden inline-SVG trophies.
  *
  * Every trophy shares the same palette, highlights and ceremonial plinth
  * (gold disc → neck → knot → black-marble base with gold bands and an
@@ -14,7 +14,7 @@ import type { TrophyKind } from '../types';
  * ========================================================================== */
 
 export const TROPHY_KINDS: TrophyKind[] = [
-  'ballon', 'boot', 'coach', 'humanitarian', 'injury', 'goal', 'contract', 'disappointment', 'transfer', 'sub', 'drought',
+  'ballon', 'ballonWomen', 'boot', 'coach', 'humanitarian', 'injury', 'goal', 'contract', 'disappointment', 'transfer', 'sub', 'drought',
   'assist', 'offside', 'mystery', 'fan', 'trophyless', 'comeback', 'mascot', 'transferKing', 'violation', 'downbad',
 ];
 
@@ -144,6 +144,47 @@ function Plinth({ u }: { u: Paint }) {
   );
 }
 
+/** One branch of a laurel wreath (the left one; mirror it for the right):
+ *  a stem on a circle around the ball with leaves in pairs, outer and inner. */
+function Laurel({ u }: { u: Paint }) {
+  const cx = 100;
+  const cy = 108;
+  const R = 76;
+  const angles = [104, 118, 132, 146, 160, 174, 188, 202, 216, 230];
+  const at = (a: number, r: number) => pt(cx, cy, r, a);
+  const [sx, sy] = at(angles[0] - 8, R);
+  const [ex, ey] = at(angles[angles.length - 1] + 6, R);
+  const leaf = (a: number, out: boolean, k: number) => {
+    const [x, y] = at(a, R);
+    const tangent = a + 90; // direction of travel along the left side, upward
+    const rot = tangent + (out ? -38 : 38);
+    const [lx, ly] = pt(x, y, 9, rot);
+    const s = 1 - k * 0.035;
+    return (
+      <ellipse
+        key={`${a}${out ? 'o' : 'i'}`}
+        cx={lx}
+        cy={ly}
+        rx={10.5 * s}
+        ry={4.4 * s}
+        transform={`rotate(${rot} ${lx} ${ly})`}
+        fill={out ? u.v : u.m}
+        stroke={O}
+        strokeWidth={0.9}
+      />
+    );
+  };
+  return (
+    <g>
+      <path d={`M${sx.toFixed(2)} ${sy.toFixed(2)} A${R} ${R} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`} fill="none" stroke={O} strokeWidth={3.4} strokeLinecap="round" />
+      <path d={`M${sx.toFixed(2)} ${sy.toFixed(2)} A${R} ${R} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`} fill="none" stroke={G3} strokeWidth={1.8} strokeLinecap="round" />
+      {angles.map((a, k) => leaf(a, false, k))}
+      {angles.map((a, k) => leaf(a, true, k))}
+      <ellipse cx={ex} cy={ey} rx={8} ry={3.8} transform={`rotate(${angles[angles.length - 1] + 96} ${ex} ${ey})`} fill={u.v} stroke={O} strokeWidth={0.9} />
+    </g>
+  );
+}
+
 /* ---------------------------------------------------------------- motifs */
 type Motif = (u: Paint) => ReactNode;
 
@@ -156,6 +197,30 @@ const MOTIFS: Record<TrophyKind, Motif> = {
       <Star x={100} y={107} r={20} fill={u.v} stroke={O} sw={1.1} />
       <ellipse cx={70} cy={70} rx={26} ry={13} transform="rotate(-38 70 70)" fill={u.s} />
       <circle cx={100} cy={106} r={75} fill="none" stroke={G1} strokeOpacity=".35" strokeWidth={1} />
+    </g>
+  ),
+
+  /* Women's Ballon d'Or — the golden ball (seams, no engraved star) held in a
+   * golden laurel wreath, under a crown of three stars: the same golden-ball
+   * family as the men's trophy, told apart at a glance by the wreath. */
+  ballonWomen: (u) => (
+    <g>
+      <path d="M86 166 Q100 176 114 166 L120 196 L80 196 Z" fill={u.m} stroke={O} strokeWidth={1.2} />
+      <Laurel u={u} />
+      <g transform="matrix(-1 0 0 1 200 0)">
+        <Laurel u={u} />
+      </g>
+      <Ball u={u} id="wb" x={100} y={108} r={60} sw={1.5} hl={false} rot={36} />
+      <ellipse cx={76} cy={80} rx={21} ry={10} transform="rotate(-38 76 80)" fill={u.s} />
+      <circle cx={100} cy={108} r={60} fill="none" stroke={G1} strokeOpacity=".35" strokeWidth={1} />
+      {/* the wreath tie under the ball */}
+      <path d="M86 176 L114 176 L111 186 L89 186 Z" fill={u.v} stroke={O} strokeWidth={1.1} strokeLinejoin="round" />
+      <path d="M90 181 H110" stroke={G5} strokeOpacity=".55" strokeWidth={1.1} />
+      <Star x={100} y={24} r={13} fill={u.v} stroke={O} sw={1.1} />
+      <Star x={74} y={33} r={8} fill={u.v} stroke={O} sw={0.9} rot={-14} />
+      <Star x={126} y={33} r={8} fill={u.v} stroke={O} sw={0.9} rot={14} />
+      <Spark x={46} y={40} r={6} o={0.8} />
+      <Spark x={156} y={46} r={5} o={0.7} />
     </g>
   ),
 

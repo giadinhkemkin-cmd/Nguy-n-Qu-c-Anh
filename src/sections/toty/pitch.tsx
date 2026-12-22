@@ -407,14 +407,212 @@ export function StadiumPitch() {
   );
 }
 
-/** Where each slot stands: screen x / ground y (bottom of the name plate) and
- *  marker scale (players further up the pitch are slightly smaller). */
-export const SLOT_SPOTS = {
-  cf: { x: 540, y: 884, s: 0.9 },
-  lw: { x: 234, y: 994, s: 0.93 },
-  rw: { x: 846, y: 994, s: 0.93 },
-  cm: { x: 540, y: 1208, s: 0.97 },
-  defL: { x: 262, y: 1378, s: 1 },
-  defR: { x: 818, y: 1378, s: 1 },
-  gk: { x: 540, y: 1648, s: 1.03 },
-} as const;
+/* ============================================================================
+ * LANDSCAPE (1920×1080): a flat, floodlit pitch on the right (goal on the
+ * left, attack to the right) and a dark stand behind the title panel.
+ * ========================================================================== */
+
+/** Pitch rectangle on the landscape canvas (11.4 px per metre): x 595–1792,
+ *  y 162–937, i.e. inset inside the safe zone (x ≤ 1820) and clear of the
+ *  header rule; vertically centred on the canvas. */
+export const FLAT = { x0: 595, y0: 162, pxm: 11.4, len: 105, wid: 68 } as const;
+const fx = (m: number) => FLAT.x0 + m * FLAT.pxm;
+const fy = (m: number) => FLAT.y0 + m * FLAT.pxm;
+
+const FLAT_GEO = (() => {
+  const rand = rng(20261);
+  const { len, wid, pxm } = FLAT;
+  const cy = wid / 2;
+  const lines: string[] = [];
+  const rect = (m0: number, n0: number, m1: number, n1: number) => lines.push(`M${f(fx(m0))} ${f(fy(n0))} H${f(fx(m1))} V${f(fy(n1))} H${f(fx(m0))} Z`);
+  rect(0, 0, len, wid);
+  lines.push(`M${f(fx(len / 2))} ${f(fy(0))} V${f(fy(wid))}`);
+  const circle = (m: number, n: number, rad: number) => `M${f(fx(m) - rad * pxm)} ${f(fy(n))} a${f(rad * pxm)} ${f(rad * pxm)} 0 1 0 ${f(2 * rad * pxm)} 0 a${f(rad * pxm)} ${f(rad * pxm)} 0 1 0 ${f(-2 * rad * pxm)} 0`;
+  lines.push(circle(len / 2, cy, 9.15));
+  const a = Math.acos(5.5 / 9.15); // penalty arc outside the box
+  for (const end of [0, 1]) {
+    const g = end ? len : 0;
+    const s = end ? -1 : 1;
+    rect(g, cy - 20.16, g + s * 16.5, cy + 20.16);
+    rect(g, cy - 9.16, g + s * 5.5, cy + 9.16);
+    const ps = g + s * 11;
+    const R = 9.15 * pxm;
+    const y0 = fy(cy) - R * Math.sin(a);
+    const y1 = fy(cy) + R * Math.sin(a);
+    const xA = fx(ps) + s * R * Math.cos(a);
+    lines.push(`M${f(xA)} ${f(y0)} A${f(R)} ${f(R)} 0 0 ${end ? 0 : 1} ${f(xA)} ${f(y1)}`);
+    // corner arcs
+    for (const n of [0, wid]) {
+      const sy = n ? -1 : 1;
+      lines.push(`M${f(fx(g))} ${f(fy(n + sy * 1.2))} A${f(1.2 * pxm)} ${f(1.2 * pxm)} 0 0 ${(s === 1) === (sy === 1) ? 0 : 1} ${f(fx(g + s * 1.2))} ${f(fy(n))}`);
+    }
+  }
+  const spots = [
+    [len / 2, cy, 0.32],
+    [11, cy, 0.26],
+    [len - 11, cy, 0.26],
+  ].map(([m, n, rad]) => ({ x: fx(m), y: fy(n), r: Math.max(3, rad * pxm) }));
+  const goals = [0, 1].map((end) => {
+    const g = fx(end ? len : 0);
+    const d = (end ? 1 : -1) * 2.2 * pxm;
+    return { x: Math.min(g, g + d), y: fy(cy - 3.66), w: Math.abs(d), h: 7.32 * pxm, line: g };
+  });
+  // mowing stripes across the length
+  const N = 18;
+  const stripes: { x: number; w: number }[] = [];
+  for (let i = 0; i < N; i += 2) stripes.push({ x: fx((len / N) * i), w: (len / N) * pxm });
+  // crowd bokeh in the stands above / below the pitch and behind the panel
+  const dots: Dot[] = [];
+  for (let i = 0; i < 520; i++) {
+    const zone = rand();
+    let x: number;
+    let y: number;
+    if (zone < 0.42) {
+      x = rand() * 1920;
+      y = rand() * 120;
+    } else if (zone < 0.7) {
+      x = rand() * 1920;
+      y = 980 + rand() * 100;
+    } else {
+      x = rand() * 560;
+      y = 120 + rand() * 860;
+    }
+    const roll = rand();
+    const c = roll < 0.06 ? '#fff7e0' : roll < 0.2 ? '#d3223f' : roll < 0.42 ? '#f1d27a' : '#e9cfa6';
+    dots.push({ x, y, r: 1.2 + rand() * 3.4, c, o: roll < 0.06 ? 0.6 : 0.08 + rand() * 0.26 });
+  }
+  return { lines, spots, goals, stripes, dots };
+})();
+
+/** Full-bleed landscape stadium: flat pitch on the right, dark stand on the left. */
+export function FlatPitch() {
+  const uid = React.useId().replace(/:/g, '');
+  const id = (k: string) => `fp${k}${uid}`;
+  const url = (k: string) => `url(#${id(k)})`;
+  const g = FLAT_GEO;
+  const P = { x: fx(0), y: fy(0), w: FLAT.len * FLAT.pxm, h: FLAT.wid * FLAT.pxm };
+  return (
+    <svg className="toty-stage toty-stage--land" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden>
+      <defs>
+        <linearGradient id={id('sky')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#09060b" />
+          <stop offset=".35" stopColor="#120b11" />
+          <stop offset="1" stopColor="#07060a" />
+        </linearGradient>
+        <linearGradient id={id('grass')} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#123519" />
+          <stop offset=".5" stopColor="#1d4c27" />
+          <stop offset="1" stopColor="#123519" />
+        </linearGradient>
+        <radialGradient id={id('pool')} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#fff6da" stopOpacity=".26" />
+          <stop offset=".55" stopColor="#fff0c8" stopOpacity=".07" />
+          <stop offset="1" stopColor="#fff0c8" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={id('flood')} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#fffdf2" stopOpacity="1" />
+          <stop offset=".08" stopColor="#fff4cf" stopOpacity=".85" />
+          <stop offset=".28" stopColor="#f6dc8a" stopOpacity=".28" />
+          <stop offset="1" stopColor="#f6dc8a" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={id('carpet')} cx="0%" cy="100%" r="80%">
+          <stop offset="0" stopColor="#d3223f" stopOpacity=".4" />
+          <stop offset=".5" stopColor="#6d0b1d" stopOpacity=".18" />
+          <stop offset="1" stopColor="#6d0b1d" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={id('halo')} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#f6dc8a" stopOpacity=".16" />
+          <stop offset="1" stopColor="#f6dc8a" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={id('vig')} cx="62%" cy="52%" r="72%">
+          <stop offset=".6" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity=".7" />
+        </radialGradient>
+        <linearGradient id={id('edge')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#050307" stopOpacity=".85" />
+          <stop offset=".14" stopColor="#050307" stopOpacity="0" />
+          <stop offset=".86" stopColor="#050307" stopOpacity="0" />
+          <stop offset="1" stopColor="#050307" stopOpacity=".85" />
+        </linearGradient>
+        <filter id={id('blur')} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.6" />
+        </filter>
+        <filter id={id('noise')} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".35 .9" numOctaves="2" seed="7" />
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0.1  0 0 0 0 0  0 0 0 .5 -.12" />
+        </filter>
+        <clipPath id={id('clip')}>
+          <rect x={P.x - 150} y={P.y - 24} width={P.w + 250} height={P.h + 48} />
+        </clipPath>
+        <linearGradient id={id('fadeG')} gradientUnits="userSpaceOnUse" x1={P.x - 150} y1="0" x2={P.x - 6} y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="1" />
+        </linearGradient>
+        <mask id={id('fade')} maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <rect width="1920" height="1080" fill={url('fadeG')} />
+        </mask>
+      </defs>
+
+      <rect width="1920" height="1080" fill={url('sky')} />
+      <g filter={url('blur')}>
+        {g.dots.map((p, i) => (
+          <circle key={i} cx={f(p.x)} cy={f(p.y)} r={f(p.r)} fill={p.c} opacity={f(p.o * 100) / 100} />
+        ))}
+      </g>
+      <rect width="1920" height="1080" fill={url('carpet')} />
+      <ellipse cx="320" cy="470" rx="420" ry="360" fill={url('halo')} />
+
+      {/* run-off + pitch */}
+      <g mask={url('fade')}>
+      <g clipPath={url('clip')}>
+        <rect x={P.x - 150} y={P.y - 24} width={P.w + 250} height={P.h + 48} fill={url('grass')} opacity=".9" />
+        {g.stripes.map((s, i) => (
+          <rect key={i} x={f(s.x)} y={P.y - 24} width={f(s.w)} height={P.h + 48} fill="#2f6e3a" opacity=".34" />
+        ))}
+        <rect x={P.x - 150} y={P.y - 24} width={P.w + 250} height={P.h + 48} filter={url('noise')} opacity=".55" />
+        <ellipse cx={P.x + P.w * 0.22} cy={P.y + P.h / 2} rx="420" ry="330" fill={url('pool')} />
+        <ellipse cx={P.x + P.w * 0.56} cy={P.y + P.h / 2} rx="520" ry="380" fill={url('pool')} opacity=".8" />
+        <ellipse cx={P.x + P.w * 0.86} cy={P.y + P.h / 2} rx="420" ry="330" fill={url('pool')} />
+      </g>
+      </g>
+
+      {/* markings */}
+      <g fill="none" stroke="#f4f1e6" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" opacity=".8">
+        {g.lines.map((dd, i) => (
+          <path key={i} d={dd} />
+        ))}
+      </g>
+      {g.spots.map((s, i) => (
+        <circle key={i} cx={f(s.x)} cy={f(s.y)} r={f(s.r)} fill="#f4f1e6" opacity=".85" />
+      ))}
+      {g.goals.map((gl, i) => (
+        <g key={i}>
+          <rect x={f(gl.x)} y={f(gl.y)} width={f(gl.w)} height={f(gl.h)} fill="#f4f1e6" opacity=".08" />
+          <path
+            d={`M${f(gl.x)} ${f(gl.y)} h${f(gl.w)} v${f(gl.h)} h${f(-gl.w)} Z`}
+            fill="none"
+            stroke="#f4f1e6"
+            strokeWidth="1"
+            strokeDasharray="3 4"
+            opacity=".45"
+          />
+          <path d={`M${f(gl.line)} ${f(gl.y)} V${f(gl.y + gl.h)}`} stroke="#fffdf4" strokeWidth="5" />
+        </g>
+      ))}
+
+      <rect width="1920" height="1080" fill={url('edge')} />
+      <rect width="1920" height="1080" fill={url('vig')} />
+
+      {/* floodlight banks */}
+      {[
+        [760, 14],
+        [1700, 14],
+      ].map(([x, y]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="210" fill={url('flood')} opacity=".22" />
+          <circle cx={x} cy={y} r="40" fill={url('flood')} opacity=".7" />
+        </g>
+      ))}
+    </svg>
+  );
+}

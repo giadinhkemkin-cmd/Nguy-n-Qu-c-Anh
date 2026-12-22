@@ -1,6 +1,6 @@
 import type { Award, Content, Placement, SeasonId, StatDef, TotySlot } from '../types';
 import { defaultContent } from '../data/defaults';
-import { normalizeContent } from './content';
+import { cleanStatInput, normalizeContent, numericValue, normalizeFormation, normalizeTotyLabels } from './content';
 
 /* ============================================================================
  * Type-safe clean-up for content that did not come from this dashboard
@@ -43,26 +43,32 @@ export function sanitizeContent(raw: unknown): Content {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(event.date)) event.date = '';
   if (!/^\d{2}:\d{2}$/.test(event.time)) event.time = '';
 
+  // normalizeContent already migrated stats to career text values and gave
+  // every definition a valid kind; here only the value types are enforced.
   const statDefs: StatDef[] = [];
   const seenDefs = new Set<string>();
-  for (const s of c.statDefs as unknown[]) {
+  for (const s of c.statDefs) {
     if (!isObj(s) || typeof s.id !== 'string' || !s.id || seenDefs.has(s.id)) continue;
     seenDefs.add(s.id);
-    statDefs.push({ id: s.id, label: str(s.label), short: str(s.short), unit: str(s.unit), aggregate: s.aggregate === 'max' ? 'max' : 'sum', custom: !!s.custom });
+    const kind = s.kind === 'number' || s.kind === 'inout' ? s.kind : 'text';
+    statDefs.push({ id: s.id, label: str(s.label), short: str(s.short), unit: str(s.unit), kind, custom: !!s.custom });
   }
+  const finalDefs = statDefs.length ? statDefs : d.statDefs;
+  const kindOf = new Map(finalDefs.map((x) => [x.id, x.kind]));
 
   const stats: Content['stats'] = {};
-  for (const [p, seasons] of Object.entries(isObj(c.stats) ? c.stats : {})) {
-    if (!playerIds.has(p) || !isObj(seasons)) continue;
-    const row: Content['stats'][string] = {};
-    for (const sid of SEASONS) {
-      const vals = (seasons as Record<string, unknown>)[sid];
-      if (!isObj(vals)) continue;
-      const clean: Record<string, number | null> = {};
-      for (const [k, v] of Object.entries(vals)) if (typeof v === 'number' && Number.isFinite(v) && v >= 0) clean[k] = Math.round(v);
-      row[sid] = clean;
+  for (const [p, row] of Object.entries(isObj(c.stats) ? c.stats : {})) {
+    if (!playerIds.has(p) || !isObj(row)) continue;
+    const clean: Record<string, string> = {};
+    for (const [k, v] of Object.entries(row)) {
+      const kind = kindOf.get(k);
+      if (!kind) continue;
+      const raw = str(v).trim();
+      const n = kind === 'number' ? numericValue(raw) : null;
+      const t = kind === 'number' ? (n === null ? '' : String(Math.round(n))) : cleanStatInput(kind, raw).trim();
+      if (t) clean[k] = t;
     }
-    stats[p] = row;
+    stats[p] = clean;
   }
 
   const awards: Award[] = c.awards.map((a) => ({
@@ -74,6 +80,7 @@ export function sanitizeContent(raw: unknown): Content {
     second: placement(a.second),
     third: placement(a.third),
     revealed: a.revealed === true,
+    enabled: a.enabled !== false,
     seasons: Object.fromEntries(
       SEASONS.map((sid) => {
         const r = a.seasons?.[sid];
@@ -113,11 +120,13 @@ export function sanitizeContent(raw: unknown): Content {
       nominations: strList(p.nominations).filter((id) => awardIds.has(id)),
     })),
     seasons: c.seasons.map((s) => ({ ...s, label: str(s.label), range: str(s.range) })),
-    statDefs: statDefs.length ? statDefs : d.statDefs,
+    statDefs: finalDefs,
     stats,
     awards,
     toty,
     totyTitle: str(c.totyTitle),
+    totyFormation: normalizeFormation(c.totyFormation),
+    totyLabels: normalizeTotyLabels(c.totyLabels),
     messages: Object.fromEntries(
       c.players.map((p) => {
         const m: Record<string, unknown> = isObj(c.messages[p.id]) ? (c.messages[p.id] as unknown as Record<string, unknown>) : {};

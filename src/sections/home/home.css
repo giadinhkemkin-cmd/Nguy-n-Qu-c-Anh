@@ -170,3 +170,67 @@
 .hm-note.is-stacked { flex-direction: column; gap: 4px; white-space: normal; }
 .hm-note.is-stacked .hm-dress { color: var(--gold-2); max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .hm-note .ph { font-style: normal; }
+
+/* =============================================== landscape 1920×1080 =====
+ * three columns in the safe zone (y 150–950): title lockup + welcome
+ * (x 100–660) · the trophy centre stage, plinth floor on the carpet at y 842
+ * (x 730–1190) · the invitation ticket (x 1260–1820). */
+/* the ghost year sits in the gap between the two columns (x 660–1260), behind
+ * the trophy, fading out at its edges instead of being cut off by the ticket */
+.hm-year--land {
+  left: 660px; right: 660px; top: 262px; font-size: 250px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+.hm-lcol {
+  position: absolute; left: 100px; width: 560px; top: 150px; bottom: 130px; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.hm-lcol .hm-kicker { font-size: 28px; }
+.hm-lcol .hm-kicker-line { width: 70px; }
+.hm-lcol .hm-yr-line { width: 96px; }
+.hm-lcol .hm-tag { margin-top: 10px; max-width: 100%; }
+.hm-tag--stack { flex-direction: column; row-gap: 0; line-height: 1.3; }
+.hm-lrule { flex: none; display: flex; align-items: center; gap: 14px; margin: 24px 0 20px; }
+.hm-lrule i { width: 110px; height: 1.5px; background: var(--gold-line); }
+.hm-lrule i:last-child { transform: scaleX(-1); }
+.hm-lrule b { width: 9px; height: 9px; transform: rotate(45deg); background: var(--gold-grad); box-shadow: 0 0 10px rgba(246, 220, 138, .6); }
+.hm-lwelcome { position: relative; min-height: 0; flex: 0 1 auto; display: flex; }
+.hm-lwelcome::before {
+  content: ''; position: absolute; left: -50px; right: -50px; top: -26px; bottom: -26px; z-index: -1;
+  background: radial-gradient(closest-side, rgba(10, 4, 8, .55), rgba(10, 4, 8, 0));
+}
+.hm-lwelcome p {
+  font-family: var(--f-display); font-style: italic; font-weight: 400; color: var(--cream); line-height: 1.36;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .85);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
+}
+
+.hm-trophy--land { left: 730px; top: 319px; width: 460px; height: 532px; }
+
+.hm-rcol {
+  position: absolute; right: 100px; width: 560px; top: 150px; bottom: 130px; z-index: 6;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.hm-ticket--land { padding: 18px 30px 20px; }
+.hm-lrow {
+  display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; column-gap: 14px;
+  padding: 16px 6px; border-bottom: 1px solid var(--line-soft);
+}
+.hm-lrow:last-child { border-bottom: 0; }
+.hm-lrow .hm-label { justify-content: flex-start; letter-spacing: .26em; }
+.hm-lval { min-width: 0; text-align: left; }
+.hm-lval .hm-val { margin-top: 0; }
+.hm-lval .hm-sub { margin-top: 4px; }
+.hm-ticket--land .hm-perf { margin: 10px 0 14px; }
+.hm-ticket--land .hm-count { gap: 5px; }
+.hm-ticket--land .hm-tile { width: 106px; height: 96px; }
+.hm-ticket--land .hm-tile b { font-size: 50px; }
+.hm-ticket--land .hm-tile small { font-size: 16px; letter-spacing: .2em; }
+.hm-ticket--land .hm-colon { font-size: 38px; margin-top: -20px; }
+.hm-ticket--land .hm-here { height: auto; min-height: 96px; }
+.hm-ticket--land .hm-here-title { white-space: normal; font-size: 42px; text-wrap: balance; }
+.hm-ticket--land .hm-here-sub { font-size: 17px; letter-spacing: .1em; }
+.hm-ticket--land .hm-note { margin-top: 14px; font-size: 19px; }
+.hm-ticket--land .hm-note.is-stacked > span { max-width: 100%; }

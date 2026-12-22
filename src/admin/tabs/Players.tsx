@@ -6,9 +6,14 @@ import { PlayerPhoto } from '../../components/story';
 import { useEdit } from '../edit';
 import { compressImage, dataUrlBytes, formatBytes } from '../image';
 import { Card, Chip, Field, MiniPreview, PageHead, PlayerPills, TextArea, TextInput, useToast } from '../ui';
+import { StatInput } from './Stats';
+import { isStatEntered } from '../../lib/content';
+
+/** Stats shown on the player card (03 · Nominees), in this order. */
+const CARD_STAT_IDS = ['goals', 'transfers', 'assists', 'injuryDays'];
 
 const completeness = (p: Player) => {
-  const parts = [p.name, p.nickname, p.number, p.position, p.photo, p.bio, p.nominations.length ? 'x' : ''];
+  const parts = [p.name, p.nickname, p.number, p.position, p.photo, p.bio];
   return parts.filter((x) => String(x).trim()).length / parts.length;
 };
 
@@ -20,7 +25,8 @@ export function PlayersTab() {
   return (
     <div className="adm-page">
       <PageHead kicker="03 · Nominees" title="The Players">
-        Seven profiles for the player cards. Everything here is entered by you: leave a field empty and the card shows a tasteful placeholder.
+        Seven player cards: photo, shirt number, nickname, position, a short bio and the career statistics. Everything here is entered by you: leave a
+        field empty and the card shows a tasteful placeholder.
       </PageHead>
       <PlayerPills
         players={draft.players}
@@ -40,14 +46,6 @@ function PlayerEditor({ player }: { player: Player }) {
   const { draft } = useStore();
   const edit = useEdit();
   const set = (patch: Partial<Player>) => edit.player(player.id, patch);
-  const main = draft.awards.filter((a) => a.group === 'main');
-  const special = draft.awards.filter((a) => a.group === 'special');
-  const toggleNom = (id: string, on: boolean) => {
-    const order = draft.awards.map((a) => a.id);
-    const next = on ? [...new Set([...player.nominations, id])] : player.nominations.filter((x) => x !== id);
-    set({ nominations: next.sort((a, b) => order.indexOf(a) - order.indexOf(b)) });
-  };
-
   return (
     <div className="adm-split">
       <div className="adm-stack">
@@ -56,10 +54,10 @@ function PlayerEditor({ player }: { player: Player }) {
             <Field label="Full name" wide>
               <TextInput value={player.name} onChange={(v) => set({ name: v })} placeholder="Full name" maxLength={40} />
             </Field>
-            <Field label="Nickname" wide>
+            <Field label="Nickname" wide hint="Shown in quotes on the cards">
               <TextInput value={player.nickname} onChange={(v) => set({ nickname: v })} placeholder="e.g. The Maestro" maxLength={32} />
             </Field>
-            <Field label="Number">
+            <Field label="Shirt number">
               <TextInput value={player.number} onChange={(v) => set({ number: v.replace(/[^0-9]/g, '').slice(0, 2) })} placeholder="10" inputMode="numeric" />
             </Field>
             <Field label="Position" wide>
@@ -75,33 +73,21 @@ function PlayerEditor({ player }: { player: Player }) {
         </Card>
 
         <Card
-          title="Award nominations"
-          sub="Record the official nominations for this player. This is the organiser's list, not a vote."
-          actions={<Chip tone={player.nominations.length ? 'gold' : 'muted'}>{player.nominations.length} selected</Chip>}
+          title="Career statistics"
+          sub="All four seasons together. A number or words (“No goal”, “Too many”). The same values fill the league table in 04 · Statistics."
+          actions={
+            <Chip tone={draft.statDefs.some((d) => isStatEntered(draft, player.id, d.id)) ? 'gold' : 'muted'}>
+              {draft.statDefs.filter((d) => isStatEntered(draft, player.id, d.id)).length} / {draft.statDefs.length}
+            </Chip>
+          }
         >
-          {[
-            ['Main awards · crowned each season', main],
-            ['Special awards · all four seasons combined', special],
-          ].map(([label, list]) => (
-            <fieldset key={label as string} className="adm-noms">
-              <legend>{label as string}</legend>
-              <div className="adm-noms__grid">
-                {(list as typeof main).map((a) => {
-                  const on = player.nominations.includes(a.id);
-                  return (
-                    <label key={a.id} className={`adm-check ${on ? 'is-on' : ''}`}>
-                      <input type="checkbox" checked={on} onChange={(e) => toggleNom(a.id, e.target.checked)} />
-                      <span className="adm-check__box" aria-hidden />
-                      <span className="adm-check__text">
-                        {a.name}
-                        <small>{a.subtitle}</small>
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          ))}
+          <div className="adm-form adm-form--4">
+            {draft.statDefs.map((def) => (
+              <Field key={def.id} label={def.label || 'Untitled stat'} hint={CARD_STAT_IDS.includes(def.id) ? 'On the player card' : 'League table only'}>
+                <StatInput content={draft} player={player} def={def} label={`${player.name} · ${def.label}`} />
+              </Field>
+            ))}
+          </div>
         </Card>
       </div>
       <aside className="adm-aside">

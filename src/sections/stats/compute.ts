@@ -1,184 +1,75 @@
-import type { Content, PlayerId, Season, SeasonId, StatDef } from '../../types';
+import type { Content, PlayerId, StatDef } from '../../types';
+import { numericValue, statLeaders, statText } from '../../lib/content';
 
 /* ============================================================================
- * Pure statistics helpers for PAGE 4 (Player Statistics).
- * RULE: null / undefined / '' / NaN = "not entered" → null. 0 is a real value.
- * Nothing here ever invents a number: every result is derived from what the
- * admin entered, or null when there is nothing to derive from.
+ * Pure helpers for PAGE 4 (Statistics · Four Seasons of Futbol) and the
+ * player cards in PAGE 3. Values are career values (all four seasons
+ * together), entered by the admin as text: a number ("14"), words ("No goal",
+ * "Too many") or, for an In / Out stat, "In" / "Out". '' = not entered.
+ * Nothing here ever invents a value.
  * ========================================================================== */
 
-export type Num = number | null;
+/** Max stat columns on the league table, per orientation. */
+export const MAX_COLS = { portrait: 7, landscape: 9 } as const;
 
-/** Normalise a stored cell into a number or null (not entered). */
-export function toNum(v: unknown): Num {
-  if (v === null || v === undefined) return null;
-  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-  if (typeof v === 'string') {
-    const t = v.trim();
-    if (!t) return null;
-    const n = Number(t);
-    return Number.isFinite(n) ? n : null;
+/** Formatted value for display: numbers get thousands separators, text is kept as written. */
+export function fmtValue(text: string): string {
+  const n = numericValue(text);
+  if (n === null) return text;
+  return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 1 });
+}
+
+export interface ColumnInfo {
+  def: StatDef;
+  /** every entered value is a number (and at least one is entered) */
+  numeric: boolean;
+  /** players with the top value, only when that lead means something */
+  leaders: PlayerId[];
+  /** League total: sum for numeric columns, "4 In · 3 Out" for In / Out, '' otherwise */
+  total: string;
+  entered: number;
+}
+
+/** What a column of the league table can say about its values. */
+export function columnInfo(c: Content, def: StatDef): ColumnInfo {
+  const vals = c.players.map((p) => statText(c, p.id, def.id)).filter(Boolean);
+  const entered = vals.length;
+  if (def.kind === 'inout') {
+    const ins = vals.filter((v) => v === 'In').length;
+    const outs = vals.filter((v) => v === 'Out').length;
+    return { def, numeric: false, leaders: [], total: entered ? `${ins} In · ${outs} Out` : '', entered };
   }
-  return null;
-}
-
-/** Value of one stat for one player in one season (null = not entered). */
-export function statValue(c: Content, playerId: PlayerId, seasonId: SeasonId, statId: string): Num {
-  return toNum(c.stats?.[playerId]?.[seasonId]?.[statId]);
-}
-
-/** Values of a stat across all seasons, in season order. */
-export function seasonValues(c: Content, playerId: PlayerId, statId: string): Num[] {
-  return c.seasons.map((s) => statValue(c, playerId, s.id, statId));
-}
-
-/** Combine entered values with the stat's aggregate. null when nothing entered. */
-export function aggregate(values: Num[], how: StatDef['aggregate']): Num {
-  const xs = values.filter((v): v is number => v !== null);
-  if (!xs.length) return null;
-  return how === 'max' ? Math.max(...xs) : xs.reduce((a, b) => a + b, 0);
-}
-
-/** Career summary for one stat ('sum' → sum of entered seasons, 'max' → max). */
-export function careerValue(c: Content, playerId: PlayerId, def: StatDef): Num {
-  return aggregate(seasonValues(c, playerId, def.id), def.aggregate);
-}
-
-/** Seasons in which the player has at least one entered stat (any StatDef). */
-export function seasonsWithData(c: Content, playerId: PlayerId): Season[] {
-  return c.seasons.filter((s) => c.statDefs.some((d) => statValue(c, playerId, s.id, d.id) !== null));
-}
-
-/** true when the player has at least one entered value anywhere. */
-export function playerHasData(c: Content, playerId: PlayerId): boolean {
-  return seasonsWithData(c, playerId).length > 0;
-}
-
-/** true when any player has any entered value. */
-export function hasAnyStats(c: Content): boolean {
-  return c.players.some((p) => playerHasData(c, p.id));
-}
-
-/** true when the stat has at least one entered value for anyone. */
-export function statHasData(c: Content, statId: string, seasonId?: SeasonId): boolean {
-  const seasons = seasonId ? [seasonId] : c.seasons.map((s) => s.id);
-  return c.players.some((p) => seasons.some((sid) => statValue(c, p.id, sid, statId) !== null));
-}
-
-export interface Leader {
-  /** All players sharing the top value (ties keep roster order) */
-  playerIds: PlayerId[];
-  value: number;
-  tie: boolean;
-}
-
-function leaderOf(entries: { id: PlayerId; v: Num }[]): Leader | null {
-  const xs = entries.filter((e): e is { id: PlayerId; v: number } => e.v !== null);
-  if (!xs.length) return null;
-  const top = Math.max(...xs.map((e) => e.v));
-  const ids = xs.filter((e) => e.v === top).map((e) => e.id);
-  return { playerIds: ids, value: top, tie: ids.length > 1 };
-}
-
-/** Leader(s) of a stat within one season. null when nobody has data. */
-export function seasonLeader(c: Content, seasonId: SeasonId, statId: string): Leader | null {
-  return leaderOf(c.players.map((p) => ({ id: p.id, v: statValue(c, p.id, seasonId, statId) })));
-}
-
-/** Leader(s) of a stat on career totals. null when nobody has data. */
-export function careerLeader(c: Content, def: StatDef): Leader | null {
-  return leaderOf(c.players.map((p) => ({ id: p.id, v: careerValue(c, p.id, def) })));
-}
-
-/** true when this player leads (or co-leads) and the lead is meaningful (> 0). */
-export function isLeader(l: Leader | null, playerId: PlayerId): boolean {
-  return !!l && l.value > 0 && l.playerIds.includes(playerId);
-}
-
-/** The leader only when the lead means something (top value > 0); else null. */
-export function meaningfulLeader(l: Leader | null): Leader | null {
-  return l && l.value > 0 ? l : null;
+  const numeric = entered > 0 && vals.every((v) => numericValue(v) !== null);
+  // a lead is meaningful when the whole column is numeric, at least two values
+  // are in, and not everybody shares the top value
+  let leaders: PlayerId[] = [];
+  if (numeric && entered >= 2) {
+    const l = statLeaders(c, def.id);
+    if (l.length && l.length < entered) leaders = l;
+  }
+  const sum = numeric ? vals.reduce((a, v) => a + (numericValue(v) ?? 0), 0) : null;
+  return { def, numeric, leaders, total: sum === null ? '' : fmtValue(String(sum)), entered };
 }
 
 /**
- * League total of a stat: for 'sum' stats the sum over every player's entered
- * values, for 'max' stats the league record (max). Optionally for one season.
- * null when nothing is entered.
+ * Row order of the league table: by the headline stat (goals) when every goals
+ * value entered is a number, players without a value at the bottom; otherwise
+ * (words such as "No goal" / "Too many" can't be ranked) the admin's order.
  */
-export function leagueTotal(c: Content, def: StatDef, seasonId?: SeasonId): Num {
-  const vals = c.players.map((p) => (seasonId ? statValue(c, p.id, seasonId, def.id) : careerValue(c, p.id, def)));
-  return aggregate(vals, def.aggregate);
-}
-
-/** Largest single-season value of a stat across all players (chart scaling). */
-export function maxSeasonValue(c: Content, statId: string): Num {
-  const vals: Num[] = [];
-  c.players.forEach((p) => c.seasons.forEach((s) => vals.push(statValue(c, p.id, s.id, statId))));
-  return aggregate(vals, 'max');
-}
-
-/** Pick stat defs by preferred ids (in that order), topping up with the remaining defs. */
-export function pickStats(defs: StatDef[], preferred: string[], n: number): StatDef[] {
-  const out: StatDef[] = [];
-  preferred.forEach((id) => {
-    const d = defs.find((x) => x.id === id);
-    if (d && !out.includes(d)) out.push(d);
+export function tableOrder(c: Content, rankId = 'goals'): { ids: PlayerId[]; ranked: StatDef | null } {
+  const def = c.statDefs.find((d) => d.id === rankId) ?? null;
+  const base = c.players.map((p) => p.id);
+  if (!def || def.kind === 'inout') return { ids: base, ranked: null };
+  const info = columnInfo(c, def);
+  if (!info.numeric || info.entered < 2) return { ids: base, ranked: null };
+  const key = (id: PlayerId) => numericValue(statText(c, id, def.id));
+  const ids = [...base].sort((a, b) => {
+    const ka = key(a);
+    const kb = key(b);
+    if (ka === null && kb === null) return base.indexOf(a) - base.indexOf(b);
+    if (ka === null) return 1;
+    if (kb === null) return -1;
+    return kb - ka || base.indexOf(a) - base.indexOf(b);
   });
-  defs.forEach((d) => {
-    if (!out.includes(d)) out.push(d);
-  });
-  return out.slice(0, n);
+  return { ids, ranked: def };
 }
-
-/**
- * The headline stat for charts: the preferred id if present, else the first
- * 'sum' stat (a running total of a 'max' stat would be meaningless), else the
- * first stat of any kind. undefined when there are no stat definitions.
- */
-export function primaryStat(defs: StatDef[], preferred = 'goals'): StatDef | undefined {
-  return defs.find((x) => x.id === preferred) ?? defs.find((x) => x.aggregate === 'sum') ?? defs[0];
-}
-
-/** Display formatting: integers with separators, decimals to one place. */
-export function fmt(v: Num): string {
-  if (v === null) return '—';
-  const r = Math.round(v * 10) / 10;
-  return Number.isInteger(r) ? r.toLocaleString('en-US') : r.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-}
-
-/** "Sep 2022 – Aug 2023" → "22/23"; falls back to the season number. */
-export function shortRange(s: Season, i: number): string {
-  const ys = (s.range.match(/\d{4}/g) ?? []).map((y) => y.slice(2));
-  if (ys.length >= 2) return ys[0] === ys[ys.length - 1] ? `’${ys[0]}` : `${ys[0]}/${ys[ys.length - 1]}`;
-  if (ys.length === 1) return `’${ys[0]}`;
-  return `S${i + 1}`;
-}
-
-/* ---------------------------------------------------------------------------
- * Which stats go on which comparison page. Every StatDef (custom ones too)
- * appears in a cross-player career table:
- *   career  → stats-overview (first 6) + stats-ledger[-n] (the rest, 6 a page)
- * ------------------------------------------------------------------------- */
-
-/** Columns of the main league table, in this order when present. */
-export const OVERVIEW_STATS = ['goals', 'official', 'loanSpells', 'transfers', 'assists', 'injuryDays'];
-/** Stat columns per league-table page. */
-export const TABLE_COLS = 6;
-
-/** Split into as few pages of ≤ max as possible, balanced (8 → 4+4, never 7+1). */
-function chunkDefs(xs: StatDef[], max: number): StatDef[][] {
-  if (!xs.length) return [];
-  const pages = Math.ceil(xs.length / max);
-  const per = Math.ceil(xs.length / pages);
-  const out: StatDef[][] = [];
-  for (let i = 0; i < xs.length; i += per) out.push(xs.slice(i, i + per));
-  return out;
-}
-
-/** League-table pages: [main table columns, ...ledger pages]. */
-export function tablePages(defs: StatDef[]): StatDef[][] {
-  const main = pickStats(defs, OVERVIEW_STATS, TABLE_COLS);
-  const rest = defs.filter((d) => !main.includes(d));
-  return [main, ...chunkDefs(rest, TABLE_COLS)];
-}
-

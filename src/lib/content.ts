@@ -1,5 +1,5 @@
-import type { Award, AwardResult, Content, Placement, Player, ResultKey, SeasonId } from '../types';
-import { SEASON_IDS, defaultContent, emptyResult } from '../data/defaults';
+import type { Award, AwardResult, Content, Placement, Player, PlayerId, ResultKey, SeasonId, StatDef, StatKind, TotySlot } from '../types';
+import { REMOVED_STAT_IDS, SEASON_IDS, TOTY_FORMATION_DEFAULT, TOTY_SLOTS, defaultContent, emptyResult } from '../data/defaults';
 import { LEGACY_ABOUT, LEGACY_AWARDS, LEGACY_CLOSING_MESSAGE, LEGACY_EVENT, LEGACY_STATS, LEGACY_TITLE } from '../data/legacyDefaults';
 import { fingerprint } from './fingerprint';
 
@@ -17,7 +17,14 @@ const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'obj
  *           subtitles / descriptions, stat labels, welcome, About, closing). The
  *           old strings live in src/data/legacyDefaults.ts. The About fields
  *           that are no longer shown or editable (mission, meaning, glossary)
- *           are reset to the new defaults outright. */
+ *           are reset to the new defaults outright.
+ *  v3 → v4: statistics became career values (one text per player × stat, no
+ *           seasons): per-season numbers are summed (or the best season for a
+ *           'max' stat) into a string; the built-in stats that were removed
+ *           are dropped, 'situation' (In / Out) is added, custom stats are kept
+ *           as free text. Awards gained `enabled` (missing → on) and the new
+ *           main award "Women's Ballon d'Or"; Team of the Year gained a
+ *           formation and custom position labels. */
 function migrateEventV1(e: Content['event'], d: Content['event'], v1: boolean): Content['event'] {
   if (!v1) return e;
   const out = { ...e };
@@ -40,17 +47,19 @@ function migrateStatDefsV2(defs: unknown[], d: Content['statDefs']): Content['st
   }) as Content['statDefs'];
 }
 
-/** The built-in stat once stored under an older id is now 'loanSpells'.
- *  Rename it (definition + every stored value); idempotent, any version. */
+/** The built-in stat once stored under an older id became 'loanSpells' (v3),
+ *  which v4 then drops. Rename it (definition + every stored per-season value)
+ *  so pre-v4 content migrates in one path; idempotent. */
 // old id kept out of the bundle's plain text (reversed): 'spihsnoitautis'
 const RENAMED_STATS: Record<string, string> = { ['spihsnoitautis'.split('').reverse().join('')]: 'loanSpells' };
-function renameStatIds(defs: Content['statDefs'], stats: Content['stats']): [Content['statDefs'], Content['stats']] {
+type RawStats = Record<string, unknown>;
+function renameStatIds(defs: Content['statDefs'], stats: RawStats): [Content['statDefs'], RawStats] {
   const has = (id: string) => defs.some((x) => isObj(x) && x.id === id);
   const renames = Object.entries(RENAMED_STATS).filter(([from, to]) => has(from) && !has(to));
   if (!renames.length) return [defs, stats];
   const map = Object.fromEntries(renames);
   const nextDefs = defs.map((x) => (isObj(x) && !x.custom && map[x.id] ? { ...x, id: map[x.id] } : x));
-  const nextStats: Content['stats'] = {};
+  const nextStats: RawStats = {};
   for (const [pid, seasons] of Object.entries(stats)) {
     if (!isObj(seasons)) { nextStats[pid] = seasons; continue; }
     nextStats[pid] = Object.fromEntries(
@@ -58,6 +67,99 @@ function renameStatIds(defs: Content['statDefs'], stats: Content['stats']): [Con
     );
   }
   return [nextDefs, nextStats];
+}
+
+const STAT_KINDS: StatKind[] = ['number', 'text', 'inout'];
+const isStatKind = (v: unknown): v is StatKind => STAT_KINDS.includes(v as StatKind);
+
+/** Stat definitions in today's shape (with `kind`, without `aggregate`).
+ *  Content < v4: the removed built-in stats are dropped and built-in stats take
+ *  their default kind. Any version: custom stats default to 'text', and a
+ *  missing built-in stat is put back at its default position. */
+function migrateStatDefsV4(defs: unknown[], d: StatDef[], pre4: boolean): StatDef[] {
+  const out: StatDef[] = [];
+  for (const s of defs) {
+    if (!isObj(s) || typeof s.id !== 'string' || !s.id || out.some((x) => x.id === s.id)) continue;
+    const builtIn = d.find((x) => x.id === s.id);
+    if (pre4 && !s.custom && !builtIn && REMOVED_STAT_IDS.includes(s.id)) continue;
+    const base = builtIn ?? { id: s.id, label: '', short: '', unit: '', kind: 'text' as StatKind, custom: true };
+    const kind: StatKind = builtIn && pre4 ? builtIn.kind : isStatKind(s.kind) ? s.kind : base.kind;
+    out.push({
+      id: s.id,
+      label: typeof s.label === 'string' ? s.label : base.label,
+      short: typeof s.short === 'string' ? s.short : base.short,
+      unit: typeof s.unit === 'string' ? s.unit : base.unit,
+      kind,
+      custom: builtIn ? false : s.custom !== false,
+    });
+  }
+  // Put back missing built-ins (e.g. the new 'situation'), after the built-in
+  // that precedes them in the default order.
+  d.forEach((def, i) => {
+    if (out.some((x) => x.id === def.id)) return;
+    const prev = i > 0 ? out.findIndex((x) => x.id === d[i - 1].id) : -1;
+    out.splice(prev + 1, 0, { ...def });
+  });
+  return out;
+}
+
+/** A stored stat value as text ('' = none). Numbers become their digits. */
+const statString = (v: unknown): string =>
+  typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(Math.max(0, Math.round(v))) : '';
+
+/** Stats in today's shape: stats[playerId][statId] = text. A player row in the
+ *  old per-season shape (stats[playerId][seasonId][statId] = number) is rolled up
+ *  into career values: the sum of the seasons, or the best season for a stat
+ *  whose old `aggregate` was 'max'. Only stats in `defs` are kept. */
+function migrateStatsV4(stats: unknown, defs: StatDef[], oldAggregate: Record<string, unknown>): Content['stats'] {
+  const out: Content['stats'] = {};
+  if (!isObj(stats)) return out;
+  const ids = new Set(defs.map((x) => x.id));
+  for (const [pid, row] of Object.entries(stats)) {
+    if (!isObj(row)) continue;
+    const next: Record<string, string> = {};
+    const seasonal = Object.values(row).some(isObj);
+    if (seasonal) {
+      for (const id of ids) {
+        const vals = SEASON_IDS.map((sid) => (isObj(row[sid]) ? row[sid][id] : undefined)).filter(
+          (v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0,
+        );
+        if (!vals.length) continue;
+        next[id] = String(Math.round(oldAggregate[id] === 'max' ? Math.max(...vals) : vals.reduce((a, b) => a + b, 0)));
+      }
+    } else {
+      for (const [id, v] of Object.entries(row)) {
+        const t = statString(v);
+        if (ids.has(id) && t !== '') next[id] = t;
+      }
+    }
+    out[pid] = next;
+  }
+  return out;
+}
+
+/** '2-1-3'-style formation → outfield line sizes (defence → attack), or null
+ *  when it is not 1–4 lines of 1–5 players adding up to the six outfield slots. */
+export function parseFormation(f: unknown): number[] | null {
+  if (typeof f !== 'string' || !/^\s*\d(\s*-\s*\d){0,3}\s*$/.test(f)) return null;
+  const lines = f.split('-').map((x) => Number(x.trim()));
+  if (lines.some((n) => n < 1 || n > 5)) return null;
+  return lines.reduce((a, b) => a + b, 0) === TOTY_SLOTS.length - 1 ? lines : null;
+}
+/** A valid formation string ('2-1-3' form) or the default. */
+export const normalizeFormation = (f: unknown): string => {
+  const lines = parseFormation(f);
+  return lines ? lines.join('-') : TOTY_FORMATION_DEFAULT;
+};
+/** Custom TOTY labels: known slots only, trimmed, empty ones dropped. */
+export function normalizeTotyLabels(v: unknown): Content['totyLabels'] {
+  const out: Content['totyLabels'] = {};
+  if (!isObj(v)) return out;
+  for (const { slot } of TOTY_SLOTS) {
+    const t = typeof v[slot] === 'string' ? v[slot].trim().slice(0, 40) : '';
+    if (t) out[slot] = t;
+  }
+  return out;
 }
 
 /** Merge a possibly partial / older content object onto the defaults so every
@@ -81,6 +183,7 @@ export function normalizeContent(input: unknown): Content {
   const version = typeof c.version === 'number' ? c.version : 1;
   const v1 = version < 2;
   const pre3 = version < 3;
+  const pre4 = version < 4;
 
   const placement = (p: unknown): Placement => (isObj(p) ? { playerId: p.playerId ?? null, note: String(p.note ?? '') } : { playerId: null, note: '' });
   const storedAwards = Array.isArray(c.awards) ? c.awards : [];
@@ -99,17 +202,22 @@ export function normalizeContent(input: unknown): Content {
     const copy = old
       ? { subtitle: upgrade(s.subtitle ?? da.subtitle, old.subtitle, da.subtitle), description: upgrade(s.description ?? da.description, old.description, da.description) }
       : {};
-    return { ...da, ...s, ...copy, id: da.id, group: da.group, trophy: da.trophy, first: placement(s.first), second: placement(s.second), third: placement(s.third), revealed: !!s.revealed, seasons };
+    return { ...da, ...s, ...copy, id: da.id, group: da.group, trophy: da.trophy, enabled: s.enabled !== false, first: placement(s.first), second: placement(s.second), third: placement(s.third), revealed: !!s.revealed, seasons };
   });
 
   const storedDefs = Array.isArray(c.statDefs) && c.statDefs.length ? c.statDefs : d.statDefs;
-  const [renamedDefs, stats] = renameStatIds(storedDefs as Content['statDefs'], isObj(c.stats) ? (c.stats as Content['stats']) : {});
-  const statDefs = pre3 ? migrateStatDefsV2(renamedDefs, d.statDefs) : renamedDefs;
+  const [renamedDefs, oldStats] = renameStatIds(storedDefs as Content['statDefs'], isObj(c.stats) ? (c.stats as RawStats) : {});
+  const labelledDefs = pre3 ? migrateStatDefsV2(renamedDefs, d.statDefs) : renamedDefs;
+  const oldAggregate = Object.fromEntries((labelledDefs as unknown[]).filter(isObj).map((x) => [x.id, x.aggregate]));
+  const statDefs = migrateStatDefsV4(labelledDefs, d.statDefs, pre4);
+  const stats = migrateStatsV4(oldStats, statDefs, oldAggregate);
 
   const event = migrateEventV1({ ...d.event, ...(isObj(c.event) ? c.event : {}) }, d.event, v1);
   const about = { ...d.about, ...(isObj(c.about) ? c.about : {}) };
   const closing = { ...d.closing, ...(isObj(c.closing) ? c.closing : {}) };
   let glossary = isObj(c.about) && Array.isArray(c.about.glossary) ? c.about.glossary : d.about.glossary;
+  // the earlier default tagline (any version): swap it for today's football line
+  event.tagline = upgrade(event.tagline, LEGACY_EVENT.tagline, d.event.tagline);
   if (pre3) {
     event.welcome = upgrade(event.welcome, LEGACY_EVENT.welcome, d.event.welcome);
     for (const k of ['concept', 'history'] as const) about[k] = upgrade(about[k], LEGACY_ABOUT[k], d.about[k]);
@@ -123,7 +231,7 @@ export function normalizeContent(input: unknown): Content {
   }
 
   return {
-    version: 3,
+    version: 4,
     event,
     about: { ...about, glossary },
     players,
@@ -133,6 +241,8 @@ export function normalizeContent(input: unknown): Content {
     awards,
     toty: { ...d.toty, ...(isObj(c.toty) ? c.toty : {}) },
     totyTitle: typeof c.totyTitle === 'string' ? c.totyTitle : d.totyTitle,
+    totyFormation: normalizeFormation(c.totyFormation),
+    totyLabels: normalizeTotyLabels(c.totyLabels),
     messages: Object.fromEntries(
       players.map((p) => [p.id, { ...d.messages[p.id] ?? { headline: '', body: '', signature: '' }, ...(isObj(c.messages) && isObj(c.messages[p.id]) ? c.messages[p.id] : {}) }]),
     ),
@@ -168,6 +278,20 @@ const EMPTY_MESSAGE = { headline: '', body: '', signature: '' };
  * what is public live in one place. */
 
 export const isMainAward = (a: Award) => a.group === 'main';
+/** Switched on in the admin (a missing flag counts as on). */
+export const isAwardEnabled = (a: Award) => a.enabled !== false;
+/** Every award shown anywhere: the enabled ones, in award order. */
+export const enabledAwards = (c: Content): Award[] => c.awards.filter(isAwardEnabled);
+/** Enabled main awards, in the order they are crowned within a season. */
+export const mainAwards = (c: Content): Award[] => enabledAwards(c).filter(isMainAward);
+/** Enabled special awards, in order. */
+export const specialAwards = (c: Content): Award[] => enabledAwards(c).filter((a) => !isMainAward(a));
+/** Number of enabled award categories (use for any count shown in copy). */
+export const awardCounts = (c: Content) => {
+  const main = mainAwards(c).length;
+  const special = specialAwards(c).length;
+  return { main, special, total: main + special };
+};
 /** The result keys an award has, in page order. */
 export const resultKeys = (a: Award): ResultKey[] => (isMainAward(a) ? [...SEASON_IDS] : ['all']);
 /** The result set behind one key. */
@@ -184,11 +308,22 @@ export function parseResultStoryId(c: Content, storyId: string): { award: Award;
   for (const a of c.awards) for (const key of resultKeys(a)) if (resultStoryId(a, key) === storyId) return { award: a, key };
   return undefined;
 }
+/** Every announcement of the night in ceremony order (enabled awards only):
+ *  for each season, every main award in award order; then every special award. */
+export function ceremonyOrder(c: Content): { award: Award; key: ResultKey }[] {
+  const out: { award: Award; key: ResultKey }[] = [];
+  const mains = mainAwards(c);
+  for (const s of SEASON_IDS) for (const award of mains) out.push({ award, key: s });
+  for (const award of specialAwards(c)) out.push({ award, key: 'all' });
+  return out;
+}
 /** Places announced for an award: a podium for main awards, the winner only for special ones. */
 export const placesOf = (a: Award): 1 | 3 => (isMainAward(a) ? 3 : 1);
 
-/** Results the public may see: none until revealed, none for a hidden page. */
-export const isResultPublic = (c: Content, a: Award, key: ResultKey) => getResult(a, key).revealed && !c.pages[resultStoryId(a, key)]?.hidden;
+/** Results the public may see: none until revealed, none for a hidden page,
+ *  none for a switched-off award. */
+export const isResultPublic = (c: Content, a: Award, key: ResultKey) =>
+  isAwardEnabled(a) && getResult(a, key).revealed && !c.pages[resultStoryId(a, key)]?.hidden;
 /** A letter the public may read: not when its page (message-<playerId>) is hidden. */
 export const isMessagePublic = (c: Content, playerId: string) => !c.pages[`message-${playerId}`]?.hidden;
 
@@ -213,7 +348,8 @@ export const EMPTY_LETTER = EMPTY_MESSAGE;
 
 /** The public copy. Content that must not leak through the published data file
  *  (./content.json is readable by anyone) is removed:
- *   - award results that have not been revealed, or whose page is hidden;
+ *   - award results that have not been revealed, whose page is hidden, or
+ *     whose award is switched off;
  *   - the letter behind a hidden message page.
  *  Hidden pages that show shared data (a player, the About text, stats) only
  *  keep their hidden flag: that data also appears on other, visible pages. */
@@ -246,4 +382,81 @@ export const slugify = (s: string) =>
 export const resultHasPlacements = (r: AwardResult) => !!(r.first.playerId || r.second.playerId || r.third.playerId);
 /** Award has at least one placement entered in any of its result sets */
 export const awardHasResults = (a: Award) => resultKeys(a).some((k) => resultHasPlacements(getResult(a, k)));
+
+/* ---- Statistics (career values) -------------------------------------------
+ * stats[playerId][statId] is text: a number ("12"), free text ("No goal",
+ * "Too many") or, for a 'inout' stat, "In" / "Out". '' = not entered. */
+
+export const statDefById = (c: Content, id: string): StatDef | undefined => c.statDefs.find((s) => s.id === id);
+/** The value as entered, trimmed ('' when not entered). */
+export const statText = (c: Content, playerId: PlayerId, statId: string): string => {
+  const v = c.stats[playerId]?.[statId];
+  return typeof v === 'string' ? v.trim() : '';
+};
+/** Purely numeric text ("12", "1,250", "3.5") → its number, anything else → null. */
+export const numericValue = (t: string): number | null => {
+  const s = t.trim().replace(/(\d),(?=\d{3}\b)/g, '$1');
+  return /^\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+};
+/** The value as a number when it is purely numeric, else null (text or empty). */
+export const statNumber = (c: Content, playerId: PlayerId, statId: string): number | null => numericValue(statText(c, playerId, statId));
+export const isStatEntered = (c: Content, playerId: PlayerId, statId: string) => statText(c, playerId, statId) !== '';
+/** Display text: the value, plus the unit when the value is a number
+ *  ("127 days"); '' when not entered (render a placeholder). */
+export const statDisplay = (c: Content, playerId: PlayerId, def: StatDef): string => {
+  const t = statText(c, playerId, def.id);
+  if (!t) return '';
+  return def.unit && numericValue(t) !== null ? `${t} ${def.unit}` : t;
+};
+/** Players with the highest numeric value of a stat (ties included); [] when no
+ *  player has a numeric value above zero. Text values never lead. */
+export function statLeaders(c: Content, statId: string): PlayerId[] {
+  let best = 0;
+  let ids: PlayerId[] = [];
+  for (const p of c.players) {
+    const v = statNumber(c, p.id, statId);
+    if (v === null || v <= 0) continue;
+    if (v > best) (best = v), (ids = [p.id]);
+    else if (v === best) ids.push(p.id);
+  }
+  return ids;
+}
+/** Sum of the numeric values of a stat across players; null when none is numeric. */
+export function statTotal(c: Content, statId: string): number | null {
+  const vals = c.players.map((p) => statNumber(c, p.id, statId)).filter((v): v is number => v !== null);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
+}
+/** Number of player × stat values entered. */
+export const countStatsEntered = (c: Content) => {
+  let n = 0;
+  for (const p of c.players) for (const def of c.statDefs) if (isStatEntered(c, p.id, def.id)) n++;
+  return n;
+};
+/** Some value entered for this stat / for any stat. */
+export const hasStat = (c: Content, statId: string) => c.players.some((p) => isStatEntered(c, p.id, statId));
+export const hasAnyStat = (c: Content) => c.statDefs.some((d) => hasStat(c, d.id));
+/** Clean one value for its stat's kind (admin input, import):
+ *  'number' → digits only; 'inout' → 'In' | 'Out' | ''; 'text' → as typed (max 60). */
+export function cleanStatInput(kind: StatKind, raw: string): string {
+  if (kind === 'number') {
+    // a whole number: a pasted / converted decimal is rounded (as sanitize does,
+    // "3.5" → "4"), never glued into a bigger one ("35"); otherwise keep the
+    // digits before any decimal point ("12 days" → "12", "3.5 d" → "3")
+    const n = numericValue(raw);
+    const digits = n !== null && n < 1e9 ? String(Math.round(n)) : raw.split('.')[0].replace(/\D+/g, '');
+    return digits.replace(/^0+(?=\d)/, '').slice(0, 9);
+  }
+  if (kind === 'inout') {
+    const t = raw.trim().toLowerCase();
+    return t === 'in' ? 'In' : t === 'out' ? 'Out' : '';
+  }
+  return raw.slice(0, 60);
+}
+
+/* ---- Team of the Year ------------------------------------------------------ */
+
+/** Position label for a slot: the admin's custom label, else the default. */
+export const totyLabel = (c: Content, slot: TotySlot): string =>
+  c.totyLabels?.[slot]?.trim() || TOTY_SLOTS.find((s) => s.slot === slot)?.label || '';
+
 export type { ResultKey, SeasonId };

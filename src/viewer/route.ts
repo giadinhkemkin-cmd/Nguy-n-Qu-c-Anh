@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { framed } from '../lib/platform';
+import type { Orientation } from '../stories/types';
 
 /* Minimal hash router: works on any static host with no server config. */
 
@@ -9,8 +10,11 @@ export type Route =
   | { name: 'preview'; storyId?: string }
   | { name: 'ceremony'; storyId?: string }
   | { name: 'admin'; tab?: string }
-  /** Dev/test: one story at 1:1. #/render/<id>/<public|admin|fixture>/<still|anim>[/<revealStep>] */
-  | { name: 'render'; storyId?: string; source: string; still: boolean; step?: number };
+  /** Dev/test: one story at 1:1.
+   *  #/render/<id>/<public|admin|fixture|fixture-public>/<still|anim>[/<revealStep>][/<portrait|landscape>][/interactive]
+   *  The optional parts may come in any order after <still|anim>; old URLs
+   *  (no orientation) render portrait. */
+  | { name: 'render'; storyId?: string; source: string; still: boolean; step?: number; orientation: Orientation; interactive: boolean };
 
 /** A malformed %-sequence in a shared link must not crash the whole app. */
 const safeDecode = (s: string) => {
@@ -23,7 +27,7 @@ const safeDecode = (s: string) => {
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(safeDecode);
-  const [head, arg, a2, a3, a4] = parts;
+  const [head, arg, a2, a3, ...rest] = parts;
   switch (head) {
     case 'present':
       return { name: 'present', storyId: arg };
@@ -33,8 +37,18 @@ export function parseHash(hash: string): Route {
       return { name: 'ceremony', storyId: arg };
     case 'admin':
       return { name: 'admin', tab: arg };
-    case 'render':
-      return { name: 'render', storyId: arg, source: a2 ?? 'public', still: a3 !== 'anim', step: a4 !== undefined ? Number(a4) : undefined };
+    case 'render': {
+      const num = rest.find((p) => /^\d+$/.test(p));
+      return {
+        name: 'render',
+        storyId: arg,
+        source: a2 ?? 'public',
+        still: a3 !== 'anim',
+        step: num !== undefined ? Number(num) : undefined,
+        orientation: rest.includes('landscape') ? 'landscape' : 'portrait',
+        interactive: rest.includes('interactive'),
+      };
+    }
     case 'view':
       return { name: 'view', storyId: arg };
     default:

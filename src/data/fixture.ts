@@ -35,12 +35,15 @@ export function fixtureContent(): Content {
   c.event.date = '2026-12-31';
   c.event.time = '19:30';
   c.event.venue = 'Test Venue Ballroom';
+  // Career stats: a mix of numbers and text, In / Out, one player without data.
+  const goals = ['14', 'No goal', '7', '23', '1', 'Too many to count, honestly', ''];
+  const situation = ['In', 'Out', 'In', 'Out', 'In', '', 'Out'];
+  const transfers = ['3', '0', 'Too many', '5', 'Free agent', '2', ''];
+  const assists = ['Too many', '11', '2', 'No assist', '38', '4', ''];
+  const injury = ['127', '0', '45', '1460', '9', '', ''];
   c.players.forEach((p, i) => {
-    c.stats[p.id] = {};
-    c.seasons.forEach((s, si) => {
-      if (i === 6 && si > 1) return; // partial data case
-      c.stats[p.id][s.id] = Object.fromEntries(c.statDefs.map((d, k) => [d.id, ((i * 7 + si * 3 + k * 5) % 9) + (d.unit ? 20 * k : 0)]));
-    });
+    const row: Record<string, string> = { goals: goals[i], situation: situation[i], transfers: transfers[i], assists: assists[i], injuryDays: injury[i] };
+    c.stats[p.id] = Object.fromEntries(Object.entries(row).filter(([, v]) => v !== ''));
   });
   const ids = c.players.map((p) => p.id);
   c.awards.forEach((a, i) => {
@@ -60,6 +63,9 @@ export function fixtureContent(): Content {
         };
       });
   });
+  // One special award switched off: it must disappear from every page and count.
+  c.awards.find((a) => a.id === 'most-offsides')!.enabled = false;
+  c.totyLabels = { cm: 'Deep-Lying Playmaker', gk: 'Sweeper Keeper' };
   c.toty = { gk: ids[5], defL: ids[2], defR: ids[4], cm: ids[1], lw: ids[3], rw: ids[6], cf: ids[0] };
   c.players.forEach((p, i) => {
     c.messages[p.id] = {

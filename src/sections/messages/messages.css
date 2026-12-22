@@ -287,3 +287,56 @@
 }
 .msg-sign__name.is-long { font-size: 20px; letter-spacing: .16em; }
 .msg-sign__name .ph { color: var(--msg-ink-3); }
+
+/* ===================================================================== */
+/* LANDSCAPE 1920×1080 (safe area x 100–1820, y 150–950 = 1720×800)       */
+/* ===================================================================== */
+
+/* ---- cover: title column left, portrait mosaic right ---- */
+.story--landscape .msg-cover__glow { top: 540px; left: 62%; width: 1500px; height: 1100px; }
+.msg-cover__land { flex: 1; min-height: 0; display: flex; gap: 80px; }
+.msg-cover__side { flex: 0 0 650px; display: flex; flex-direction: column; justify-content: center; }
+.story--landscape .msg-cover__title { margin-top: 34px; text-align: left; }
+.story--landscape .msg-cover__a { font-size: 128px; padding: 0 10px 0 0; white-space: nowrap; }
+.story--landscape .msg-cover__a .gold-text { padding: 0 18px 0 0; }
+.story--landscape .msg-cover__from { justify-content: flex-start; margin-top: 10px; font-size: 40px; gap: 22px; }
+.story--landscape .msg-cover__from .msg-cover__line:first-child { display: none; }
+.story--landscape .msg-cover__sub { margin-top: 54px; text-align: left; }
+.story--landscape .msg-cover__subline { font-size: 52px; }
+.story--landscape .msg-cover__tags { justify-content: flex-start; margin-top: 20px; }
+.story--landscape .msg-cover__count { margin-top: 22px; }
+.story--landscape .msg-mosaic { flex: 1; margin: 0; }
+.story--landscape .msg-mosaic__col--0 { padding-top: 64px; }
+.story--landscape .msg-mosaic__col--2 { padding-bottom: 64px; }
+.story--landscape .msg-cover__badge { height: 52px; }
+.story--landscape .msg-cover__seal { right: -34px; bottom: -22px; }
+
+/* ---- letter: portrait print + name in a side column, the letter beside it ---- */
+.story--landscape .msg-letter__glow { top: 540px; left: 60%; width: 1500px; height: 1100px; }
+.story--landscape .msg-letter__ghostq { width: 380px; right: auto; left: 150px; top: 600px; opacity: .08; }
+.story--landscape.msg-letter--flip .msg-letter__ghostq { left: auto; right: 150px; }
+
+.story--landscape .msg-print { top: 34px; left: 64px; width: 396px; }
+.story--landscape.msg-letter--flip .msg-print { left: auto; right: 64px; }
+.story--landscape .msg-print__photo { width: 368px; height: 316px; }
+
+.story--landscape .msg-id {
+  top: 470px; right: auto; left: 0; width: 548px; height: 330px;
+  justify-content: center; align-items: flex-start; text-align: left;
+}
+.story--landscape.msg-letter--flip .msg-id { left: auto; right: 0; align-items: flex-end; text-align: right; }
+.story--landscape .msg-id__kicker i { order: 9; }
+.story--landscape.msg-letter--flip .msg-id__kicker i { order: 0; }
+
+.story--landscape .msg-paper { left: 600px; right: 0; top: 0; bottom: 0; }
+.story--landscape.msg-letter--flip .msg-paper { left: 0; right: 600px; }
+.story--landscape .msg-paper__head { padding-left: 0; }
+.story--landscape.msg-letter--flip .msg-paper__head { padding-right: 0; }
+.story--landscape .msg-flow { margin-top: 16px; }
+.story--landscape .msg-sign { min-height: 120px; margin-top: 10px; }
+.story--landscape .msg-empty__lines { background: repeating-linear-gradient(180deg, transparent 0 47px, rgba(125, 15, 37, .16) 47px 49px); }
+.story--landscape .msg-empty__card { padding: 26px 40px 24px; }
+/* short messages (pull-quote tiers): quote marks sit beside the text instead of above / below it */
+.story--landscape .msg-flow.is-short .msg-body { padding: 14px 104px; }
+.story--landscape .msg-body__q.is-big { position: absolute; left: 0; top: 4px; width: 84px; height: 63px; margin: 0; }
+.story--landscape .msg-body__q.is-big.is-close { left: auto; right: 0; top: auto; bottom: 4px; margin: 0; }

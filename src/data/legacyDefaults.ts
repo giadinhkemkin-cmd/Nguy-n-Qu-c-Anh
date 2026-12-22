@@ -8,9 +8,14 @@
 
 export const LEGACY_TITLE = "d2osx79sri";
 
-export const LEGACY_EVENT: { welcome: string[] } = {
+export const LEGACY_EVENT: { welcome: string[]; tagline: string[] } = {
   "welcome": [
     "1jgr2ya2nfl"
+  ],
+  // the v4-era default tagline (replaced by a plain football line); checked
+  // at every load, not only for content older than v3
+  "tagline": [
+    "9n68e1ljgp"
   ]
 };
 

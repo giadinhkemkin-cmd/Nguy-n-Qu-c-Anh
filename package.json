@@ -1,7 +1,7 @@
 {
   "name": "ballon-dlove-2026",
   "version": "1.0.0",
-  "description": "BALLON D'OR 2026 — 9:16 awards presentation website",
+  "description": "BALLON D'OR 2026 — 9:16 and 16:9 awards presentation website",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import JSZip from 'jszip';
-import type { StoryCtx, StoryDef } from '../stories/types';
+import { storySize, type StoryCtx, type StoryDef } from '../stories/types';
 import { captureStory, extFor, saveBlob, shareFile, shareOrSave, shareableFile, type ImageFormat } from '../lib/export';
 import { ATTEMPTED_HINT, SaveError, onSaveAvailability, saveAvailability, type SaveAvailability } from '../lib/platform';
 import { alertDialog } from '../components/Dialogs';
@@ -20,7 +20,9 @@ export function useCanSave(): SaveAvailability {
  * <ExporterProvider> renders stories off-screen at 1:1 size with animations
  * disabled (ctx.still = true) and captures them. This guarantees exports are
  * always the exact 1080×1920 final frame, whatever the on-screen scale or
- * animation state.
+ * animation state. Each item carries its orientation (ctx.orientation): the
+ * capture is 1080×1920 for portrait and 1920×1080 for landscape. Exports are
+ * never interactive (ctx.interactive = false): the final state is saved.
  * ========================================================================== */
 
 export interface ExportItem {
@@ -79,7 +81,7 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
   const capture = useCallback(
     async (item: ExportItem, format: ImageFormat) => {
       const el = await render(item);
-      return captureStory(el, format);
+      return captureStory(el, format, item.ctx.orientation);
     },
     [render],
   );
@@ -158,9 +160,21 @@ export function ExporterProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-hidden
-        style={{ position: 'fixed', left: -12000, top: 0, width: 1080, height: 1920, overflow: 'hidden', pointerEvents: 'none' }}
+        style={{
+          position: 'fixed',
+          left: -12000,
+          top: 0,
+          width: storySize(job?.ctx.orientation).w,
+          height: storySize(job?.ctx.orientation).h,
+          overflow: 'hidden',
+          pointerEvents: 'none',
+        }}
       >
-        <div ref={stageRef}>{job ? <React.Fragment key={job.story.id}>{job.story.render({ ...job.ctx, still: true })}</React.Fragment> : null}</div>
+        <div ref={stageRef}>
+          {job ? (
+            <React.Fragment key={`${job.story.id}:${job.ctx.orientation}`}>{job.story.render({ ...job.ctx, still: true, interactive: false })}</React.Fragment>
+          ) : null}
+        </div>
       </div>
       {progress && (
         <div className="export-toast" role="status">

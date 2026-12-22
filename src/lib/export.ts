@@ -1,11 +1,18 @@
 import { toBlob, toJpeg, getFontEmbedCSS } from 'html-to-image';
 import { framed, saveFile } from './platform';
+import { storySize, type Orientation } from '../stories/types';
 
-/* Image export helpers. A story node is captured 1:1 at 1080×1920. */
+/* Image export helpers. A story node is captured 1:1 at its real size:
+ * 1080×1920 (portrait) or 1920×1080 (landscape). */
 
 export type ImageFormat = 'png' | 'jpeg';
+export { storySize, STORY_SIZES, type Orientation } from '../stories/types';
+/** Portrait size (legacy constants). Use storySize(orientation) for both. */
 export const STORY_W = 1080;
 export const STORY_H = 1920;
+
+/** File-name suffix for an orientation: '' for portrait, '-landscape' for 16:9. */
+export const orientationSuffix = (o: Orientation | undefined) => (o === 'landscape' ? '-landscape' : '');
 
 const isSafari = () => /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 
@@ -56,14 +63,15 @@ function dataUrlToBlob(dataUrl: string): Blob {
   return new Blob([arr], { type: mime });
 }
 
-/** Capture a mounted, unscaled 1080×1920 story node. */
-export async function captureStory(node: HTMLElement, format: ImageFormat): Promise<Blob> {
+/** Capture a mounted, unscaled story node (1080×1920 or 1920×1080). */
+export async function captureStory(node: HTMLElement, format: ImageFormat, orientation: Orientation = 'portrait'): Promise<Blob> {
   await waitForAssets(node);
+  const { w, h } = storySize(orientation);
   const opts = {
-    width: STORY_W,
-    height: STORY_H,
-    canvasWidth: STORY_W,
-    canvasHeight: STORY_H,
+    width: w,
+    height: h,
+    canvasWidth: w,
+    canvasHeight: h,
     pixelRatio: 1,
     backgroundColor: '#07050a',
     fontEmbedCSS: await fontCSS(node),

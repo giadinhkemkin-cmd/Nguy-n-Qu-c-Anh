@@ -1,9 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { StoryCtx, StoryDef } from '../stories/types';
-import { STORY_H, STORY_W } from '../lib/export';
+import { storySize, type StoryCtx, type StoryDef } from '../stories/types';
 
-/* Renders a 1080×1920 story scaled to fit its parent box (contain), or to a
- * fixed width. The story itself is always laid out at real size. */
+/* Renders a story scaled to fit its parent box (contain), or to a fixed width.
+ * The story itself is always laid out at real size: 1080×1920 for
+ * ctx.orientation 'portrait', 1920×1080 for 'landscape'. */
 
 interface Props {
   story: StoryDef;
@@ -20,6 +20,7 @@ interface Props {
 }
 
 function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, style }: Props) {
+  const { w: STORY_W, h: STORY_H } = storySize(ctx.orientation);
   const outer = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ w: number; h: number } | null>(typeof fit === 'number' ? { w: fit, h: (fit * STORY_H) / STORY_W } : null);
   const [visible, setVisible] = useState(!lazy);
@@ -43,7 +44,7 @@ function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, style }
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [fit]);
+  }, [fit, STORY_W, STORY_H]);
 
   useEffect(() => {
     if (!lazy || !outer.current) return;
@@ -58,7 +59,7 @@ function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, style }
   return (
     <div
       ref={outer}
-      className={`scaled-story ${className ?? ''}`}
+      className={`scaled-story scaled-story--${ctx.orientation === 'landscape' ? 'landscape' : 'portrait'} ${className ?? ''}`}
       style={{ width: box?.w ?? 0, height: box?.h ?? 0, ...style }}
     >
       {box && visible && (

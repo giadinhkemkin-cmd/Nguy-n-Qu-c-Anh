@@ -1,5 +1,4 @@
 import React from 'react';
-import type { Award, Content, Player } from '../../types';
 
 /* ============================================================================
  * Small building blocks shared by the NOMINEES section (prefix: nm-).
@@ -19,22 +18,6 @@ export function tier<T>(len: number, tiers: [number, T][], fallback: T): T {
   for (const [max, v] of tiers) if (len <= max) return v;
   return fallback;
 }
-
-/** Resolve a player's nominations (award ids) into award objects, keeping
- *  the admin's order and silently dropping ids that no longer exist. */
-export function nominationAwards(content: Content, player: Player): Award[] {
-  const seen = new Set<string>();
-  const out: Award[] = [];
-  for (const id of player.nominations ?? []) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const a = content.awards.find((x) => x.id === id);
-    if (a) out.push(a);
-  }
-  return out;
-}
-
-export const pad2 = (n: number) => String(n).padStart(2, '0');
 
 /** Circular "NOMINEE · BALLON D'OR 2026" seal (inline SVG, unique ids). */
 export function NomineeSeal({ size = 170, className, style }: { size?: number; className?: string; style?: React.CSSProperties }) {
@@ -98,35 +81,38 @@ export function NomineeSeal({ size = 170, className, style }: { size?: number; c
   );
 }
 
-/** Tiny marker for an award group: a golden ball for main awards, a diamond for special ones. */
-export function AwardMark({ main }: { main: boolean }) {
-  return main ? (
-    <svg className="nm-mark" viewBox="0 0 24 24" aria-hidden>
-      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M12 6.6l3.6 2.6-1.4 4.3H9.8L8.4 9.2z" fill="currentColor" />
-      <path d="M12 2.5v4.1M15.6 9.2l3.9-1.3M14.2 13.5l2.5 3.4M9.8 13.5l-2.5 3.4M8.4 9.2L4.5 7.9" stroke="currentColor" strokeWidth="1.2" />
-    </svg>
-  ) : (
-    <svg className="nm-mark" viewBox="0 0 24 24" aria-hidden>
-      <path d="M12 3l7 9-7 9-7-9z" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M12 8l3.4 4-3.4 4-3.4-4z" fill="currentColor" />
-    </svg>
-  );
-}
-
-/** Full-bleed faint pitch markings used behind the squad poster. */
-export function PitchLines() {
+/** Full-bleed faint pitch markings used behind the squad poster (portrait: a
+ *  vertical pitch; landscape: a horizontal one). */
+export function PitchLines({ landscape = false }: { landscape?: boolean }) {
   const uid = React.useId().replace(/:/g, '');
+  const grad = (
+    <defs>
+      <linearGradient id={`nmp${uid}`} x1="0" y1="0" x2={landscape ? '1' : '0'} y2={landscape ? '0' : '1'}>
+        <stop offset="0" stopColor="#f6dc8a" stopOpacity="0" />
+        <stop offset=".3" stopColor="#f6dc8a" stopOpacity=".5" />
+        <stop offset=".7" stopColor="#f6dc8a" stopOpacity=".5" />
+        <stop offset="1" stopColor="#f6dc8a" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+  );
+  if (landscape)
+    return (
+      <svg className="nm-pitch" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden>
+        {grad}
+        <g fill="none" stroke={`url(#nmp${uid})`} strokeWidth="2">
+          <rect x="70" y="170" width="1780" height="840" rx="6" />
+          <line x1="960" y1="170" x2="960" y2="1010" />
+          <circle cx="960" cy="590" r="190" />
+          <circle cx="960" cy="590" r="6" fill="#f6dc8a" fillOpacity=".5" />
+          <rect x="70" y="380" width="200" height="420" />
+          <rect x="1650" y="380" width="200" height="420" />
+          <path d="M270 500 a 110 110 0 0 1 0 180 M1650 500 a 110 110 0 0 0 0 180" />
+        </g>
+      </svg>
+    );
   return (
     <svg className="nm-pitch" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden>
-      <defs>
-        <linearGradient id={`nmp${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f6dc8a" stopOpacity="0" />
-          <stop offset=".35" stopColor="#f6dc8a" stopOpacity=".55" />
-          <stop offset=".8" stopColor="#f6dc8a" stopOpacity=".4" />
-          <stop offset="1" stopColor="#f6dc8a" stopOpacity="0" />
-        </linearGradient>
-      </defs>
+      {grad}
       <g fill="none" stroke={`url(#nmp${uid})`} strokeWidth="2">
         <rect x="70" y="300" width="940" height="1620" rx="6" />
         <line x1="70" y1="1190" x2="1010" y2="1190" />
@@ -144,12 +130,15 @@ export function PitchLines() {
  * Concentric golden halo rings behind the profile portrait (decorative).
  * Clipped to the inside of the gold double frame and faded out at the top so
  * the rings never cross the frame or the header text (see .nm-halo-clip).
+ * Portrait: centred on the arched photo (top right); landscape: on the photo
+ * column (left).
  */
-export function HaloRings() {
+export function HaloRings({ landscape = false }: { landscape?: boolean }) {
   const uid = React.useId().replace(/:/g, '');
+  const [w, h, cx, cy, r] = landscape ? [1920, 1080, 380, 560, 330] : [1080, 1920, 690, 560, 372];
   return (
     <div className="nm-halo-clip" aria-hidden>
-      <svg className="nm-halo" viewBox="0 0 1080 1920" width="1080" height="1920" aria-hidden>
+      <svg className="nm-halo" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden>
         <defs>
           <linearGradient id={`nmh${uid}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#f6dc8a" stopOpacity=".55" />
@@ -162,30 +151,13 @@ export function HaloRings() {
             <stop offset="1" stopColor="#6d0b1d" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <circle cx="690" cy="560" r="470" fill={`url(#nmw${uid})`} />
+        <circle cx={cx} cy={cy} r={r + 98} fill={`url(#nmw${uid})`} />
         <g fill="none" stroke={`url(#nmh${uid})`}>
-          <circle cx="690" cy="560" r="372" strokeWidth="1.5" />
-          <circle cx="690" cy="560" r="430" strokeWidth="1" strokeDasharray="2 10" />
-          <circle cx="690" cy="560" r="500" strokeWidth="1" opacity=".6" />
+          <circle cx={cx} cy={cy} r={r} strokeWidth="1.5" />
+          <circle cx={cx} cy={cy} r={r + 58} strokeWidth="1" strokeDasharray="2 10" />
+          <circle cx={cx} cy={cy} r={r + 128} strokeWidth="1" opacity=".6" />
         </g>
       </svg>
     </div>
-  );
-}
-
-/** Line icons for empty list states. */
-export function CabinetIcon({ kind, className = 'nm-cab-ic' }: { kind: 'trophy' | 'ballon'; className?: string }) {
-  return kind === 'trophy' ? (
-    <svg className={className} viewBox="0 0 48 48" aria-hidden>
-      <path d="M15 7h18v9c0 6-4 11-9 11s-9-5-9-11z" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M15 10H8c0 6 3 9 7.5 9.5M33 10h7c0 6-3 9-7.5 9.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M24 27v7M17 41h14M19 34h10v7H19z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-    </svg>
-  ) : (
-    <svg className={className} viewBox="0 0 48 48" aria-hidden>
-      <circle cx="24" cy="20" r="13" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M24 13l5 3.6-1.9 5.9h-6.2L19 16.6z" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M18 33l-2 9h16l-2-9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-    </svg>
   );
 }

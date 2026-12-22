@@ -1,8 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { useStore } from '../store/store';
 import { visibleStories } from '../stories/registry';
-import { SECTIONS, type StoryCtx, type StoryDef } from '../stories/types';
+import { SECTIONS, type Orientation, type StoryCtx, type StoryDef } from '../stories/types';
 import { slugify } from '../lib/content';
+import { orientationSuffix } from '../lib/export';
 import type { ExportItem } from './Exporter';
 import type { Content } from '../types';
 
@@ -29,17 +30,19 @@ export function useStories(audience: Audience, opts?: { includeHidden?: boolean 
   const ctxFor = useCallback(
     (story: StoryDef, extra?: Partial<StoryCtx>): StoryCtx => {
       const p = position.get(story.id) ?? { index: 1, total: 1 };
-      return { content, still: false, audience, index: p.index, total: p.total, ...extra };
+      return { content, still: false, audience, orientation: 'portrait', index: p.index, total: p.total, ...extra };
     },
     [content, audience, position],
   );
 
+  /** Export job for a story in an orientation (portrait by default). Landscape
+   *  file names end in "-landscape". Exports are never interactive. */
   const exportItem = useCallback(
-    (story: StoryDef): ExportItem => {
+    (story: StoryDef, orientation: Orientation = 'portrait'): ExportItem => {
       const p = position.get(story.id);
       const num = String((p?.global ?? 0) + 1).padStart(2, '0');
-      const { still: _s, ...ctx } = ctxFor(story);
-      return { story, ctx, name: `ballon-dor-2026-${num}-${slugify(story.title)}` };
+      const { still: _s, ...ctx } = ctxFor(story, { orientation, interactive: false });
+      return { story, ctx, name: `ballon-dor-2026-${num}-${slugify(story.title)}${orientationSuffix(orientation)}` };
     },
     [ctxFor, position],
   );

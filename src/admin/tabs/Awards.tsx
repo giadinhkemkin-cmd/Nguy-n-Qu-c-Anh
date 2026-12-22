@@ -2,7 +2,7 @@ import { confirmDialog } from '../../components/Dialogs';
 import { useEffect, useState } from 'react';
 import { useStore } from '../../store/store';
 import type { Award, AwardResult, Content, Placement, ResultKey, SeasonId } from '../../types';
-import { getResult, isMainAward, placesOf, resultKeys, resultStoryId, withResult } from '../../lib/content';
+import { awardCounts, enabledAwards, getResult, isAwardEnabled, isMainAward, mainAwards, placesOf, resultKeys, resultStoryId, withResult } from '../../lib/content';
 import { useEdit } from '../edit';
 import { Avatar, Chip, Field, MiniPreview, PageHead, PlayerSelect, Segmented, TextArea, TextInput, Toggle, useToast } from '../ui';
 
@@ -12,9 +12,13 @@ import { Avatar, Chip, Field, MiniPreview, PageHead, PlayerSelect, Segmented, Te
  *    1st/2nd/3rd podium with its own Reveal switch and its own page;
  *  - a SPECIAL award has one result set for all four seasons combined: the
  *    winner only, with one Reveal switch and one page.
- * The night runs the main awards season by season (Season 1: all four main
- * awards, then Season 2, …), so the main block has a season switch that sets
- * every main award card to that season; each card can still switch on its own.
+ * The night runs the main awards season by season (Season 1: its five main
+ * awards, Sócrates → Cruyff → Golden Boot → Men's → Women's Ballon d'Or, then
+ * Season 2, …), so the main block has a season switch that sets every main
+ * award card to that season; each card can still switch on its own.
+ * Every award has an on/off switch ("Included in the ceremony"): a switched-off
+ * award keeps its data here but disappears from every page, programme, list
+ * and count, and its results are never published.
  * ========================================================================== */
 
 type Place = 'first' | 'second' | 'third';
@@ -33,9 +37,10 @@ export const resultSetHasEntries = (a: Award, r: AwardResult) => placesFor(a).so
 export type ResultStatus = 'revealed' | 'sealed' | 'none';
 export const resultStatus = (a: Award, r: AwardResult): ResultStatus => (r.revealed ? 'revealed' : resultSetHasEntries(a, r) ? 'sealed' : 'none');
 
-/** Every result set of the draft: 4 per main award (one per season) + 1 per special award. */
+/** Every result set of the ceremony: 4 per enabled main award (one per season)
+ *  + 1 per enabled special award. Switched-off awards are not counted. */
 export function resultSets(c: Content) {
-  return c.awards.flatMap((a) => resultKeys(a).map((key) => ({ award: a, key, result: getResult(a, key), status: resultStatus(a, getResult(a, key)) })));
+  return enabledAwards(c).flatMap((a) => resultKeys(a).map((key) => ({ award: a, key, result: getResult(a, key), status: resultStatus(a, getResult(a, key)) })));
 }
 
 const seasonName = (c: Content, key: ResultKey) => (key === 'all' ? 'All four seasons' : c.seasons.find((s) => s.id === key)?.label || `Season ${key.slice(1)}`);
@@ -74,9 +79,9 @@ export function AwardsTab() {
   const sets = resultSets(draft);
   const revealed = sets.filter((s) => s.status === 'revealed').length;
   const sealed = sets.filter((s) => s.status === 'sealed').length;
-  const nMain = draft.awards.filter(isMainAward).length;
-  const nSpecial = draft.awards.length - nMain;
-  const breakdown = `${nMain} main awards × ${draft.seasons.length} seasons + ${nSpecial} special awards`;
+  const counts = awardCounts(draft);
+  const nOff = draft.awards.length - counts.total;
+  const breakdown = `${counts.main} main award${counts.main === 1 ? '' : 's'} × ${draft.seasons.length} seasons + ${counts.special} special award${counts.special === 1 ? '' : 's'}`;
 
   const setAll = async (rev: boolean) => {
     const msg = rev
@@ -85,7 +90,7 @@ export function AwardsTab() {
     if (!(await confirmDialog(msg, { okLabel: rev ? 'Reveal all' : 'Seal all' }))) return;
     edit.raw((d) => ({
       ...d,
-      awards: d.awards.map((a) => resultKeys(a).reduce((acc, k) => withResult(acc, k, { ...getResult(acc, k), revealed: rev }), a)),
+      awards: d.awards.map((a) => (!isAwardEnabled(a) ? a : resultKeys(a).reduce((acc, k) => withResult(acc, k, { ...getResult(acc, k), revealed: rev }), a))),
     }));
     toast(rev ? 'All results revealed in the draft' : 'All results sealed in the draft');
   };
@@ -109,10 +114,13 @@ export function AwardsTab() {
           </div>
         }
       >
-        Enter the official results decided by the organisers. This is not a voting page. The <b>4 main awards are crowned every season</b>: each
+        Enter the official results decided by the organisers. This is not a voting page. The <b>{counts.main} main awards are crowned every season</b>, in this
+        order: Season 1 crowns all of them, then Season 2, Season 3 and Season 4; the special awards follow. Each
         season has its own podium (1st, 2nd, 3rd), its own page and its own Reveal switch. Each <b>special award has one winner for all four
         seasons combined</b> (no 2nd or 3rd place). Results stay <b>sealed</b> until you switch them to <b>Revealed</b>: unrevealed results never
-        appear publicly (they are removed from anything you publish), while ceremony mode on this device shows them for the live reveal.
+        appear publicly (they are removed from anything you publish), while ceremony mode on this device shows them for the live reveal. Use{' '}
+        <b>Included in the ceremony</b> on any award to switch it off: it then disappears from every page, programme and count (its entries are kept
+        here, so you can switch it back on).
       </PageHead>
 
       <LegacyNotice />
@@ -128,7 +136,7 @@ export function AwardsTab() {
           <Chip tone="gold">Revealed</Chip> public after publishing ({revealed})
         </span>
         <span>
-          {sets.length} result sets: {breakdown}
+          {counts.total} awards in the ceremony{nOff ? ` (${nOff} switched off)` : ''} · {sets.length} result sets: {breakdown}
         </span>
       </div>
 
@@ -136,7 +144,12 @@ export function AwardsTab() {
         <section key={g} className="adm-awgroup">
           <h2 className="adm-h2">
             {g === 'main' ? 'Main awards · one podium per season' : 'Special awards · one winner for all four seasons'}
-            <small>{draft.awards.filter((a) => a.group === g).length}</small>
+            <small>
+              {g === 'main' ? counts.main : counts.special}
+              {draft.awards.filter((a) => a.group === g && !isAwardEnabled(a)).length
+                ? ` of ${draft.awards.filter((a) => a.group === g).length} (${draft.awards.filter((a) => a.group === g && !isAwardEnabled(a)).length} off)`
+                : ''}
+            </small>
           </h2>
           {g === 'main' && <SeasonSwitch value={season.id} onChange={pickSeason} />}
           <div className="adm-awards">
@@ -158,11 +171,11 @@ export function AwardsTab() {
   );
 }
 
-/** Season-first editing: the running order of the night is Season 1 (its four
+/** Season-first editing: the running order of the night is Season 1 (its
  *  main awards), then Season 2, … Picking a season sets every main award card. */
 function SeasonSwitch({ value, onChange }: { value: SeasonId; onChange: (id: SeasonId) => void }) {
   const { draft } = useStore();
-  const main = draft.awards.filter(isMainAward);
+  const main = mainAwards(draft);
   return (
     <div style={{ margin: '0 0 14px' }}>
       <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
@@ -186,8 +199,8 @@ function SeasonSwitch({ value, onChange }: { value: SeasonId; onChange: (id: Sea
         />
       </div>
       <p className="adm-muted" style={{ margin: '6px 0 0', fontSize: 12.5 }}>
-        The night runs season by season: {seasonName(draft, draft.seasons[0]?.id ?? 's1')} crowns all {main.length} main awards (in the order below),
-        then the next season, and so on. Pick a season here to show it on every main award card. Each season shows how many of its awards have a podium entered, and ★ how many of those are revealed.
+        The night runs season by season: {seasonName(draft, draft.seasons[0]?.id ?? 's1')} crowns all {main.length} main awards in the order below
+        ({main.map((a) => a.name || 'Untitled award').join(' → ')}), then the next season, and so on. After Season 4 come the special awards. Pick a season here to show it on every main award card. Each season shows how many of its awards have a podium entered, and ★ how many of those are revealed.
       </p>
     </div>
   );
@@ -241,7 +254,15 @@ function AwardCard({ award: a, open, onToggle, season }: { award: Award; open: b
   const { draft } = useStore();
   const edit = useEdit();
   const set = (patch: Partial<Award>) => edit.award(a.id, patch);
-  const num = draft.awards.indexOf(a) + 1;
+  const toast = useToast();
+  const setEnabled = (v: boolean) => {
+    edit.awardEnabled(a.id, v);
+    toast(v ? `${a.name || 'Award'} is back in the ceremony` : `${a.name || 'Award'} switched off: removed from every page and count`);
+  };
+  const on = isAwardEnabled(a);
+  /* running number among the enabled awards of its group (as on the pages) */
+  const group = isMainAward(a) ? mainAwards(draft) : enabledAwards(draft).filter((x) => !isMainAward(x));
+  const num = on ? group.findIndex((x) => x.id === a.id) + 1 : 0;
   const main = isMainAward(a);
   const keys = resultKeys(a);
   const [key, setKey] = useState<ResultKey>(season && keys.includes(season.id) ? season.id : keys[0]);
@@ -254,9 +275,14 @@ function AwardCard({ award: a, open, onToggle, season }: { award: Award; open: b
   const mark = (k: ResultKey) => ({ revealed: '★', sealed: '●', none: '○' })[resultStatus(a, getResult(a, k))];
 
   return (
-    <article className={`adm-award ${open ? 'is-open' : ''} adm-award--${awardStatus(a)}`}>
-      <button type="button" className="adm-award__head" onClick={onToggle} aria-expanded={open}>
-        <span className="adm-award__num">{String(num).padStart(2, '0')}</span>
+    <article
+      className={`adm-award ${open ? 'is-open' : ''} adm-award--${on ? awardStatus(a) : 'none'} ${on ? '' : 'is-off'}`}
+      style={on ? undefined : { borderStyle: 'dashed', background: 'transparent' }}
+      data-award={a.id}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
+      <button type="button" className="adm-award__head" onClick={onToggle} aria-expanded={open} style={{ flex: '1 1 320px', minWidth: 0, opacity: on ? 1 : 0.45 }}>
+        <span className="adm-award__num">{on ? String(num).padStart(2, '0') : '—'}</span>
         <span className="adm-award__title">
           <b>{a.name || 'Untitled award'}</b>
           <small>{a.subtitle}</small>
@@ -279,14 +305,25 @@ function AwardCard({ award: a, open, onToggle, season }: { award: Award; open: b
             );
           })}
         </span>
-        <AwardChip a={a} />
+        {on ? <AwardChip a={a} /> : <Chip tone="muted">Switched off</Chip>}
         <span className="adm-award__chev" aria-hidden>
           ▾
         </span>
       </button>
+      <div style={{ padding: '6px 18px 6px 4px', display: 'flex', alignItems: 'center', gap: 8 }} title={on ? 'Shown on every page, programme and count' : 'Hidden everywhere: no page, not in any list or count, never published'}>
+        <span className="adm-muted" style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>Included in the ceremony</span>
+        <Toggle checked={on} onChange={(v) => setEnabled(v)} on="On" off="Off" label={`${a.name || 'Award'}: included in the ceremony`} />
+      </div>
+      </div>
       {open && (
         <div className="adm-award__body">
           <div className="adm-stack">
+            {!on && (
+              <p className="adm-warn" style={{ margin: 0 }}>
+                Switched off: this award has no page and is left out of the programme, the lists and every award count. Its entries stay here and
+                are never published. Switch <b>Included in the ceremony</b> back on to restore it.
+              </p>
+            )}
             <div className="adm-form">
               <Field label="Award name">
                 <TextInput value={a.name} onChange={(v) => set({ name: v })} maxLength={40} />
@@ -327,7 +364,11 @@ function AwardCard({ award: a, open, onToggle, season }: { award: Award; open: b
             <ResultEditor key={active} award={a} rkey={active} />
           </div>
           <aside className="adm-award__preview">
-            <MiniPreview storyId={resultStoryId(a, active)} fit={220} label={main ? `${seasonName(draft, active)} page` : 'Winner page'} />
+            {on ? (
+              <MiniPreview storyId={resultStoryId(a, active)} fit={220} label={main ? `${seasonName(draft, active)} page` : 'Winner page'} />
+            ) : (
+              <p className="adm-muted" style={{ fontSize: 12.5 }}>No page while the award is switched off.</p>
+            )}
           </aside>
         </div>
       )}
