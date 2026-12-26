@@ -680,6 +680,19 @@ interface Reveal {
   live: boolean;
   /** what tapping the seal does (open locally, or the ceremony's next step) */
   onOpen?: () => void;
+  /** on screen, after a local tap: put the envelope back (seal it again) */
+  onReseal?: () => void;
+}
+
+/** On screen after the envelope was opened by a tap: seal it again, e.g. after a test run. */
+function ResealButton({ onReseal }: { onReseal?: () => void }) {
+  if (!onReseal) return null;
+  return (
+    <button type="button" className="aw-reseal story-interactive" onClick={(e) => (e.stopPropagation(), onReseal())} aria-label="Seal the envelope again">
+      <i className="aw-chip__star" aria-hidden />
+      Seal again
+    </button>
+  );
 }
 
 /* After a tap the envelope takes ~1.2 s to open; then the places follow, with a
@@ -840,6 +853,7 @@ function Podium({ ctx, result, reveal }: { ctx: StoryCtx; result: AwardResult; r
         );
       })}
       <EnvelopeLayer reveal={reveal} main land={land} />
+      <ResealButton onReseal={reveal.onReseal} />
     </div>
   );
 }
@@ -867,6 +881,7 @@ function WinnerStage({ ctx, result, reveal }: { ctx: StoryCtx; result: AwardResu
         </div>
       </div>
       <EnvelopeLayer reveal={reveal} main={false} land={land} />
+      <ResealButton onReseal={reveal.onReseal} />
     </div>
   );
 }
@@ -993,6 +1008,13 @@ function AwardStory({ ctx, awardId, rkey, fallback }: { ctx: StoryCtx; awardId: 
           setOpened(true);
           setOpening(true);
         },
+    onReseal:
+      live && !ceremony && opened && !opening
+        ? () => {
+            setOpened(false);
+            setOpening(false);
+          }
+        : undefined,
   };
   const stageCtx = step === ctx.revealStep ? ctx : { ...ctx, revealStep: step };
   const sparkles = land

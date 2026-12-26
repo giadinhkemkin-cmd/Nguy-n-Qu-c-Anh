@@ -670,3 +670,12 @@ button.aw-rv__env:hover .aw-rv__seal { filter: drop-shadow(0 10px 16px rgba(0, 0
 .story--landscape .aw-band__label { font-size: 22px; letter-spacing: .13em; }
 .story--landscape .aw-band__range { font-size: 20px; letter-spacing: .1em; }
 .story--landscape .aw-band--season .aw-band__range { font-size: 22px; }
+
+/* "Seal again": on screen only, after the envelope was opened by a tap */
+.aw-reseal {
+  position: absolute; top: -34px; right: 0; z-index: 9; display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 20px; border-radius: 999px; border: 1.5px solid var(--line); background: rgba(14, 7, 10, .72);
+  font-family: var(--f-caps); font-weight: 700; font-size: 18px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-1);
+  cursor: pointer; pointer-events: auto; animation: aw-rv-fade 400ms ease-out both reverse;
+}
+.aw-reseal:hover { border-color: var(--gold-1); }

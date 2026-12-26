@@ -2129,7 +2129,11 @@
     "message": "Four seasons, seven players, one golden night. Thank you for every goal, every transfer, every injury and every comeback. The trophies are lifted, the stadium lights dim, and the stories carry on.",
     "signoff": "See you next season"
   },
-  "pages": {},
-  "updatedAt": "2026-12-26T19:45:34.195Z",
-  "publishedAt": "2026-12-26T19:45:34.201Z"
+  "pages": {
+    "message-p7": {
+      "hidden": true
+    }
+  },
+  "updatedAt": "2026-12-26T19:48:26.139Z",
+  "publishedAt": "2026-12-26T19:48:26.142Z"
 }

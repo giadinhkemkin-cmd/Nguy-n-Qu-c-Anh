@@ -167,8 +167,10 @@ function CoverTile({ player, n, delay }: { player: Player; n: number; delay: num
 
 function IntroStory({ ctx }: { ctx: StoryCtx }) {
   const { content } = ctx;
-  const players = content.players;
-  const numbered = players.map((p, i) => ({ p, n: i + 1 }));
+  /* a hidden letter page (e.g. a player with no message) leaves the cover too;
+   * every letter keeps its own number */
+  const numbered = content.players.map((p, i) => ({ p, n: i + 1 })).filter(({ p }) => !content.pages[`message-${p.id}`]?.hidden);
+  const players = numbered.map(({ p }) => p);
   const cols = splitColumns(numbered);
   const written = players.filter((p) => !isEmpty(content.messages[p.id]?.body)).length;
   const writtenWord = WORDS[written] ?? String(written);
