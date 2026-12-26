@@ -2,7 +2,7 @@
 // Usage: node scripts/cf-worker-gen.mjs dist out/_worker.js
 import fs from 'node:fs'; import path from 'node:path';
 const root = process.argv[2], out = process.argv[3];
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.json':'application/json'};
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.json':'application/json','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.ico':'image/x-icon'};
 const files = {};
 (function walk(d){ for (const n of fs.readdirSync(d)) { const p = path.join(d,n); if (fs.statSync(p).isDirectory()) walk(p); else {
   const rel = '/' + path.relative(root,p).split(path.sep).join('/'); const ext = path.extname(n);
