@@ -423,7 +423,8 @@ function MobileFeed({ audience, storyId, base, data, orientation, setOrientation
                 </div>
               )}
               <article className="feed__item" id={`feed-${s.id}`} data-id={s.id}>
-                <ScaledStory story={s} ctx={ctxFor(s, { orientation, interactive: true })} fit={width} lazy />
+                {/* phones: only the story on screen and its neighbours are mounted (memory) */}
+                <ScaledStory story={s} ctx={ctxFor(s, { orientation, interactive: true })} fit={width} lazy lazyMargin="500px 0px" />
                 <div className="feed__actions">
                   <span className="feed__title">{s.title}</span>
                   {canSave !== 'no' && (

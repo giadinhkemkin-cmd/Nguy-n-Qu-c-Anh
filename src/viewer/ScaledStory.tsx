@@ -15,11 +15,13 @@ interface Props {
    *  it mounts on approach and unmounts again once it is far away, so a long
    *  feed keeps only a handful of animated stories alive. */
   lazy?: boolean;
+  /** How far outside the viewport a lazy story mounts (IntersectionObserver rootMargin). */
+  lazyMargin?: string;
   /** Fixed-size wrappers can pass a ref to the outer box */
   style?: React.CSSProperties;
 }
 
-function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, style }: Props) {
+function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, lazyMargin = '1200px 400px', style }: Props) {
   const { w: STORY_W, h: STORY_H } = storySize(ctx.orientation);
   const outer = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ w: number; h: number } | null>(typeof fit === 'number' ? { w: fit, h: (fit * STORY_H) / STORY_W } : null);
@@ -49,11 +51,11 @@ function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, style }
   useEffect(() => {
     if (!lazy || !outer.current) return;
     const io = new IntersectionObserver((entries) => setVisible(entries[entries.length - 1].isIntersecting), {
-      rootMargin: '1200px 400px',
+      rootMargin: lazyMargin,
     });
     io.observe(outer.current);
     return () => io.disconnect();
-  }, [lazy]);
+  }, [lazy, lazyMargin]);
 
   const scale = box ? box.w / STORY_W : 0;
   return (
@@ -86,6 +88,7 @@ export const ScaledStory = React.memo(
     p.story === n.story &&
     p.fit === n.fit &&
     p.lazy === n.lazy &&
+    p.lazyMargin === n.lazyMargin &&
     p.className === n.className &&
     sameShallow(p.style, n.style) &&
     sameShallow(p.ctx, n.ctx),

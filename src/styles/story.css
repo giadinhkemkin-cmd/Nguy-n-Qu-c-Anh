@@ -121,8 +121,9 @@
 .beams { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .beams i {
   position: absolute; top: -200px; width: 420px; height: 1500px;
-  background: linear-gradient(180deg, rgba(255, 244, 205, 0.20), rgba(255, 244, 205, 0) 80%);
-  filter: blur(18px);
+  /* soft edges come from the gradient itself: no blur filter (on iPhone every blurred
+   * layer is rasterised at full size, and a long feed of them crashes Safari) */
+  background: radial-gradient(ellipse 46% 100% at 50% 0%, rgba(255, 244, 205, 0.20), rgba(255, 244, 205, 0.08) 55%, rgba(255, 244, 205, 0) 82%);
   transform-origin: 50% 0;
 }
 .beams i:nth-child(1) { left: -40px; transform: rotate(-24deg); }
