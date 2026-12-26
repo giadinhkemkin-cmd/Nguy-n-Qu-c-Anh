@@ -11,6 +11,8 @@ import '@fontsource/playfair-display/vietnamese-400.css';
 import '@fontsource/playfair-display/vietnamese-400-italic.css';
 import '@fontsource/playfair-display/vietnamese-700.css';
 import '@fontsource/playfair-display/vietnamese-700-italic.css';
+import '@fontsource/playfair-display/vietnamese-900.css';
+import '@fontsource/playfair-display/vietnamese-900-italic.css';
 import '@fontsource/playfair-display/latin-ext-400.css';
 import '@fontsource/playfair-display/latin-ext-700.css';
 import '@fontsource/cinzel/latin-500.css';

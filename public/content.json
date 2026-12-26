@@ -1,0 +1,2135 @@
+{
+  "version": 4,
+  "event": {
+    "title": "BALLON D'OR 2026",
+    "tagline": "The Golden Ball, The Broken Contracts, The Untold Stories",
+    "welcome": "Players, legends and loyal supporters, welcome to the red carpet. Tonight we honour four seasons of goals, transfers, injuries and comebacks. Take your seat: the golden night begins.",
+    "date": "2026-12-26",
+    "time": "12:00",
+    "timezone": "America/Chicago",
+    "location": "Chicago, IL",
+    "venue": "",
+    "dressCode": ""
+  },
+  "about": {
+    "concept": "BALLON D'OR is the awards ceremony for the careers of seven players. Every goal, every contract, every transfer and every injury of four seasons, measured, ranked and crowned on one golden night.",
+    "history": "Four seasons, from September 2022 to December 2026, hold too many stories to leave to memory. This night gathers them into statistics, nominations and trophies, so that every season gets the ceremony it deserves.",
+    "mission": "To celebrate every memorable goal, contract, transfer, injury, act of loyalty and unexpected comeback, with the honesty of a stat sheet and the glamour of a gala night.",
+    "meaning": "The golden ball rewards the courage to play the game at all. Not everyone lifts a trophy, but every player who stepped onto the pitch has a story worth telling.",
+    "glossary": [
+      {
+        "term": "Goal",
+        "meaning": "A finish that counts: the ball over the line, the moment on the scoresheet."
+      },
+      {
+        "term": "Contract",
+        "meaning": "A signed deal with a club. Official, announced, on the record."
+      },
+      {
+        "term": "Loan Spell",
+        "meaning": "A temporary move with no permanent deal. Terms undisclosed."
+      },
+      {
+        "term": "Transfer",
+        "meaning": "A permanent move to a new club."
+      },
+      {
+        "term": "Failed Transfer",
+        "meaning": "A move that collapsed at the negotiation stage."
+      },
+      {
+        "term": "Assist",
+        "meaning": "The final pass that sets up a teammate to score."
+      },
+      {
+        "term": "Injury",
+        "meaning": "Time out of action. Injury days count the time on the sidelines."
+      },
+      {
+        "term": "Comeback",
+        "meaning": "Returning stronger, or returning to a former club."
+      },
+      {
+        "term": "Offside",
+        "meaning": "Making the run too early. The flag goes up."
+      },
+      {
+        "term": "Goal Drought",
+        "meaning": "A long run without scoring."
+      }
+    ]
+  },
+  "players": [
+    {
+      "id": "p1",
+      "name": "Nghia Pham",
+      "nickname": "",
+      "number": "",
+      "position": "",
+      "photo": "",
+      "photoX": 50,
+      "photoY": 30,
+      "photoZoom": 1,
+      "bio": "",
+      "achievements": [],
+      "nominations": []
+    },
+    {
+      "id": "p2",
+      "name": "Long Nguyen",
+      "nickname": "",
+      "number": "",
+      "position": "",
+      "photo": "",
+      "photoX": 50,
+      "photoY": 30,
+      "photoZoom": 1,
+      "bio": "",
+      "achievements": [],
+      "nominations": []
+    },
+    {
+      "id": "p3",
+      "name": "Trung Vu",
+      "nickname": "",
+      "number": "",
+      "position": "",
+      "photo": "",
+      "photoX": 50,
+      "photoY": 30,
+      "photoZoom": 1,
+      "bio": "",
+      "achievements": [],
+      "nominations": []
+    },
+    {
+      "id": "p4",
+      "name": "Bao An",
+      "nickname": "",
+      "number": "",
+      "position": "",
+      "photo": "",
+      "photoX": 50,
+      "photoY": 30,
+      "photoZoom": 1,
+      "bio": "",
+      "achievements": [],
+      "nominations": []
+    },
+    {
+      "id": "p5",
+      "name": "Teu Nguyen",
+      "nickname": "",
+      "number": "",
+      "position": "",
+      "photo": "",
+      "photoX": 50,
+      "photoY": 30,
+      "photoZoom": 1,
+      "bio": "",
+      "achievements": [],
+      "nominations": []
+    },
+    {
+      "id": "p6",
+      "name": "Minh Nguyen",
+      "nickname": "",
+      "number": "",
+      "position": "",
+      "photo": "",
+      "photoX": 50,
+      "photoY": 30,
+      "photoZoom": 1,
+      "bio": "",
+      "achievements": [],
+      "nominations": []
+    },
+    {
+      "id": "p7",
+      "name": "Thanh Ta",
+      "nickname": "",
+      "number": "",
+      "position": "",
+      "photo": "",
+      "photoX": 50,
+      "photoY": 30,
+      "photoZoom": 1,
+      "bio": "",
+      "achievements": [],
+      "nominations": []
+    }
+  ],
+  "seasons": [
+    {
+      "id": "s1",
+      "label": "Season 1",
+      "range": "Sep 2022 – Aug 2023"
+    },
+    {
+      "id": "s2",
+      "label": "Season 2",
+      "range": "Sep 2023 – Aug 2024"
+    },
+    {
+      "id": "s3",
+      "label": "Season 3",
+      "range": "Sep 2024 – Aug 2025"
+    },
+    {
+      "id": "s4",
+      "label": "Season 4",
+      "range": "Sep 2025 – Dec 2026"
+    }
+  ],
+  "statDefs": [
+    {
+      "id": "goals",
+      "label": "Total Goals",
+      "short": "Goals",
+      "unit": "",
+      "kind": "text",
+      "custom": false
+    },
+    {
+      "id": "situation",
+      "label": "Situation",
+      "short": "Situation",
+      "unit": "",
+      "kind": "inout",
+      "custom": false
+    },
+    {
+      "id": "transfers",
+      "label": "Transfers",
+      "short": "Transfers",
+      "unit": "",
+      "kind": "text",
+      "custom": false
+    },
+    {
+      "id": "assists",
+      "label": "Assists",
+      "short": "Assists",
+      "unit": "",
+      "kind": "text",
+      "custom": false
+    },
+    {
+      "id": "injuryDays",
+      "label": "Total Injury Days",
+      "short": "Injury days",
+      "unit": "days",
+      "kind": "number",
+      "custom": false
+    }
+  ],
+  "stats": {},
+  "awards": [
+    {
+      "id": "socrates",
+      "name": "Sócrates Award",
+      "subtitle": "Fair Play Award",
+      "group": "main",
+      "enabled": true,
+      "trophy": "humanitarian",
+      "description": "For fair play on and off the pitch: respect for teammates, opponents and the game, and the selfless work that never makes the highlights.",
+      "first": {
+        "playerId": null,
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": false,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": "p6",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s2": {
+          "first": {
+            "playerId": "p4",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s3": {
+          "first": {
+            "playerId": "p4",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s4": {
+          "first": {
+            "playerId": "p6",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        }
+      }
+    },
+    {
+      "id": "cruyff",
+      "name": "Johan Cruyff Trophy",
+      "subtitle": "Best Coach",
+      "group": "main",
+      "enabled": true,
+      "trophy": "coach",
+      "description": "For the tactician behind everyone else's results: the voice from the touchline whose game plans actually worked.",
+      "first": {
+        "playerId": null,
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": false,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": "p2",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s2": {
+          "first": {
+            "playerId": "p5",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s3": {
+          "first": {
+            "playerId": "p3",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s4": {
+          "first": {
+            "playerId": "p5",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        }
+      }
+    },
+    {
+      "id": "golden-boot",
+      "name": "Golden Boot",
+      "subtitle": "Top Scorer",
+      "group": "main",
+      "enabled": true,
+      "trophy": "boot",
+      "description": "For the most goals scored in the season. Pure finishing, no excuses.",
+      "first": {
+        "playerId": null,
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": false,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": "p3",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s2": {
+          "first": {
+            "playerId": "p2",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s3": {
+          "first": {
+            "playerId": "p1",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s4": {
+          "first": {
+            "playerId": "p1",
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        }
+      }
+    },
+    {
+      "id": "ballon-dor",
+      "name": "Men's Ballon d'Or",
+      "subtitle": "The Golden Ball",
+      "group": "main",
+      "enabled": true,
+      "trophy": "ballon",
+      "description": "The highest honour of the night, crowned every season. For the player whose season was the most complete: goals, consistency, big-match moments and leadership.",
+      "first": {
+        "playerId": null,
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": false,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": "p4",
+            "note": ""
+          },
+          "second": {
+            "playerId": "p3",
+            "note": ""
+          },
+          "third": {
+            "playerId": "p1",
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s2": {
+          "first": {
+            "playerId": "p2",
+            "note": ""
+          },
+          "second": {
+            "playerId": "p4",
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s3": {
+          "first": {
+            "playerId": "p2",
+            "note": ""
+          },
+          "second": {
+            "playerId": "p4",
+            "note": ""
+          },
+          "third": {
+            "playerId": "p1",
+            "note": ""
+          },
+          "revealed": true
+        },
+        "s4": {
+          "first": {
+            "playerId": "p1",
+            "note": ""
+          },
+          "second": {
+            "playerId": "p6",
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": true
+        }
+      }
+    },
+    {
+      "id": "ballon-dor-women",
+      "name": "Women's Ballon d'Or",
+      "subtitle": "The Golden Ball",
+      "group": "main",
+      "enabled": false,
+      "trophy": "ballonWomen",
+      "description": "The highest honour of the women's game, crowned every season. For the season's most complete performer: goals, consistency, big-match moments and leadership.",
+      "first": {
+        "playerId": null,
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": false,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "longest-injury",
+      "name": "Longest Injury",
+      "subtitle": "Out of Action",
+      "group": "special",
+      "enabled": true,
+      "trophy": "injury",
+      "description": "For the longest single spell on the sidelines. Rehab is a process.",
+      "first": {
+        "playerId": "p3",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "puskas",
+      "name": "Goal of the Year",
+      "subtitle": "Puskás Award",
+      "group": "special",
+      "enabled": true,
+      "trophy": "goal",
+      "description": "For the single most spectacular goal of the four seasons: the strike nobody saw coming.",
+      "first": {
+        "playerId": "p5",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "longest-contract",
+      "name": "Longest Contract",
+      "subtitle": "Most Loyal Player",
+      "group": "special",
+      "enabled": true,
+      "trophy": "contract",
+      "description": "For the longest-running official contract. One club, one badge, one shirt.",
+      "first": {
+        "playerId": "p2",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "biggest-disappointment",
+      "name": "Biggest Disappointment",
+      "subtitle": "Most Disappointing Signing",
+      "group": "special",
+      "enabled": true,
+      "trophy": "disappointment",
+      "description": "For the season that promised everything and delivered… a lesson.",
+      "first": {
+        "playerId": "p4",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "blockbuster-transfer",
+      "name": "Blockbuster Transfer",
+      "subtitle": "Signing of the Year",
+      "group": "special",
+      "enabled": true,
+      "trophy": "transfer",
+      "description": "For the most surprising signing of the four seasons: the deal nobody saw coming.",
+      "first": {
+        "playerId": "p5",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "super-sub",
+      "name": "Super Sub",
+      "subtitle": "Off the Bench",
+      "group": "special",
+      "enabled": true,
+      "trophy": "sub",
+      "description": "For the player who came off the bench late in the game and changed everything.",
+      "first": {
+        "playerId": "p3",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "goal-drought",
+      "name": "Longest Goal Drought",
+      "subtitle": "Still Searching",
+      "group": "special",
+      "enabled": true,
+      "trophy": "drought",
+      "description": "For the longest run without finding the net. The chances were there. Allegedly.",
+      "first": {
+        "playerId": "p4",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "assist-king",
+      "name": "Most xG",
+      "subtitle": "Expected Goals & Assists",
+      "group": "special",
+      "enabled": true,
+      "trophy": "assist",
+      "description": "For the highest expected goals and the most assists of the four seasons: always in the right place, always finding the pass.",
+      "first": {
+        "playerId": "p6",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "most-offsides",
+      "name": "Most Offsides",
+      "subtitle": "Timing Is Everything",
+      "group": "special",
+      "enabled": true,
+      "trophy": "offside",
+      "description": "For repeatedly making the run too early. The flag was up every time.",
+      "first": {
+        "playerId": "p1",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "most-mysterious",
+      "name": "Most Mysterious Player",
+      "subtitle": "Classified File",
+      "group": "special",
+      "enabled": true,
+      "trophy": "mystery",
+      "description": "For the player whose career remains completely classified. No leaks, no press conferences, no comment.",
+      "first": {
+        "playerId": "p7",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "loyal-fan",
+      "name": "Most Loyal Fan",
+      "subtitle": "The Twelfth Man",
+      "group": "special",
+      "enabled": false,
+      "trophy": "fan",
+      "description": "For unwavering support from the stands: every match, home and away, whatever the score.",
+      "first": {
+        "playerId": null,
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": false,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "trophyless",
+      "name": "Trophyless Player",
+      "subtitle": "Empty Cabinet",
+      "group": "special",
+      "enabled": false,
+      "trophy": "trophyless",
+      "description": "For four full seasons of effort and an empty trophy cabinet. The dedication is noted.",
+      "first": {
+        "playerId": null,
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": false,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "comeback",
+      "name": "Comeback of the Year",
+      "subtitle": "The Return",
+      "group": "special",
+      "enabled": true,
+      "trophy": "comeback",
+      "description": "For the most dramatic return: back from injury, or back at a former club.",
+      "first": {
+        "playerId": "p4",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "mascot",
+      "name": "Mascot of the Year",
+      "subtitle": "Spirit of the Squad",
+      "group": "special",
+      "enabled": true,
+      "trophy": "mascot",
+      "description": "For being at every match, cheering every goal, and never quite getting onto the pitch.",
+      "first": {
+        "playerId": null,
+        "name": "CHỐPPPPPP",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "transfer-king",
+      "name": "Transfer King",
+      "subtitle": "Always on the Market",
+      "group": "special",
+      "enabled": true,
+      "trophy": "transferKing",
+      "description": "For passing through the most transfer windows. Always negotiating, never settled.",
+      "first": {
+        "playerId": "p4",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "contract-violation",
+      "name": "Contract Violation",
+      "subtitle": "Disciplinary Committee",
+      "group": "special",
+      "enabled": true,
+      "trophy": "violation",
+      "description": "For the most serious breach of contract terms. The committee has reviewed the footage.",
+      "first": {
+        "playerId": "p1",
+        "note": ""
+      },
+      "second": {
+        "playerId": null,
+        "note": ""
+      },
+      "third": {
+        "playerId": null,
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    },
+    {
+      "id": "down-bad",
+      "name": "Most Perverted Player",
+      "subtitle": "No Shame Whatsoever",
+      "group": "special",
+      "enabled": true,
+      "trophy": "downbad",
+      "description": "For the most shameless player of the four seasons. The committee has seen enough.",
+      "first": {
+        "playerId": "p1",
+        "note": ""
+      },
+      "second": {
+        "playerId": "p5",
+        "note": ""
+      },
+      "third": {
+        "playerId": "p4",
+        "note": ""
+      },
+      "revealed": true,
+      "seasons": {
+        "s1": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s2": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s3": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        },
+        "s4": {
+          "first": {
+            "playerId": null,
+            "note": ""
+          },
+          "second": {
+            "playerId": null,
+            "note": ""
+          },
+          "third": {
+            "playerId": null,
+            "note": ""
+          },
+          "revealed": false
+        }
+      }
+    }
+  ],
+  "toty": {
+    "gk": null,
+    "defL": null,
+    "defR": null,
+    "cm": null,
+    "lw": null,
+    "rw": null,
+    "cf": null
+  },
+  "totyTitle": "The Ultimate Seven",
+  "totyFormation": "2-1-3",
+  "totyLabels": {},
+  "messages": {
+    "p1": {
+      "headline": "",
+      "body": "",
+      "signature": ""
+    },
+    "p2": {
+      "headline": "",
+      "body": "",
+      "signature": ""
+    },
+    "p3": {
+      "headline": "",
+      "body": "",
+      "signature": ""
+    },
+    "p4": {
+      "headline": "",
+      "body": "",
+      "signature": ""
+    },
+    "p5": {
+      "headline": "",
+      "body": "",
+      "signature": ""
+    },
+    "p6": {
+      "headline": "",
+      "body": "",
+      "signature": ""
+    },
+    "p7": {
+      "headline": "",
+      "body": "",
+      "signature": ""
+    }
+  },
+  "closing": {
+    "headline": "Full Time",
+    "message": "Four seasons, seven players, one golden night. Thank you for every goal, every transfer, every injury and every comeback. The trophies are lifted, the stadium lights dim, and the stories carry on.",
+    "signoff": "See you next season"
+  },
+  "pages": {},
+  "updatedAt": "2026-12-26T19:39:36.939Z",
+  "publishedAt": "2026-12-26T19:39:36.942Z"
+}

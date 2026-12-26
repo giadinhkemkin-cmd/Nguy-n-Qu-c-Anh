@@ -124,6 +124,9 @@ export type TrophyKind =
 
 export interface Placement {
   playerId: PlayerId | null;
+  /** A winner who is not one of the seven players (e.g. the mascot): shown
+   *  when playerId is null. '' / missing = nobody. */
+  name?: string;
   /** Optional short description / achievement shown under the name */
   note: string;
 }
@@ -149,7 +152,8 @@ export type ResultKey = SeasonId | 'all';
  *                    Pages run season by season: every main award of Season 1
  *                    (in award order), then Season 2, … then the specials.
  *  - group 'special': ONE winner for all four seasons combined → results live in
- *                    the top-level `first` / `revealed` (second/third unused).
+ *                    the top-level `first` / `revealed`. A runner-up and third
+ *                    place are optional: entered, the page shows a podium.
  */
 export interface Award {
   id: AwardId;
@@ -163,7 +167,7 @@ export interface Award {
   /** What the award celebrates (category description, not a result) */
   description: string;
   trophy: TrophyKind;
-  /** Special awards: the four-season winner (second/third are not used) */
+  /** Special awards: the four-season winner (second/third optional) */
   first: Placement;
   second: Placement;
   third: Placement;

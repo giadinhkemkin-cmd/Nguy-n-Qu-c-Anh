@@ -3,7 +3,7 @@ import type { Award, AwardResult, Content, Placement, Player, ResultKey, Season 
 import { isLandscape, type StoryCtx, type StoryDef } from '../../stories/types';
 import { StoryShell, PlayerPhoto, Ph, DiamondRule, Sparkles, d, isEmpty } from '../../components/story';
 import { Trophy } from '../../components/trophies';
-import { getResult, isMainAward, isResultPublic, mainAwards, publicResult, resultHasPlacements, resultKeys, resultStoryId, specialAwards } from '../../lib/content';
+import { filledPlaces, getResult, hasRunnersUp, isMainAward, isResultPublic, mainAwards, placementFilled, placementPlayer, publicResult, resultHasPlacements, resultKeys, resultStoryId, specialAwards } from '../../lib/content';
 import './awards.css';
 
 /* ============================================================================
@@ -214,7 +214,7 @@ function programme(ctx: StoryCtx) {
    * award pages and their tap-to-reveal envelopes: it marks a result
    * "Revealed" but never names the winner. Image exports (a recap) do. */
   const named = !ctx.interactive && !ctx.concealWinners;
-  const winnerName = (aw: Award, key: ResultKey) => (named && isOpen(aw, key) ? playerOf(c, getResult(aw, key).first.playerId)?.name : undefined);
+  const winnerName = (aw: Award, key: ResultKey) => (named && isOpen(aw, key) ? placementPlayer(c, getResult(aw, key).first)?.name : undefined);
   return { c, isOpen, winnerName };
 }
 
@@ -596,7 +596,7 @@ function Revealed({ ctx, place, placement, animate, delay, emptyLabel, solo }: {
   /* the delay is fixed when the card appears, so a later re-render (the next
    * ceremony step) never restarts an animation that already played */
   const [delay0] = useState(delay);
-  const player = playerOf(ctx.content, placement.playerId);
+  const player = placementPlayer(ctx.content, placement);
   /* an empty place gets a quiet fade, never the celebratory flash/burst */
   const fx = animate && !!player;
   const name = player?.name ?? '';
@@ -799,14 +799,22 @@ function Podium({ ctx, result, reveal }: { ctx: StoryCtx; result: AwardResult; r
   const step = ctx.revealStep;
   const ceremony = step !== undefined;
   const land = isLandscape(ctx);
-  const shown = (p: Place) => !reveal.covered && (!ceremony || step >= 4 - p);
+  /* places revealed one per ceremony step, 3rd → 2nd → winner, skipping a place
+   * nobody holds (e.g. a podium with no third place); with nothing entered all
+   * three show as "To be announced" */
+  const filled = filledPlaces(ctx.content, result);
+  const order: Place[] = filled.length ? filled : [3, 2, 1];
+  const hasWinner = placementFilled(ctx.content, result.first);
+  /* a winner is in: a place nobody holds is left empty (only its step stands) */
+  const vacant = (p: Place) => hasWinner && !order.includes(p);
+  const shown = (p: Place) => !reveal.covered && !vacant(p) && (!ceremony || step >= order.indexOf(p) + 1);
   const animate = !ctx.still;
   const delay = (p: Place) => (reveal.sequence ? SEQ_DELAY[p] : ceremony ? (reveal.opening ? SOLO_DELAY : 0) : CASCADE_DELAY[p]);
   const winnerOut = shown(1);
-  /* revealed result with a winner: an empty 2nd/3rd place is final, not pending */
-  const emptyLabel = result.revealed && playerOf(ctx.content, result.first.playerId) ? 'Not awarded' : 'To be announced';
-  /* the drumroll cue sits under the place the next step reveals: 2nd at step 1, the winner at step 2 */
-  const next: Place | undefined = !ceremony || reveal.covered ? undefined : step <= 1 ? 2 : step === 2 ? 1 : undefined;
+  const emptyLabel = 'To be announced';
+  /* the drumroll cue sits under the place the next step reveals */
+  const nextP: Place | undefined = !ceremony || reveal.covered || step < 1 ? undefined : order[step];
+  const next: Place | undefined = nextP === 3 ? undefined : nextP;
   const caption = next === 2 ? 'And in second place…' : next === 1 ? 'And the winner is…' : undefined;
   const onNext = ceremony && reveal.live ? advanceCeremony : undefined;
   return (
@@ -815,8 +823,10 @@ function Podium({ ctx, result, reveal }: { ctx: StoryCtx; result: AwardResult; r
       {([2, 1, 3] as Place[]).map((p) => {
         const meta = PLACE_META[p];
         return (
-          <div key={p} className={`aw-col aw-col--${p}`}>
-            {shown(p) ? (
+          <div key={p} className={`aw-col aw-col--${p} ${vacant(p) && !reveal.covered ? 'aw-col--vacant' : ''}`}>
+            {vacant(p) && !reveal.covered ? (
+              <div className="aw-card aw-card--vacant" aria-hidden />
+            ) : shown(p) ? (
               <Revealed key="r" ctx={ctx} place={p} placement={result[meta.key]} animate={animate} delay={delay(p)} emptyLabel={emptyLabel} />
             ) : (
               <Concealed key={reveal.covered ? 'g' : 'c'} place={p} caption={p === next ? caption : undefined} ghost={reveal.covered} onReveal={onNext} land={land} />
@@ -834,7 +844,8 @@ function Podium({ ctx, result, reveal }: { ctx: StoryCtx; result: AwardResult; r
   );
 }
 
-/** Special award: the four-season winner only, no 2nd/3rd. Ceremony steps 0..1. */
+/** The winner alone (a special award, or a main-award season with no runner-up
+ *  entered). Ceremony steps 0..1. */
 function WinnerStage({ ctx, result, reveal }: { ctx: StoryCtx; result: AwardResult; reveal: Reveal }) {
   const step = ctx.revealStep;
   const ceremony = step !== undefined;
@@ -1000,7 +1011,7 @@ function AwardStory({ ctx, awardId, rkey, fallback }: { ctx: StoryCtx; awardId: 
       <div className="aw-stage">
         {sealed ? (
           <SealedStage ctx={ctx} award={award} />
-        ) : main ? (
+        ) : usesPodium(ctx.content, award, result) ? (
           <Podium ctx={stageCtx} result={result} reveal={reveal} />
         ) : (
           <WinnerStage ctx={stageCtx} result={result} reveal={reveal} />
@@ -1012,7 +1023,15 @@ function AwardStory({ ctx, awardId, rkey, fallback }: { ctx: StoryCtx; awardId: 
 }
 
 /** Something to reveal: any place of a main award's podium, a special award's winner. */
-const entered = (a: Award, r: AwardResult) => (isMainAward(a) ? resultHasPlacements(r) : !!r.first.playerId);
+const entered = (_a: Award, r: AwardResult) => resultHasPlacements(r);
+/** A podium when a runner-up or third place is entered (or, for a main award,
+ *  while nothing is entered yet); otherwise the winner stands alone. */
+const usesPodium = (c: Content, a: Award, r: AwardResult) => hasRunnersUp(c, r) || (isMainAward(a) && !placementFilled(c, r.first));
+const revealStepsOf = (c: Content, a: Award, key: ResultKey) => {
+  const r = getResult(a, key);
+  if (!entered(a, r)) return undefined;
+  return usesPodium(c, a, r) ? Math.max(1, filledPlaces(c, r).length) : 1;
+};
 const hasEntries = (a: Award, key: ResultKey) => entered(a, getResult(a, key));
 
 const storyTitle = (c: Content, a: Award, key: ResultKey) => (key === 'all' ? a.name : `${seasonLabel(c, key)} · ${a.name}`);
@@ -1029,7 +1048,7 @@ export function awardStories(content: Content): StoryDef[] {
       title: storyTitle(content, a, key),
       /* nothing entered → no steps: the ceremony shows the "To be announced"
        * podium at once instead of an envelope that opens on nothing */
-      revealSteps: !hasEntries(a, key) ? undefined : isMainAward(a) ? 3 : 1,
+      revealSteps: revealStepsOf(content, a, key),
       /* keyed by page: the tap-to-reveal state never carries over to the next award */
       render: (ctx) => <AwardStory key={id} ctx={ctx} awardId={a.id} rkey={key} fallback={a} />,
     };

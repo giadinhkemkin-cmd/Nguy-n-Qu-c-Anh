@@ -185,7 +185,8 @@ export function normalizeContent(input: unknown): Content {
   const pre3 = version < 3;
   const pre4 = version < 4;
 
-  const placement = (p: unknown): Placement => (isObj(p) ? { playerId: p.playerId ?? null, note: String(p.note ?? '') } : { playerId: null, note: '' });
+  const placement = (p: unknown): Placement =>
+    isObj(p) ? { playerId: (p.playerId as string | null) ?? null, ...(typeof p.name === 'string' && p.name.trim() ? { name: p.name } : {}), note: String(p.note ?? '') } : { playerId: null, note: '' };
   const storedAwards = Array.isArray(c.awards) ? c.awards : [];
   const awards: Award[] = d.awards.map((da) => {
     const s = storedAwards.find((a) => a?.id === da.id);
@@ -332,7 +333,6 @@ const sealedResult = (): AwardResult => ({ first: { ...EMPTY_PLACEMENT }, second
 export const publicResult = (c: Content, a: Award, key: ResultKey): AwardResult => {
   if (!isResultPublic(c, a, key)) return sealedResult();
   const r = structuredClone(getResult(a, key));
-  if (!isMainAward(a)) r.second = { ...EMPTY_PLACEMENT }, r.third = { ...EMPTY_PLACEMENT }; // winner only
   return r;
 };
 /** The award as the public gets it from this draft: every non-public result sealed. */
@@ -364,6 +364,26 @@ export function toPublished(draft: Content): Content {
 export const playerById = (c: Content, id: string | null | undefined): Player | undefined =>
   id ? c.players.find((p) => p.id === id) : undefined;
 
+/** The winner's name typed for a place that is not one of the players. */
+export const placementName = (p: Placement | undefined) => (p && !p.playerId ? (p.name ?? '').trim() : '');
+/** A place has a winner: a player, or a typed name (e.g. the mascot). */
+export const placementFilled = (c: Content, p: Placement | undefined) => !!(p && (playerById(c, p.playerId) || placementName(p)));
+/** Who holds a place, as a Player for rendering: the player, or a stand-in
+ *  built from the typed name (no photo, shown with its initials). */
+export function placementPlayer(c: Content, p: Placement | undefined): Player | undefined {
+  if (!p) return undefined;
+  const player = playerById(c, p.playerId);
+  if (player) return player;
+  const name = placementName(p);
+  if (!name) return undefined;
+  return { id: `guest:${name}`, name, nickname: '', number: '', position: '', photo: '', photoX: 50, photoY: 30, photoZoom: 1, bio: '', achievements: [], nominations: [] };
+}
+/** Places entered in a result set, in reveal order (3rd, 2nd, winner). */
+export const filledPlaces = (c: Content, r: AwardResult): (1 | 2 | 3)[] =>
+  ([3, 2, 1] as const).filter((n) => placementFilled(c, r[n === 1 ? 'first' : n === 2 ? 'second' : 'third']));
+/** Runner-up or third entered: the page shows a podium, else the winner alone. */
+export const hasRunnersUp = (c: Content, r: AwardResult) => placementFilled(c, r.second) || placementFilled(c, r.third);
+
 export const awardById = (c: Content, id: string): Award | undefined => c.awards.find((a) => a.id === id);
 
 export const isPageHidden = (c: Content, storyId: string) => !!c.pages[storyId]?.hidden;
@@ -379,7 +399,7 @@ export const slugify = (s: string) =>
     .replace(/^-|-$/g, '') || 'page';
 
 /** A result set has at least one placement entered */
-export const resultHasPlacements = (r: AwardResult) => !!(r.first.playerId || r.second.playerId || r.third.playerId);
+export const resultHasPlacements = (r: AwardResult) => [r.first, r.second, r.third].some((p) => !!p.playerId || !!placementName(p));
 /** Award has at least one placement entered in any of its result sets */
 export const awardHasResults = (a: Award) => resultKeys(a).some((k) => resultHasPlacements(getResult(a, k)));
 

@@ -32,7 +32,11 @@ export function sanitizeContent(raw: unknown): Content {
   const playerIds = new Set(c.players.map((p) => p.id));
   const awardIds = new Set(d.awards.map((a) => a.id));
   const pid = (v: unknown): string | null => (typeof v === 'string' && playerIds.has(v) ? v : null);
-  const placement = (p: Placement): Placement => ({ playerId: pid(p?.playerId), note: str(p?.note) });
+  const placement = (p: Placement): Placement => {
+    const playerId = pid(p?.playerId);
+    const name = playerId ? '' : str(p?.name).trim().slice(0, 40);
+    return { playerId, ...(name ? { name } : {}), note: str(p?.note) };
+  };
 
   const event = { ...d.event };
   for (const k of Object.keys(event) as (keyof typeof event)[]) {

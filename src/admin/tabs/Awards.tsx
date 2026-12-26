@@ -2,7 +2,7 @@ import { confirmDialog } from '../../components/Dialogs';
 import { useEffect, useState } from 'react';
 import { useStore } from '../../store/store';
 import type { Award, AwardResult, Content, Placement, ResultKey, SeasonId } from '../../types';
-import { awardCounts, enabledAwards, getResult, isAwardEnabled, isMainAward, mainAwards, placesOf, resultKeys, resultStoryId, withResult } from '../../lib/content';
+import { awardCounts, enabledAwards, getResult, isAwardEnabled, isMainAward, mainAwards, resultKeys, resultStoryId, withResult } from '../../lib/content';
 import { useEdit } from '../edit';
 import { Avatar, Chip, Field, MiniPreview, PageHead, PlayerSelect, Segmented, TextArea, TextInput, Toggle, useToast } from '../ui';
 
@@ -29,10 +29,10 @@ const PLACES: { key: Place; label: string; medal: string }[] = [
 ];
 
 /** The places a result set uses: 1st/2nd/3rd for a main award, the winner only for a special one. */
-const placesFor = (a: Award) => PLACES.slice(0, placesOf(a));
+const placesFor = (_a: Award) => PLACES;
 
 /** A result set has a placement entered in one of the places its award uses. */
-export const resultSetHasEntries = (a: Award, r: AwardResult) => placesFor(a).some((p) => !!r[p.key].playerId);
+export const resultSetHasEntries = (a: Award, r: AwardResult) => placesFor(a).some((p) => !!r[p.key].playerId || !!(r[p.key].name ?? '').trim());
 
 export type ResultStatus = 'revealed' | 'sealed' | 'none';
 export const resultStatus = (a: Award, r: AwardResult): ResultStatus => (r.revealed ? 'revealed' : resultSetHasEntries(a, r) ? 'sealed' : 'none');
@@ -405,6 +405,17 @@ function ResultEditor({ award: a, rkey }: { award: Award; rkey: ResultKey }) {
             <Field label={pl.label}>
               <PlayerSelect value={r[pl.key].playerId} players={draft.players} onChange={(v) => setPlace(pl.key, { playerId: v })} ariaLabel={`${label} ${pl.label}`} />
             </Field>
+            {!r[pl.key].playerId && (
+              <Field label="…or a name (not one of the players)">
+                <TextInput
+                  value={r[pl.key].name ?? ''}
+                  onChange={(v) => setPlace(pl.key, { name: v })}
+                  placeholder="e.g. the mascot"
+                  maxLength={40}
+                  aria-label={`${label} ${pl.label} name`}
+                />
+              </Field>
+            )}
             <Field label="Short note (optional, ≤ 60)">
               <TextInput
                 value={r[pl.key].note}
@@ -416,7 +427,7 @@ function ResultEditor({ award: a, rkey }: { award: Award; rkey: ResultKey }) {
             </Field>
           </div>
         ))}
-        {!main && <p className="adm-muted">Special awards announce the winner only: there is no 2nd or 3rd place.</p>}
+        <p className="adm-muted">Runner-up and third place are optional: leave them empty and the page shows the winner alone.</p>
         {dupe && <p className="adm-warn">The same player is entered in more than one place.</p>}
       </div>
 

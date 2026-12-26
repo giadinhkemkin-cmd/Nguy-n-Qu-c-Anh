@@ -5,7 +5,7 @@ import { StoryShell, PlayerPhoto, DiamondRule, Sparkles, d } from '../../compone
 import { Trophy } from '../../components/trophies';
 import { HeroTrophy } from '../home/HeroTrophy';
 import { fitSize } from '../home/fit';
-import { awardCounts, getResult, isPageHidden, isResultPublic, mainAwards, playerById, resultStoryId, specialAwards } from '../../lib/content';
+import { awardCounts, getResult, isPageHidden, isResultPublic, mainAwards, placementPlayer, resultStoryId, specialAwards } from '../../lib/content';
 import './closing.css';
 
 /* ============================================================================
@@ -49,7 +49,7 @@ function crownOf(ctx: StoryCtx, a: Award, key: ResultKey): Crown {
   const c = ctx.content;
   if (ctx.audience === 'public' && !isResultPublic(c, a, key)) return { state: 'sealed' };
   if (isPageHidden(c, resultStoryId(a, key))) return { state: 'sealed' };
-  const player = playerById(c, getResult(a, key).first.playerId);
+  const player = placementPlayer(c, getResult(a, key).first);
   return player ? { state: 'winner', player } : { state: 'tba' };
 }
 
