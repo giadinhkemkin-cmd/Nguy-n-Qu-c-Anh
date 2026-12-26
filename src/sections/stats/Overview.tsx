@@ -214,9 +214,6 @@ function Legend({ delay, ranked }: { delay: number; ranked: StatDef | null }) {
   return (
     <div className="st-legend anim-fade" style={d(delay)}>
       <span>
-        <i className="st-legend__chip" /> Column leader
-      </span>
-      <span>
         <i className="st-legend__dash">—</i> Not yet entered
       </span>
       <span>{by ? `Ranked by ${by}` : 'Squad order'}</span>

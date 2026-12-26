@@ -40,13 +40,8 @@ export function columnInfo(c: Content, def: StatDef): ColumnInfo {
     return { def, numeric: false, leaders: [], total: entered ? `${ins} In · ${outs} Out` : '', entered };
   }
   const numeric = entered > 0 && vals.every((v) => numericValue(v) !== null);
-  // a lead is meaningful when the whole column is numeric, at least two values
-  // are in, and not everybody shares the top value
-  let leaders: PlayerId[] = [];
-  if (numeric && entered >= 2) {
-    const l = statLeaders(c, def.id);
-    if (l.length && l.length < entered) leaders = l;
-  }
+  // no column leader is highlighted: every value is shown the same way (by request)
+  const leaders: PlayerId[] = [];
   const sum = numeric ? vals.reduce((a, v) => a + (numericValue(v) ?? 0), 0) : null;
   return { def, numeric, leaders, total: sum === null ? '' : fmtValue(String(sum)), entered };
 }
