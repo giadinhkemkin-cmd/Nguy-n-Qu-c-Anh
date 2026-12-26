@@ -35,14 +35,13 @@ export const defaultSeasons = (): Season[] => [
 
 export const defaultStatDefs = (): StatDef[] => [
   { id: 'goals', label: 'Total Goals', short: 'Goals', unit: '', kind: 'text', custom: false },
-  { id: 'situation', label: 'Situation', short: 'Situation', unit: '', kind: 'inout', custom: false },
   { id: 'transfers', label: 'Transfers', short: 'Transfers', unit: '', kind: 'text', custom: false },
   { id: 'injuryDays', label: 'Total Injury Days', short: 'Injury days', unit: 'days', kind: 'text', custom: false },
 ];
 
 /** Built-in stats of content versions < 4 that no longer exist. The v4
  *  migration drops them (definition and values). */
-export const REMOVED_STAT_IDS = ['official', 'loanSpells', 'failedTransfers', 'longestInjury', 'comebacks', 'assists'];
+export const REMOVED_STAT_IDS = ['official', 'loanSpells', 'failedTransfers', 'longestInjury', 'comebacks', 'assists', 'situation'];
 
 const emptyPlacement = () => ({ playerId: null, note: '' });
 export const SEASON_IDS: SeasonId[] = ['s1', 's2', 's3', 's4'];

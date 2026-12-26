@@ -66,10 +66,10 @@
       "nickname": "",
       "number": "",
       "position": "",
-      "photo": "",
-      "photoX": 50,
-      "photoY": 30,
-      "photoZoom": 1,
+      "photo": "./photos/nghia.jpg",
+      "photoX": 52,
+      "photoY": 32,
+      "photoZoom": 1.15,
       "bio": "",
       "achievements": [],
       "nominations": []
@@ -80,10 +80,10 @@
       "nickname": "",
       "number": "",
       "position": "",
-      "photo": "",
+      "photo": "./photos/long.jpg",
       "photoX": 50,
-      "photoY": 30,
-      "photoZoom": 1,
+      "photoY": 34,
+      "photoZoom": 1.15,
       "bio": "",
       "achievements": [],
       "nominations": []
@@ -94,10 +94,10 @@
       "nickname": "",
       "number": "",
       "position": "",
-      "photo": "",
-      "photoX": 50,
-      "photoY": 30,
-      "photoZoom": 1,
+      "photo": "./photos/trung.jpg",
+      "photoX": 53,
+      "photoY": 34,
+      "photoZoom": 1.15,
       "bio": "",
       "achievements": [],
       "nominations": []
@@ -108,10 +108,10 @@
       "nickname": "",
       "number": "",
       "position": "",
-      "photo": "",
-      "photoX": 50,
-      "photoY": 30,
-      "photoZoom": 1,
+      "photo": "./photos/bao.jpg",
+      "photoX": 52,
+      "photoY": 34,
+      "photoZoom": 1.15,
       "bio": "",
       "achievements": [],
       "nominations": []
@@ -122,10 +122,10 @@
       "nickname": "",
       "number": "",
       "position": "",
-      "photo": "",
+      "photo": "./photos/teu.jpg",
       "photoX": 50,
-      "photoY": 30,
-      "photoZoom": 1,
+      "photoY": 34,
+      "photoZoom": 1.15,
       "bio": "",
       "achievements": [],
       "nominations": []
@@ -136,10 +136,10 @@
       "nickname": "",
       "number": "",
       "position": "",
-      "photo": "",
+      "photo": "./photos/minh.jpg",
       "photoX": 50,
-      "photoY": 30,
-      "photoZoom": 1,
+      "photoY": 34,
+      "photoZoom": 1.15,
       "bio": "",
       "achievements": [],
       "nominations": []
@@ -150,10 +150,10 @@
       "nickname": "",
       "number": "",
       "position": "",
-      "photo": "",
-      "photoX": 50,
-      "photoY": 30,
-      "photoZoom": 1,
+      "photo": "./photos/thanh.jpg",
+      "photoX": 57,
+      "photoY": 26,
+      "photoZoom": 1.1,
       "bio": "",
       "achievements": [],
       "nominations": []
@@ -166,10 +166,10 @@
       "nickname": "",
       "number": "",
       "position": "",
-      "photo": "",
-      "photoX": 50,
-      "photoY": 30,
-      "photoZoom": 1,
+      "photo": "./photos/ha.jpg",
+      "photoX": 52,
+      "photoY": 34,
+      "photoZoom": 1.15,
       "bio": "",
       "achievements": [],
       "nominations": []
@@ -204,14 +204,6 @@
       "short": "Goals",
       "unit": "",
       "kind": "text",
-      "custom": false
-    },
-    {
-      "id": "situation",
-      "label": "Situation",
-      "short": "Situation",
-      "unit": "",
-      "kind": "inout",
       "custom": false
     },
     {
@@ -2125,13 +2117,13 @@
     }
   ],
   "toty": {
-    "gk": null,
-    "defL": null,
-    "defR": null,
-    "cm": null,
-    "lw": null,
-    "rw": null,
-    "cf": null
+    "gk": "p6",
+    "defL": "p4",
+    "defR": "p7",
+    "cm": "p3",
+    "lw": "p5",
+    "rw": "p2",
+    "cf": "p1"
   },
   "totyTitle": "The Ultimate Seven",
   "totyFormation": "2-1-3",
@@ -2183,6 +2175,6 @@
       "hidden": true
     }
   },
-  "updatedAt": "2026-12-26T19:54:01.084Z",
-  "publishedAt": "2026-12-26T19:54:01.089Z"
+  "updatedAt": "2026-12-26T19:59:54.791Z",
+  "publishedAt": "2026-12-26T19:59:54.794Z"
 }
