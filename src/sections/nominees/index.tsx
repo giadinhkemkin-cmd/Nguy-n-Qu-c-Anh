@@ -31,6 +31,15 @@ export function nomineeStories(content: Content): StoryDef[] {
         render: (ctx) => <Profile ctx={ctx} playerId={p.id} fallbackIndex={i} />,
       }),
     ),
+    // guests close the section: introduced, not nominated
+    ...(content.guests ?? []).map(
+      (g): StoryDef => ({
+        id: `nominee-${g.id}`,
+        section: 'nominees',
+        title: g.name || 'Special Guest',
+        render: (ctx) => <Profile ctx={ctx} playerId={g.id} fallbackIndex={0} guest />,
+      }),
+    ),
   ];
 }
 
@@ -132,7 +141,7 @@ function LineupCard({ player, delay }: { player: Player; delay: number }) {
  * Every step only moves forward, so the pass always terminates. */
 
 /** Stats on the player card, in this order (the admin's labels are used). */
-const CARD_STATS = ['goals', 'transfers', 'assists', 'injuryDays'];
+const CARD_STATS = ['goals', 'transfers', 'injuryDays'];
 
 const NAME_SIZES = [138, 124, 110, 96, 84, 72, 62, 54, 48];
 const BIO_SIZES = [32, 30, 28, 26, 24, 22];
@@ -183,11 +192,12 @@ function measureSettled<T>(root: HTMLElement, measure: () => T): T {
   }
 }
 
-function Profile({ ctx, playerId, fallbackIndex }: { ctx: StoryCtx; playerId: string; fallbackIndex: number }) {
+function Profile({ ctx, playerId, fallbackIndex, guest }: { ctx: StoryCtx; playerId: string; fallbackIndex: number; guest?: boolean }) {
   const { content } = ctx;
   const land = isLandscape(ctx);
-  const idx = content.players.findIndex((p) => p.id === playerId);
-  const player = content.players[idx] ?? content.players[fallbackIndex];
+  const roster = guest ? content.guests ?? [] : content.players;
+  const idx = roster.findIndex((p) => p.id === playerId);
+  const player = roster[idx] ?? (guest ? undefined : content.players[fallbackIndex]);
   const name = clean(player?.name);
   const nick = cleanNick(player?.nickname);
   const pos = clean(player?.position);
@@ -283,8 +293,8 @@ function Profile({ ctx, playerId, fallbackIndex }: { ctx: StoryCtx; playerId: st
     <div className="nm-p-stat nm-p-stat--status">
       <div className="nm-p-label anim-fade" style={d(420)}>Status</div>
       <div className="nm-p-status anim-in" style={d(460)}>
-        Official Nominee
-        <small>Class of 2026</small>
+        {guest ? 'Special Guest' : 'Official Nominee'}
+        <small>{guest ? 'Introducing' : 'Class of 2026'}</small>
       </div>
     </div>
   );

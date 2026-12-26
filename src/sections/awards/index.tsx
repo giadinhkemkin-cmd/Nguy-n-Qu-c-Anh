@@ -300,7 +300,7 @@ function OverviewMain({ ctx }: { ctx: StoryCtx }) {
           >
             <div className={`aw-mx__corner ${a ? 'anim-fade' : ''}`} style={d(250)}>
               <span>Running Order</span>
-              <em>{`${plural(c.seasons.length, 'season')} · one podium each`}</em>
+              <em>{`${plural(c.seasons.length, 'season')} · ${plural(mainAwards(c).length, 'award')} each`}</em>
             </div>
             {c.seasons.map((s, si) => {
               const sc = seasonCount(s);
@@ -349,7 +349,7 @@ function OverviewMain({ ctx }: { ctx: StoryCtx }) {
       <div className={`aw-ov__group ${a ? 'anim-fade' : ''}`} style={d(250)}>
         <span>Running Order</span>
         <i />
-        <em>{`${plural(c.seasons.length, 'season')} · one podium each`}</em>
+        <em>{`${plural(c.seasons.length, 'season')} · ${plural(mainAwards(c).length, 'award')} each`}</em>
       </div>
       <div className="aw-ovm">
         {c.seasons.map((s, si) => {
@@ -816,8 +816,8 @@ function Podium({ ctx, result, reveal }: { ctx: StoryCtx; result: AwardResult; r
    * nobody holds (e.g. a podium with no third place); with nothing entered all
    * three show as "To be announced" */
   const filled = filledPlaces(ctx.content, result);
-  const order: Place[] = filled.length ? filled : [3, 2, 1];
   const hasWinner = placementFilled(ctx.content, result.first);
+  const order: Place[] = hasWinner ? filled : [3, 2, 1];
   /* a winner is in: a place nobody holds is left empty (only its step stands) */
   const vacant = (p: Place) => hasWinner && !order.includes(p);
   const shown = (p: Place) => !reveal.covered && !vacant(p) && (!ceremony || step >= order.indexOf(p) + 1);
@@ -1052,7 +1052,8 @@ const usesPodium = (c: Content, a: Award, r: AwardResult) => hasRunnersUp(c, r) 
 const revealStepsOf = (c: Content, a: Award, key: ResultKey) => {
   const r = getResult(a, key);
   if (!entered(a, r)) return undefined;
-  return usesPodium(c, a, r) ? Math.max(1, filledPlaces(c, r).length) : 1;
+  if (!usesPodium(c, a, r)) return 1;
+  return placementFilled(c, r.first) ? filledPlaces(c, r).length : 3;
 };
 const hasEntries = (a: Award, key: ResultKey) => entered(a, getResult(a, key));
 

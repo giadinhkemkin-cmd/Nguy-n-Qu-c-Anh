@@ -270,3 +270,6 @@
     radial-gradient(560px 520px at 510px 560px, rgba(246, 220, 138, .2), transparent 70%),
     radial-gradient(900px 520px at 1300px 900px, rgba(211, 34, 63, .18), transparent 70%);
 }
+
+/* room above stacked Vietnamese accents (Ố, Ấ…) inside clipped name boxes */
+.cl-spec__win > span { padding-top: .24em; margin-top: -.24em; }

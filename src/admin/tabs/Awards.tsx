@@ -2,7 +2,7 @@ import { confirmDialog } from '../../components/Dialogs';
 import { useEffect, useState } from 'react';
 import { useStore } from '../../store/store';
 import type { Award, AwardResult, Content, Placement, ResultKey, SeasonId } from '../../types';
-import { awardCounts, enabledAwards, getResult, isAwardEnabled, isMainAward, mainAwards, resultKeys, resultStoryId, withResult } from '../../lib/content';
+import { awardCounts, enabledAwards, getResult, isAwardEnabled, isMainAward, mainAwards, placementPlayer, resultKeys, resultStoryId, withResult } from '../../lib/content';
 import { useEdit } from '../edit';
 import { Avatar, Chip, Field, MiniPreview, PageHead, PlayerSelect, Segmented, TextArea, TextInput, Toggle, useToast } from '../ui';
 
@@ -116,8 +116,8 @@ export function AwardsTab() {
       >
         Enter the official results decided by the organisers. This is not a voting page. The <b>{counts.main} main awards are crowned every season</b>, in this
         order: Season 1 crowns all of them, then Season 2, Season 3 and Season 4; the special awards follow. Each
-        season has its own podium (1st, 2nd, 3rd), its own page and its own Reveal switch. Each <b>special award has one winner for all four
-        seasons combined</b> (no 2nd or 3rd place). Results stay <b>sealed</b> until you switch them to <b>Revealed</b>: unrevealed results never
+        season has its own page and its own Reveal switch. Each <b>special award covers all four seasons combined</b>. Every result has a
+        winner; a runner-up and third place are optional, and the page shows a podium only when one of them is entered. Results stay <b>sealed</b> until you switch them to <b>Revealed</b>: unrevealed results never
         appear publicly (they are removed from anything you publish), while ceremony mode on this device shows them for the live reveal. Use{' '}
         <b>Included in the ceremony</b> on any award to switch it off: it then disappears from every page, programme and count (its entries are kept
         here, so you can switch it back on).
@@ -290,7 +290,7 @@ function AwardCard({ award: a, open, onToggle, season }: { award: Award; open: b
         <span className="adm-award__podium" aria-label={main ? 'Winner of each season' : 'Winner'}>
           {keys.map((k, i) => {
             const r = getResult(a, k);
-            const p = draft.players.find((x) => x.id === r.first.playerId);
+            const p = placementPlayer(draft, r.first);
             const where = main ? seasonName(draft, k) : 'Winner';
             return (
               <span
@@ -402,20 +402,23 @@ function ResultEditor({ award: a, rkey }: { award: Award; rkey: ResultKey }) {
         {places.map((pl) => (
           <div key={pl.key} className={`adm-podium__row adm-podium__row--${pl.key}`}>
             <span className="adm-podium__medal">{pl.medal}</span>
-            <Field label={pl.label}>
-              <PlayerSelect value={r[pl.key].playerId} players={draft.players} onChange={(v) => setPlace(pl.key, { playerId: v })} ariaLabel={`${label} ${pl.label}`} />
-            </Field>
-            {!r[pl.key].playerId && (
-              <Field label="…or a name (not one of the players)">
-                <TextInput
-                  value={r[pl.key].name ?? ''}
-                  onChange={(v) => setPlace(pl.key, { name: v })}
-                  placeholder="e.g. the mascot"
-                  maxLength={40}
-                  aria-label={`${label} ${pl.label} name`}
-                />
+            <div>
+              <Field label={pl.label}>
+                {/* picking a player drops a typed name, so clearing the player later never brings a stale name back */}
+                <PlayerSelect value={r[pl.key].playerId} players={draft.players} onChange={(v) => setPlace(pl.key, { playerId: v, name: v ? '' : r[pl.key].name })} ariaLabel={`${label} ${pl.label}`} />
               </Field>
-            )}
+              {!r[pl.key].playerId && (
+                <Field label="…or a name (not one of the players)">
+                  <TextInput
+                    value={r[pl.key].name ?? ''}
+                    onChange={(v) => setPlace(pl.key, { name: v })}
+                    placeholder="e.g. the mascot"
+                    maxLength={40}
+                    aria-label={`${label} ${pl.label} name`}
+                  />
+                </Field>
+              )}
+            </div>
             <Field label="Short note (optional, ≤ 60)">
               <TextInput
                 value={r[pl.key].note}

@@ -159,6 +159,22 @@
       "nominations": []
     }
   ],
+  "guests": [
+    {
+      "id": "g1",
+      "name": "Ha Nguyen",
+      "nickname": "",
+      "number": "",
+      "position": "",
+      "photo": "",
+      "photoX": 50,
+      "photoY": 30,
+      "photoZoom": 1,
+      "bio": "",
+      "achievements": [],
+      "nominations": []
+    }
+  ],
   "seasons": [
     {
       "id": "s1",
@@ -207,23 +223,56 @@
       "custom": false
     },
     {
-      "id": "assists",
-      "label": "Assists",
-      "short": "Assists",
-      "unit": "",
-      "kind": "text",
-      "custom": false
-    },
-    {
       "id": "injuryDays",
       "label": "Total Injury Days",
       "short": "Injury days",
       "unit": "days",
-      "kind": "number",
+      "kind": "text",
       "custom": false
     }
   ],
-  "stats": {},
+  "stats": {
+    "p1": {
+      "goals": "20+",
+      "transfers": "3",
+      "injuryDays": "-1"
+    },
+    "p2": {
+      "goals": "22+",
+      "transfers": "2",
+      "injuryDays": "60+"
+    },
+    "p3": {
+      "goals": "0+",
+      "transfers": "1",
+      "injuryDays": "1000+"
+    },
+    "p4": {
+      "goals": "0",
+      "transfers": "4",
+      "injuryDays": "100"
+    },
+    "p5": {
+      "goals": "10+",
+      "transfers": "2",
+      "injuryDays": "200"
+    },
+    "p6": {
+      "goals": "0-",
+      "transfers": "2",
+      "injuryDays": "60"
+    },
+    "p7": {
+      "goals": "?",
+      "transfers": "1",
+      "injuryDays": "60+"
+    },
+    "g1": {
+      "goals": "?",
+      "transfers": "?",
+      "injuryDays": "?"
+    }
+  },
   "awards": [
     {
       "id": "socrates",
@@ -2134,6 +2183,6 @@
       "hidden": true
     }
   },
-  "updatedAt": "2026-12-26T19:48:26.139Z",
-  "publishedAt": "2026-12-26T19:48:26.142Z"
+  "updatedAt": "2026-12-26T19:54:01.084Z",
+  "publishedAt": "2026-12-26T19:54:01.089Z"
 }

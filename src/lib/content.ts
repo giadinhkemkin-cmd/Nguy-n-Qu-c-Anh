@@ -180,6 +180,12 @@ export function normalizeContent(input: unknown): Content {
     p.photoZoom = Number.isFinite(p.photoZoom) && p.photoZoom > 0 ? p.photoZoom : 1;
   });
 
+  /* guests: ids g1, g2…, every Player field present */
+  const guests: Player[] = (Array.isArray(c.guests) ? c.guests : [])
+    .filter((g): g is Player => isObj(g) && typeof g.id === 'string' && /^g\d+$/.test(g.id))
+    .slice(0, 8)
+    .map((g) => ({ ...d.players[0], ...g, name: String(g.name ?? ''), achievements: [], nominations: [] }));
+
   const version = typeof c.version === 'number' ? c.version : 1;
   const v1 = version < 2;
   const pre3 = version < 3;
@@ -236,6 +242,7 @@ export function normalizeContent(input: unknown): Content {
     event,
     about: { ...about, glossary },
     players,
+    guests,
     seasons: d.seasons.map((s) => ({ ...s, ...(Array.isArray(c.seasons) ? c.seasons.find((x) => x?.id === s.id) ?? {} : {}), id: s.id })),
     statDefs,
     stats,

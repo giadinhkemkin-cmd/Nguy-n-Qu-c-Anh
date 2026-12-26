@@ -1,5 +1,5 @@
 import { useStore } from '../../store/store';
-import { awardCounts } from '../../lib/content';
+import { awardCounts, mainAwards } from '../../lib/content';
 import { resultSetHasEntries, resultSets } from './Awards';
 import { Card, Chip, PageHead, Progress, fmtDateTime, relTime, hasText, useDraftStories } from '../ui';
 import { countStatsEntered } from '../edit';
@@ -110,10 +110,10 @@ export function OverviewTab() {
         <Card tone="wine" className="adm-ceremony" title="Ceremony mode" sub="For the live night, on the big screen.">
           <p>
             Ceremony mode is a full-screen presentation that shows the <b>draft results stored on this device</b>, including sealed awards that
-            are not public yet. It runs season by season: Season 1 crowns its {counts.main} main awards (Sócrates Award → Johan Cruyff Trophy →
-            Golden Boot → Men&rsquo;s Ballon d&rsquo;Or → Women&rsquo;s Ballon d&rsquo;Or), then Season 2, 3 and 4, then the {counts.special} special
-            awards. Every award page opens on a <b>sealed envelope</b>; each step (or a tap on the seal) reveals the next place: <b>third</b>, then{' '}
-            <b>second</b>, then the <b>winner</b>. A special award (all four seasons combined) reveals the <b>winner</b> only.
+            are not public yet. It runs season by season: Season 1 crowns its {counts.main} main awards ({mainAwards(draft).map((a) => a.name).join(' → ')}),
+            then Season 2, 3 and 4, then the {counts.special} special awards. Every award page opens on a <b>sealed envelope</b>; each step (or a
+            tap on the seal) reveals the next place entered: <b>third</b>, then <b>second</b>, then the <b>winner</b>, skipping a place nobody
+            holds. A page with a winner alone reveals the <b>winner</b> in one step.
           </p>
           <ul className="adm-keys">
             <li>

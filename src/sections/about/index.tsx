@@ -5,7 +5,16 @@ import { isLandscape } from '../../stories/types';
 import { StoryShell, BrandMark, d } from '../../components/story';
 import { Trophy } from '../../components/trophies';
 import { balance2, displayEm, fitSize } from '../home/fit';
-import { awardCounts, mainAwards, specialAwards } from '../../lib/content';
+import { awardCounts, getResult, hasRunnersUp, mainAwards, resultHasPlacements, resultKeys, specialAwards } from '../../lib/content';
+
+/** How a group announces its results, from what is entered: nothing yet → the
+ *  group's usual format; some podiums → "winner · podium where awarded". */
+function placesFormat(c: Content, awards: Award[], usual: 'podium' | 'winner'): 'podium' | 'mixed' | 'winner' {
+  const sets = awards.flatMap((a) => resultKeys(a).map((k) => getResult(a, k))).filter(resultHasPlacements);
+  if (!sets.length) return usual;
+  const podiums = sets.filter((r) => hasRunnersUp(c, r)).length;
+  return podiums === 0 ? 'winner' : podiums === sets.length ? 'podium' : 'mixed';
+}
 import './about.css';
 
 /* ============================================================================
@@ -260,7 +269,8 @@ const StarIcon = () => (
  *   main    → [S1][S2][S3][S4] Every season │ ▃█▂ Podium · 1st 2nd 3rd
  *   special → [S1 – S4] All four seasons combined │ ★ Winner only
  */
-function AwardFormat({ kind, seasons, delay }: { kind: 'main' | 'special'; seasons: number; delay: number }) {
+type Places = 'podium' | 'mixed' | 'winner';
+function AwardFormat({ kind, seasons, delay, places }: { kind: 'main' | 'special'; seasons: number; delay: number; places: Places }) {
   const n = Math.max(1, seasons);
   const word = NUM_WORD[n] ?? String(n);
   return (
@@ -283,9 +293,13 @@ function AwardFormat({ kind, seasons, delay }: { kind: 'main' | 'special'; seaso
       <span className="ab-fmt-what">
         {kind === 'main' ? <PodiumIcon /> : <StarIcon />}
         <span>
-          {kind === 'main' ? (
+          {places === 'podium' ? (
             <>
               Podium <em>·</em> 1st 2nd 3rd
+            </>
+          ) : places === 'mixed' ? (
+            <>
+              Winner <em>·</em> podium where awarded
             </>
           ) : (
             'Winner only'
@@ -297,19 +311,19 @@ function AwardFormat({ kind, seasons, delay }: { kind: 'main' | 'special'; seaso
 }
 
 /** Group heading: portrait = centred rule + pill below; landscape = label · rule · pill on one line. */
-function GroupHead({ label, kind, seasons, delay, land, style }: { label: string; kind: 'main' | 'special'; seasons: number; delay: number; land: boolean; style?: CSSProperties }) {
+function GroupHead({ label, kind, seasons, delay, land, style, places }: { label: string; kind: 'main' | 'special'; seasons: number; delay: number; land: boolean; style?: CSSProperties; places: Places }) {
   if (land)
     return (
       <div className="ab-gh anim-in" style={{ ...d(delay), ...style }}>
         <span className="ab-gh-label">{label}</span>
         <i className="ab-gh-rule" />
-        <AwardFormat kind={kind} seasons={seasons} delay={delay} />
+        <AwardFormat kind={kind} seasons={seasons} delay={delay} places={places} />
       </div>
     );
   return (
     <>
       <SubHead style={style}>{label}</SubHead>
-      <AwardFormat kind={kind} seasons={seasons} delay={delay} />
+      <AwardFormat kind={kind} seasons={seasons} delay={delay} places={places} />
     </>
   );
 }
@@ -436,7 +450,7 @@ function AboutAwards({ ctx }: { ctx: StoryCtx }) {
       <AbHead kicker={kicker} title="The Awards" titleSize={land ? 84 : 112} />
 
       <div className="ab-aw">
-        <GroupHead label={`${main.length} Main ${plural(main.length, 'Award', 'Awards')}`} kind="main" seasons={seasonCount} delay={320} land={land} style={land ? undefined : { marginTop: 6 }} />
+        <GroupHead label={`${main.length} Main ${plural(main.length, 'Award', 'Awards')}`} kind="main" places={placesFormat(c, main, 'podium')} seasons={seasonCount} delay={320} land={land} style={land ? undefined : { marginTop: 6 }} />
 
         {main.length > 0 ? (
           <MainShelf main={main} land={land} delay={380} />
@@ -444,7 +458,7 @@ function AboutAwards({ ctx }: { ctx: StoryCtx }) {
           <div className="ph-box ab-aw-hero-ph">Main awards to be announced</div>
         )}
 
-        <GroupHead label={`${special.length} Special ${plural(special.length, 'Award', 'Awards')}`} kind="special" seasons={seasonCount} delay={560} land={land} style={{ marginTop: land ? 24 : 34 }} />
+        <GroupHead label={`${special.length} Special ${plural(special.length, 'Award', 'Awards')}`} kind="special" places={placesFormat(c, special, 'winner')} seasons={seasonCount} delay={560} land={land} style={{ marginTop: land ? 24 : 34 }} />
 
         {special.length === 0 ? (
           <div className="ph-box ab-aw-sp-ph">Special awards to be announced</div>

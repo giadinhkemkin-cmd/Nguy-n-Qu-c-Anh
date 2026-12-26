@@ -212,6 +212,11 @@ export interface Content {
   event: EventInfo;
   about: AboutContent;
   players: Player[];
+  /** Guests introduced after the player profiles (e.g. a new signing): one
+   *  profile page each (nominee-<id>), ids 'g1', 'g2'… They are not nominees:
+   *  no awards, no letter, not in the line-up or the league table. Their
+   *  statistics live in stats[<id>] like a player's. */
+  guests: Player[];
   seasons: Season[];
   statDefs: StatDef[];
   stats: StatsTable;

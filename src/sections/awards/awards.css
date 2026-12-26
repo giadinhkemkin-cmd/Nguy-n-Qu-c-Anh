@@ -679,3 +679,6 @@ button.aw-rv__env:hover .aw-rv__seal { filter: drop-shadow(0 10px 16px rgba(0, 0
   cursor: pointer; pointer-events: auto; animation: aw-rv-fade 400ms ease-out both reverse;
 }
 .aw-reseal:hover { border-color: var(--gold-1); }
+
+/* room above stacked Vietnamese accents (Ố, Ấ…) inside clipped name boxes */
+.aw-ovs__stat, .aw-ovs__stat span { padding-top: 7px; margin-top: -7px; }

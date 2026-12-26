@@ -82,6 +82,13 @@ export function DataTab() {
     }
   };
 
+  /* the live site's copy (e.g. a newer hosted content.json with the results) replaces this device's draft */
+  const loadPublished = async () => {
+    if (!(await confirmDialog('Replace the draft on this device with the published copy?\n\nDraft edits that were never published are lost. Export a backup first if you might need them.', { okLabel: 'Use the published copy', danger: true }))) return;
+    replaceDraft(structuredClone(published));
+    toast('Draft replaced with the published copy');
+  };
+
   const reset = async () => {
     if (!(await confirmDialog('Reset EVERYTHING to the defaults?\n\nAll players, photos, stats, results and messages in the draft will be erased.', { okLabel: 'Continue', danger: true }))) return;
     if (!(await confirmDialog('Are you absolutely sure? This cannot be undone. Export a backup first if you might need it.', { okLabel: 'Erase everything', danger: true }))) return;
@@ -146,6 +153,20 @@ export function DataTab() {
             </p>
           )}
         </Card>
+
+        {dirty && (
+          <Card title="Use the published copy as the draft" sub="When the live site is newer than this device (e.g. results entered elsewhere)." className="adm-grid__wide">
+            <p className="adm-muted">
+              Ceremony mode and the admin show the draft stored on this device. If the public site already has newer content (the results, the
+              letters), load it here so the ceremony on this device shows it too.
+            </p>
+            <div className="adm-row">
+              <button type="button" className="btn btn--gold" onClick={loadPublished}>
+                Load the published copy into the draft
+              </button>
+            </div>
+          </Card>
+        )}
 
         <Card tone="wine" title="Reset everything" sub="Start over from the default placeholders." className="adm-grid__wide">
           <div className="adm-row adm-row--between">

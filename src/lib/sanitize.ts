@@ -30,6 +30,8 @@ export function sanitizeContent(raw: unknown): Content {
 
   const c = normalizeContent(input);
   const playerIds = new Set(c.players.map((p) => p.id));
+  /* stats rows: players and guests */
+  const statIds = new Set([...playerIds, ...c.guests.map((g) => g.id)]);
   const awardIds = new Set(d.awards.map((a) => a.id));
   const pid = (v: unknown): string | null => (typeof v === 'string' && playerIds.has(v) ? v : null);
   const placement = (p: Placement): Placement => {
@@ -62,7 +64,7 @@ export function sanitizeContent(raw: unknown): Content {
 
   const stats: Content['stats'] = {};
   for (const [p, row] of Object.entries(isObj(c.stats) ? c.stats : {})) {
-    if (!playerIds.has(p) || !isObj(row)) continue;
+    if (!statIds.has(p) || !isObj(row)) continue;
     const clean: Record<string, string> = {};
     for (const [k, v] of Object.entries(row)) {
       const kind = kindOf.get(k);
@@ -122,6 +124,20 @@ export function sanitizeContent(raw: unknown): Content {
       photoZoom: num(p.photoZoom, 1, 1, 2.5),
       achievements: strList(p.achievements),
       nominations: strList(p.nominations).filter((id) => awardIds.has(id)),
+    })),
+    guests: c.guests.map((g) => ({
+      ...g,
+      name: str(g.name),
+      nickname: str(g.nickname),
+      number: str(g.number),
+      position: str(g.position),
+      photo: str(g.photo),
+      bio: str(g.bio),
+      photoX: num(g.photoX, 50, 0, 100),
+      photoY: num(g.photoY, 30, 0, 100),
+      photoZoom: num(g.photoZoom, 1, 1, 2.5),
+      achievements: [],
+      nominations: [],
     })),
     seasons: c.seasons.map((s) => ({ ...s, label: str(s.label), range: str(s.range) })),
     statDefs: finalDefs,
