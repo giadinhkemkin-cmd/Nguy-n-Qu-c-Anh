@@ -130,7 +130,7 @@ function LeagueTable({ ctx, cols, delay }: { ctx: StoryCtx; cols: ColumnInfo[]; 
                   <b className={p.name.trim() ? '' : 'ph'} style={{ fontSize: nameSize(p.name || 'Player TBA', textW, nameMax) }}>
                     {p.name.trim() || 'Player TBA'}
                   </b>
-                  <Ph className="st-lt__meta" value={meta} fallback="Position TBA" />
+                  <Ph className="st-lt__meta" value={meta} fallback="Position TBA" style={meta.length > 16 ? { fontSize: 17, letterSpacing: '.02em' } : undefined} />
                 </span>
               </span>
               {cols.map((col, ci) => {

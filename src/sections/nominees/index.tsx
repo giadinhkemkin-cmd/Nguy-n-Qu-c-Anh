@@ -123,7 +123,7 @@ function LineupCard({ player, delay }: { player: Player; delay: number }) {
           </div>
         </div>
         {nick && <div className="nm-lc-nick">“{nick}”</div>}
-        <Ph className="nm-lc-pos" value={pos} fallback="Position TBA" />
+        {pos && <div className="nm-lc-pos">{pos}</div>}
       </div>
     </div>
   );
@@ -341,8 +341,8 @@ function Profile({ ctx, playerId, fallbackIndex, guest }: { ctx: StoryCtx; playe
             {identity}
             <div className="nm-pl-meta">
               {numberStat}
-              <i className="nm-pl-vr anim-fade" style={d(240)} />
-              {posStat}
+              {pos && <i className="nm-pl-vr anim-fade" style={d(240)} />}
+              {pos && posStat}
               <i className="nm-pl-vr anim-fade" style={d(380)} />
               {statusStat}
             </div>
@@ -360,8 +360,8 @@ function Profile({ ctx, playerId, fallbackIndex, guest }: { ctx: StoryCtx; playe
         <div className="nm-p-hero">
           <div className="nm-p-rail">
             {numberStat}
-            <div className="nm-p-rule anim-fade" style={d(240)} />
-            {posStat}
+            {pos && <div className="nm-p-rule anim-fade" style={d(240)} />}
+            {pos && posStat}
             <div className="nm-p-rule anim-fade" style={d(380)} />
             {statusStat}
           </div>
