@@ -64,7 +64,7 @@
       "id": "p1",
       "name": "Nghia Pham",
       "nickname": "",
-      "number": "",
+      "number": "9",
       "position": "",
       "photo": "./photos/nghia.jpg",
       "photoX": 52,
@@ -78,7 +78,7 @@
       "id": "p2",
       "name": "Long Nguyen",
       "nickname": "",
-      "number": "",
+      "number": "25",
       "position": "",
       "photo": "./photos/long.jpg",
       "photoX": 50,
@@ -92,7 +92,7 @@
       "id": "p3",
       "name": "Trung Vu",
       "nickname": "",
-      "number": "",
+      "number": "18",
       "position": "",
       "photo": "./photos/trung.jpg",
       "photoX": 53,
@@ -106,7 +106,7 @@
       "id": "p4",
       "name": "Bao An",
       "nickname": "",
-      "number": "",
+      "number": "4",
       "position": "",
       "photo": "./photos/bao.jpg",
       "photoX": 52,
@@ -120,7 +120,7 @@
       "id": "p5",
       "name": "Teu Nguyen",
       "nickname": "",
-      "number": "",
+      "number": "24",
       "position": "",
       "photo": "./photos/teu.jpg",
       "photoX": 50,
@@ -134,7 +134,7 @@
       "id": "p6",
       "name": "Minh Nguyen",
       "nickname": "",
-      "number": "",
+      "number": "26",
       "position": "",
       "photo": "./photos/minh.jpg",
       "photoX": 50,
@@ -148,7 +148,7 @@
       "id": "p7",
       "name": "Thanh Ta",
       "nickname": "",
-      "number": "",
+      "number": "7",
       "position": "",
       "photo": "./photos/thanh.jpg",
       "photoX": 57,
@@ -164,7 +164,7 @@
       "id": "g1",
       "name": "Ha Nguyen",
       "nickname": "",
-      "number": "",
+      "number": "1",
       "position": "",
       "photo": "./photos/ha.jpg",
       "photoX": 52,
@@ -607,7 +607,7 @@
       "name": "Women's Ballon d'Or",
       "subtitle": "The Golden Ball",
       "group": "main",
-      "enabled": false,
+      "enabled": true,
       "trophy": "ballonWomen",
       "description": "The highest honour of the women's game, crowned every season. For the season's most complete performer: goals, consistency, big-match moments and leadership.",
       "first": {
@@ -627,6 +627,7 @@
         "s1": {
           "first": {
             "playerId": null,
+            "name": "Ha Nguyen",
             "note": ""
           },
           "second": {
@@ -637,11 +638,12 @@
             "playerId": null,
             "note": ""
           },
-          "revealed": false
+          "revealed": true
         },
         "s2": {
           "first": {
             "playerId": null,
+            "name": "Ha Nguyen",
             "note": ""
           },
           "second": {
@@ -652,11 +654,12 @@
             "playerId": null,
             "note": ""
           },
-          "revealed": false
+          "revealed": true
         },
         "s3": {
           "first": {
             "playerId": null,
+            "name": "Ha Nguyen",
             "note": ""
           },
           "second": {
@@ -667,11 +670,12 @@
             "playerId": null,
             "note": ""
           },
-          "revealed": false
+          "revealed": true
         },
         "s4": {
           "first": {
             "playerId": null,
+            "name": "Ha Nguyen",
             "note": ""
           },
           "second": {
@@ -682,7 +686,7 @@
             "playerId": null,
             "note": ""
           },
-          "revealed": false
+          "revealed": true
         }
       }
     },
@@ -2175,6 +2179,6 @@
       "hidden": true
     }
   },
-  "updatedAt": "2026-12-26T20:02:56.624Z",
-  "publishedAt": "2026-12-26T20:02:56.628Z"
+  "updatedAt": "2026-12-26T20:06:39.772Z",
+  "publishedAt": "2026-12-26T20:06:39.776Z"
 }

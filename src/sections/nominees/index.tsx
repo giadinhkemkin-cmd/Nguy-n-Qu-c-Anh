@@ -122,7 +122,7 @@ function LineupCard({ player, delay }: { player: Player; delay: number }) {
             {name || 'Player TBA'}
           </div>
         </div>
-        <Ph className="nm-lc-nick" value={nick ? `“${nick}”` : ''} fallback="Nickname TBA" />
+        {nick && <div className="nm-lc-nick">“{nick}”</div>}
         <Ph className="nm-lc-pos" value={pos} fallback="Position TBA" />
       </div>
     </div>
@@ -301,9 +301,12 @@ function Profile({ ctx, playerId, fallbackIndex, guest }: { ctx: StoryCtx; playe
 
   const identity = (
     <div className="nm-p-id">
-      <div className="nm-p-nick anim-in" style={d(420)}>
-        {nick ? <span className="nm-p-nick-v">“{nick}”</span> : <span className="ph">Nickname TBA</span>}
-      </div>
+      {/* no nickname entered: no line at all */}
+      {nick && (
+        <div className="nm-p-nick anim-in" style={d(420)}>
+          <span className="nm-p-nick-v">“{nick}”</span>
+        </div>
+      )}
       <div
         ref={nameRef}
         className={`nm-p-name display anim-in ${name ? 'gold-text' : 'ph'}`}
@@ -314,19 +317,16 @@ function Profile({ ctx, playerId, fallbackIndex, guest }: { ctx: StoryCtx; playe
     </div>
   );
 
-  const bioBlock = (
+  /* no biography entered: the Scouting Report block is left out */
+  const bioBlock = !bio ? null : (
     <div className="nm-p-bio anim-in" style={d(620)}>
       <div className="nm-p-head">
         <span>Scouting Report</span>
         <i />
       </div>
-      {bio ? (
-        <p className="nm-p-bio-text" style={{ fontSize: bioFit.size, WebkitLineClamp: bioFit.lines }}>
-          {bio}
-        </p>
-      ) : (
-        <p className="nm-p-bio-text nm-p-bio-text--empty">Biography coming soon. The scouting department is still taking notes.</p>
-      )}
+      <p className="nm-p-bio-text" style={{ fontSize: bioFit.size, WebkitLineClamp: bioFit.lines }}>
+        {bio}
+      </p>
     </div>
   );
 

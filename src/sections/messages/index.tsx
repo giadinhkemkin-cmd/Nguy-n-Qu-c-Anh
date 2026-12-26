@@ -706,17 +706,13 @@ function LetterStory({ ctx, player, n }: { ctx: StoryCtx; player: Player; n: num
           {lines[0] && <span className="msg-id__first gold-text">{lines[0]}</span>}
           <span className="msg-id__last">{lines[1]}</span>
         </h2>
-        <div className={`msg-id__nick anim-in ${(player.nickname || '').length > 22 ? 'is-long' : ''}`} style={d(240)}>
-          {isEmpty(player.nickname) ? (
-            <span className="ph">Nickname to be revealed</span>
-          ) : (
-            <>
-              <span className="msg-id__q">“</span>
-              {player.nickname}
-              <span className="msg-id__q">”</span>
-            </>
-          )}
-        </div>
+        {!isEmpty(player.nickname) && (
+          <div className={`msg-id__nick anim-in ${(player.nickname || '').length > 22 ? 'is-long' : ''}`} style={d(240)}>
+            <span className="msg-id__q">“</span>
+            {player.nickname}
+            <span className="msg-id__q">”</span>
+          </div>
+        )}
       </div>
 
       {/* ---- Portrait print, clipped to the letter ---- */}

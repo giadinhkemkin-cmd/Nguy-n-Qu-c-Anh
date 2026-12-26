@@ -383,6 +383,9 @@ export function placementPlayer(c: Content, p: Placement | undefined): Player | 
   if (player) return player;
   const name = placementName(p);
   if (!name) return undefined;
+  /* a typed name that matches a guest (e.g. Ha Nguyen) shows the guest's profile and photo */
+  const guest = (c.guests ?? []).find((g) => g.name.trim().toLowerCase() === name.toLowerCase());
+  if (guest) return guest;
   return { id: `guest:${name}`, name, nickname: '', number: '', position: '', photo: '', photoX: 50, photoY: 30, photoZoom: 1, bio: '', achievements: [], nominations: [] };
 }
 /** Places entered in a result set, in reveal order (3rd, 2nd, winner). */
