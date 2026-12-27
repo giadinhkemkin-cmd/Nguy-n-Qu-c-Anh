@@ -310,8 +310,7 @@
 .aw-col--1 .aw-card.is-anim .aw-name.gold-text { animation: aw-shine 2200ms ease-out both; animation-delay: calc(var(--d, 0ms) + 500ms); }
 .aw-fx-sweep {
   position: absolute; left: -30px; right: -30px; top: -20px; bottom: 0; z-index: 4; pointer-events: none; opacity: 0;
-  background: linear-gradient(100deg, transparent 32%, rgba(255, 246, 212, .5) 50%, transparent 68%);
-  mix-blend-mode: screen;
+  background: linear-gradient(100deg, transparent 32%, rgba(255, 246, 212, .34) 50%, transparent 68%);
   animation: aw-sweep 1300ms ease-out both; animation-delay: calc(var(--d, 0ms) + 200ms);
 }
 .aw-fx-burst {

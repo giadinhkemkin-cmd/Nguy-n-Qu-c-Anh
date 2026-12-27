@@ -307,7 +307,7 @@ export function StadiumPitch() {
           <polygon key={i} points={t.d} fill={t.shade ? '#0f0a10' : '#140d14'} stroke="#1c131a" strokeWidth="1" />
         ))}
       </g>
-      <g filter={url('blur')}>
+      <g>
         {g.dots.map((p, i) => (
           <circle key={i} cx={f(p.x)} cy={f(p.y)} r={f(p.r)} fill={p.c} opacity={f(p.o * 100) / 100} />
         ))}
@@ -348,7 +348,6 @@ export function StadiumPitch() {
         {g.stripes.map((p, i) => (
           <polygon key={i} points={p} fill={url('stripe')} opacity=".55" />
         ))}
-        <rect width="1080" height="1920" filter={url('noise')} opacity=".6" />
         <rect width="1080" height="1920" fill={url('side')} />
         <ellipse cx="540" cy="760" rx="520" ry="200" fill={url('pool')} />
         <ellipse cx="540" cy="1120" rx="620" ry="330" fill={url('pool')} opacity=".7" />
@@ -377,8 +376,8 @@ export function StadiumPitch() {
       ))}
 
       {/* floodlight haze + beams */}
-      <polygon points={`70,206 ${f(farL[0] + 40)},${f(farL[1] - 10)} 560,1500 0,1250`} fill={url('beamL')} filter={url('soft')} opacity=".7" />
-      <polygon points={`1010,206 ${f(farR[0] - 40)},${f(farR[1] - 10)} 520,1500 1080,1250`} fill={url('beamR')} filter={url('soft')} opacity=".7" />
+      <polygon points={`70,206 ${f(farL[0] + 40)},${f(farL[1] - 10)} 560,1500 0,1250`} fill={url('beamL')} opacity=".5" />
+      <polygon points={`1010,206 ${f(farR[0] - 40)},${f(farR[1] - 10)} 520,1500 1080,1250`} fill={url('beamR')} opacity=".5" />
       <rect x="0" y="470" width="1080" height="260" fill={url('haze')} />
 
       {/* crimson red-carpet glow + bottom fade under the footer */}
@@ -554,7 +553,7 @@ export function FlatPitch() {
       </defs>
 
       <rect width="1920" height="1080" fill={url('sky')} />
-      <g filter={url('blur')}>
+      <g>
         {g.dots.map((p, i) => (
           <circle key={i} cx={f(p.x)} cy={f(p.y)} r={f(p.r)} fill={p.c} opacity={f(p.o * 100) / 100} />
         ))}
@@ -569,7 +568,6 @@ export function FlatPitch() {
         {g.stripes.map((s, i) => (
           <rect key={i} x={f(s.x)} y={P.y - 24} width={f(s.w)} height={P.h + 48} fill="#2f6e3a" opacity=".34" />
         ))}
-        <rect x={P.x - 150} y={P.y - 24} width={P.w + 250} height={P.h + 48} filter={url('noise')} opacity=".55" />
         <ellipse cx={P.x + P.w * 0.22} cy={P.y + P.h / 2} rx="420" ry="330" fill={url('pool')} />
         <ellipse cx={P.x + P.w * 0.56} cy={P.y + P.h / 2} rx="520" ry="380" fill={url('pool')} opacity=".8" />
         <ellipse cx={P.x + P.w * 0.86} cy={P.y + P.h / 2} rx="420" ry="330" fill={url('pool')} />
