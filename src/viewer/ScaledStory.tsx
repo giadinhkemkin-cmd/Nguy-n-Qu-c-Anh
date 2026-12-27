@@ -17,11 +17,15 @@ interface Props {
   lazy?: boolean;
   /** How far outside the viewport a lazy story mounts (IntersectionObserver rootMargin). */
   lazyMargin?: string;
+  /** Scale with CSS zoom instead of a transform: the story is laid out and painted at its
+   *  on-screen size, so the browser never rasterises a full 1080×1920 page per story
+   *  (phones: iPhone Safari runs out of memory on a feed of transformed full-size pages). */
+  zoom?: boolean;
   /** Fixed-size wrappers can pass a ref to the outer box */
   style?: React.CSSProperties;
 }
 
-function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, lazyMargin = '1200px 400px', style }: Props) {
+function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, lazyMargin = '1200px 400px', zoom, style }: Props) {
   const { w: STORY_W, h: STORY_H } = storySize(ctx.orientation);
   const outer = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ w: number; h: number } | null>(typeof fit === 'number' ? { w: fit, h: (fit * STORY_H) / STORY_W } : null);
@@ -65,7 +69,7 @@ function ScaledStoryImpl({ story, ctx, fit = 'contain', className, lazy, lazyMar
       style={{ width: box?.w ?? 0, height: box?.h ?? 0, ...style }}
     >
       {box && visible && (
-        <div className="scaled-story__inner" style={{ width: STORY_W, height: STORY_H, transform: `scale(${scale})` }}>
+        <div className="scaled-story__inner" style={zoom ? { width: STORY_W, height: STORY_H, zoom: scale } : { width: STORY_W, height: STORY_H, transform: `scale(${scale})` }}>
           {story.render(ctx)}
         </div>
       )}
@@ -89,6 +93,7 @@ export const ScaledStory = React.memo(
     p.fit === n.fit &&
     p.lazy === n.lazy &&
     p.lazyMargin === n.lazyMargin &&
+    p.zoom === n.zoom &&
     p.className === n.className &&
     sameShallow(p.style, n.style) &&
     sameShallow(p.ctx, n.ctx),

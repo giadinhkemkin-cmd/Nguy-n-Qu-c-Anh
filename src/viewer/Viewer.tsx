@@ -426,7 +426,7 @@ function MobileFeed({ audience, storyId, base, data, orientation, setOrientation
                 {/* phones: only the story on screen and its neighbours are mounted (memory) */}
                 {/* entrance animations are skipped on phones (each animated element costs iPhone memory);
                     award pages keep them for the tap-to-reveal envelope */}
-                <ScaledStory story={s} ctx={ctxFor(s, { orientation, interactive: true, still: !s.revealSteps })} fit={width} lazy lazyMargin="500px 0px" />
+                <ScaledStory story={s} ctx={ctxFor(s, { orientation, interactive: true, still: !s.revealSteps })} fit={width} lazy lazyMargin="500px 0px" zoom />
                 <div className="feed__actions">
                   <span className="feed__title">{s.title}</span>
                   {canSave !== 'no' && (
