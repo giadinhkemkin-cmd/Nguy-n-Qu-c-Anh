@@ -329,3 +329,7 @@
 .anim-twinkle { animation: s-twinkle 2.6s ease-in-out infinite; animation-delay: var(--d, 0ms); }
 
 .story--still, .story--still * { animation: none !important; transition: none !important; }
+
+/* trophies keep their drawing's proportions from CSS, not from an auto width worked out by the
+ * browser (iPhone Safari gets that wrong inside the zoomed phone feed) */
+svg[data-trophy] { aspect-ratio: 200 / 280; }
